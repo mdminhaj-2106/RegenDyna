@@ -26,4 +26,3 @@ __pycache__/
 reports/*.aux
 reports/*.log
 reports/*.out
-.scaffold_archive/
