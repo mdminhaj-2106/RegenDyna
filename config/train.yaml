@@ -1,0 +1,38 @@
+# PRD v1.0 section 11.1. LOCKED; no sweep planned.
+gamma: 0.99
+qnet_hidden: [256, 256]
+lr: 3.0e-4
+batch: 256
+huber_delta: 1.0
+grad_clip_norm: 10.0
+target_tau: 0.005
+updates_per_round: 100000
+planning_ratio_k: 5          # ablation arms: 0, 1, 5
+rollout_horizon: 20
+rollouts_per_refresh: 512
+rollout_every: 1000
+rollout_eps: 0.1
+rollout_start_pre_brake_frac: 0.8   # 80% of starts in the 5 s before a braking onset
+rollout_start_pre_brake_s: 5
+model_buffer_capacity: 400000
+disagreement_kappa: 2.0      # x validation median of normalised ensemble std
+refresh_eps: 0.1             # epsilon on braking steps during Simulink refresh rounds
+refresh_episodes: 30
+q_probe_states: 2000
+cql_alpha_fallback: 1.0      # only if Q diverges (PRD section 11 trap box); log as a change
+ensemble:
+  members: 5
+  hidden: [200, 200, 200]
+  activation: silu
+  lr: 1.0e-3
+  weight_decay: 1.0e-5
+  batch: 256
+  max_epochs: 200
+  patience: 10
+  logvar_bound_reg: 0.01
+gates:
+  r2_min: 0.95               # one-step R2 for dSOC, dT_b, E_rec
+  soc_mae_20step: 0.005
+  tb_mae_20step_K: 0.5
+  calib_2sigma: [0.90, 0.98]
+seeds: [0, 1, 2]

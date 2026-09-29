@@ -1,0 +1,11 @@
+# PRD v1.0 section 15.1. Python 3.11. No RL framework on purpose.
+torch>=2.2,<3        # CPU build is fine
+gymnasium==1.0.*
+numpy>=1.26
+pandas>=2.1
+pyarrow>=15
+PyYAML>=6
+matplotlib>=3.8
+tensorboard>=2.15
+scipy>=1.11          # export_weights.py -> qnet_weights.mat
+pytest>=8

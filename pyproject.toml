@@ -1,0 +1,12 @@
+[project]
+name = "regendyna"
+version = "0.1.0"
+description = "Sample-efficient regenerative brake blending for EVs with Deep Dyna-Q (ME3106, IIT Patna)"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["python"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["python"]

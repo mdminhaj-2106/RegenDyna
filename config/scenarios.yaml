@@ -1,0 +1,25 @@
+# PRD v1.0 section 9.1 (training sampler) and 9.4 (held-out test set).
+train:
+  cycles: [WLTP_Class3, UDDS, HWFET, NEDC, JC08]
+  grade_profiles:
+    flat: {}
+    rolling: {n_sinusoids: 3, max_abs_grade_pct: 4}
+    descent: {grade_pct: [-8, -5], length_km: [2, 5]}
+    mixed: {rolling: true, descent: true}
+  soc0: [0.30, 0.95]
+  T_amb_C: [5, 45]
+  T_b0_offset_C: [0, 5]       # T_b0 = T_amb + U(0,5)
+  payload_kg: [0, 300]
+behaviour_policies_round0:     # 120 episodes total
+  uniform_random_per_step: 40
+  random_constant_per_event: 30
+  greedy: 20
+  eps_greedy_0p3: 30
+test:                          # NEVER touched during development
+  T1: {cycle: US06, grade: rolling, T_amb_C: 30, soc0: 0.60}
+  T2: {cycle: MIDC, grade: flat, T_amb_C: 38, soc0: 0.70}
+  T3: {cycle: ghat_descent, grade: ghat, T_amb_C: 30, soc0: 0.85}
+  T4: {cycle: US06, grade: mixed, T_amb_C: 44, soc0: 0.50}
+  T5: {cycle: MIDC, grade: rolling, T_amb_C: 8, soc0: 0.50}
+ablation_budgets: [20, 40, 80, 120]   # nested subsets of Round 0, stratified by behaviour policy
+wm_val_frac: 0.10                     # split by EPISODE, never by row

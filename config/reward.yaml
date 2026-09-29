@@ -1,0 +1,13 @@
+# PRD v1.0 section 8.3 / D7. LOCKED. Changing a weight: follow the change policy (PRD section 1),
+# then just re-score the data (D5) -- no re-simulation needed.
+energy_weight: 0.1        # per Wh of E_rec
+stress_weight: 1.0
+stress_c0: 0.5            # C-rate above which stress is penalised
+chatter_weight: 0.05
+overtemp_weight: 0.05
+overtemp_limit_C: 45
+deficit_weight: 2.0
+g_cold_ref_C: 25          # g(T) = 1 + max(0,(25-T)/15) + max(0,(T-35)/10)
+g_cold_span: 15
+g_hot_ref_C: 35
+g_hot_span: 10

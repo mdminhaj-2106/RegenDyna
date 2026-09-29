@@ -1,0 +1,29 @@
+# data is archived per round, never committed (PRD 15.2, 15.5)
+data/raw/**
+!data/raw/.gitkeep
+runs/
+*.mat
+!cycles/*.mat
+tests/fixtures/*.csv
+# MATLAB / Simulink build artefacts
+slprj/
+*_rtwin/
+*.slxc
+*.mexa64
+*.mexmaci64
+*.mexmaca64
+*.mexw64
+*.asv
+*.autosave
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+# OS
+.DS_Store
+# LaTeX
+reports/*.aux
+reports/*.log
+reports/*.out
+.scaffold_archive/
