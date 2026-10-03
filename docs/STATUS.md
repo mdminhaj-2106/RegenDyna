@@ -2,6 +2,38 @@
 
 Newest entry on top. Every work session (human or Claude) appends one entry: done / next / blockers.
 
+## 2026-10-03: training scripts written and smoke-tested on real Round-0 (session 6)
+
+**Done**
+
+- `python/regen/training.py` holds one round (PRD 10, 11, 15.5): split by episode, Q-net state
+  stats frozen from Round 0, world model trained from scratch, PRD 10.3 gates, Dyna-DQN with k forced
+  to 0 if any gate fails, and `run.json` with git commit, config SHA-256s, seeds and episode manifest.
+- `scripts/train_wm.py` (world model only, prints gates) and `scripts/train_agent.py` (full round,
+  `--rounds`, `--k`, `--seed`, `--n-updates`, `--init-q`, `--norm-stats` for Rounds 1-2).
+- Tests: `tests/test_training.py` (artefacts, run.json fields, frozen norm stats). Suite: 28 passed,
+  1 skipped.
+- Real Round-0 (108 train / 12 val episodes): world model trains in about 3 min on CPU. 2,000 Dyna
+  updates with k=5 run and Q stays inside the divergence band (max-Q 6.1 vs return scale 7.7).
+
+**Finding: calibration gate blocks planning on real data**
+
+- 2-sigma coverage is 99.7%, above the PRD ceiling of 98%, so planning is off (k=0) in the default run.
+- Per output: dSOC coverage 100%, dT_b 99.95%, dV1 99.9%, E_rec 99.8%, I_mean 99.99%, c_chg 99.8%,
+  deficit 98.6%. Predicted sigmas are 10-100x larger than the actual errors on most outputs. The
+  simulator is near-deterministic, so the 90-98% band (which assumes noise) isn't a fit for it.
+- Not changed. Loosening the gate is a locked-spec change under PRD section 1, so it's the team's call.
+  Options: a changelog entry widening the band, or a different calibration check for deterministic
+  outputs.
+
+**Next**
+
+- [ ] Team decision on the calibration gate (see above). Planning is blocked until it's settled.
+- [ ] Full 100k-update Round-0 runs for k in {0, 1, 5} and seeds {0, 1, 2}, once the gate is decided.
+- [ ] Calibrate `DreamEnv`'s disagreement median from real data; the run now writes it into `run.json`.
+- [ ] Still stubs: `export_weights.py` (qnet parity), `eval/metrics.py`, `make_figures.py`,
+      `run_ablation.py`.
+
 ## 2026-10-03: committed, Round-0 dataset generation (session 5)
 
 **Done**
