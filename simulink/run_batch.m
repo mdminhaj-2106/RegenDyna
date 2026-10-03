@@ -29,7 +29,9 @@ for i = 1:numel(fields)
         S = scenario_sampler(seed, 'train');
         S.round = roundId;
         S.seed = seed;
-        opts = struct('seed', seed);
+        % ponytail: Normal mode until full Xcode.app is installed -- Rapid Accelerator on macOS
+        % needs xcodebuild, which Command Line Tools alone doesn't provide. Switch to 'rapid' then.
+        opts = struct('seed', seed, 'sim_mode', 'normal');
         [pq, js] = run_episode(S, policy_id, outDir, opts);
         fprintf('round %d: %d/%d (policy %d) -> %s\n', roundId, i, numel(fields), policy_id, pq);
         seed = seed + 1;

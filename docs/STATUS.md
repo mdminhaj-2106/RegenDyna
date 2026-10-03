@@ -2,6 +2,33 @@
 
 Newest entry on top. Every work session (human or Claude) appends one entry: done / next / blockers.
 
+## 2026-10-03: committed, Round-0 dataset generation (session 5)
+
+**Done**
+
+- Committed all work in four logical commits (RL code, Simulink pipeline, drive cycles, PRD + docs).
+  Generated artifacts and unknown files are deliberately untracked: `data/raw/`, `simulink/ev_regen.slx`
+  (regenerate with `build_model()`), `cycles/smoketest.mat`, the wrong JC08/MIDC PDFs, and `AGENTS.md`
+  (provenance unknown -- confirm before tracking).
+- Xcode: Command Line Tools were already installed. MATLAB detects them as "Xcode with Clang" 21.0.0.
+  Rapid Accelerator still fails because macOS needs the full **Xcode.app** (`xcodebuild` refuses to run
+  under CLT-only). Installing Xcode.app from the App Store needs the user's Apple ID, so it's a manual step.
+- Round-0 generation runs in **Normal mode** (`run_batch.m`), one MATLAB process, 120 episodes
+  (p10:40, p11:30, p12:20, p13:30, seeds 1-120) into `data/raw/0/`. Parallel MATLAB workers fail with
+  Simulink license checkout errors (-5.3 / 5006), so the campus license is effectively one session.
+- `scenario_sampler.m` draws only from cycles whose `.mat` exists. JC08 has no data, so Round-0 covers
+  4 of the 5 PRD training cycles. This is a documented deviation from PRD 9.1.
+
+**Next**
+
+- [ ] Let Round-0 finish; check per-policy counts and error count in `runs/round0_logs/round0.log`.
+- [ ] Validate the finished set with the Python loader (`load_round`, `build_transitions`) and write
+      a manifest (episode IDs, cycles, seeds, git hash) per PRD 15.5.
+- [ ] Install full Xcode.app, then switch `run_batch.m` to `rapid` for Round 1/2 speed.
+- [ ] Source JC08 and MIDC; then remove the cycle filter in `scenario_sampler.m`.
+
+**Blockers:** one Simulink license seat (serial runs only); Rapid Accelerator needs full Xcode.app.
+
 ## 2026-09-29: Simulink actually working (W1, day 1, session 4)
 
 MATLAB + Simulink are now fully installed and confirmed working (`matlab -batch` runs from the
