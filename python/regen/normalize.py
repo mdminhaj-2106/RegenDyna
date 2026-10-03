@@ -11,6 +11,11 @@ and are reused everywhere (world model, DreamEnv, Q-net, Simulink policy block).
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
+import numpy as np
+
 STATE_FEATURES = [
     "v", "T_req_norm", "braking", "grade", "grade_ahead", "SOC",
     "T_b", "T_amb", "regen_avail", "u_prev", "I_prev_norm",
@@ -21,18 +26,55 @@ N_ACTIONS = 11
 
 
 def fit_norm_stats(train_episodes):
-    """TODO(R2): mean/std for Z_SCORED (+ world-model inputs/outputs) on Round 0 train split."""
-    raise NotImplementedError
+    """mean/std for Z_SCORED features on the Round 0 TRAINING split (PRD 8.1).
+
+    train_episodes: iterable of (df, meta) as returned by dataset.load_round/load_episode.
+    """
+    values = {f: [] for f in Z_SCORED}
+    for df, _meta in train_episodes:
+        for f in Z_SCORED:
+            values[f].append(df[f].to_numpy(dtype=float))
+    stats = {}
+    for f, chunks in values.items():
+        arr = np.concatenate(chunks) if chunks else np.array([0.0])
+        std = float(arr.std())
+        stats[f] = {"mean": float(arr.mean()), "std": std if std > 1e-9 else 1.0}
+    return stats
 
 
 def save_norm_stats(stats, path):
-    raise NotImplementedError
+    Path(path).write_text(json.dumps(stats, indent=2, sort_keys=True))
 
 
 def load_norm_stats(path):
-    raise NotImplementedError
+    return json.loads(Path(path).read_text())
 
 
 def make_state(row, prev_row, norm_stats):
-    """TODO(R2): build the 11-vector for one step. Must match simulink/policy_block.m exactly."""
-    raise NotImplementedError
+    """Build the 11-vector for one step. Must match simulink/policy_block.m exactly (PRD 8.1).
+
+    row: current interval's log row (pandas Series, columns per PRD 7.10).
+    prev_row: previous interval's row, or None for the first row of an episode.
+    """
+    T_req = float(row["T_req"])
+    raw = {
+        "v": float(row["v"]),
+        "T_req_norm": T_req / 5000.0,
+        "braking": float(bool(row["braking"])),
+        "grade": float(row["grade"]),
+        "grade_ahead": float(row["grade_ahead"]),
+        "SOC": float(row["SOC"]),
+        "T_b": float(row["T_b"]),
+        "T_amb": float(row["T_amb"]),
+        "regen_avail": float(np.clip(float(row["T_rg_max"]) / max(T_req, 50.0), 0.0, 2.0)),
+        "u_prev": float(prev_row["u_cmd"]) if prev_row is not None and bool(prev_row["braking"]) else 0.0,
+        "I_prev_norm": float(prev_row["I_mean"]) / (1.5 * 113.0) if prev_row is not None else 0.0,
+    }
+    vec = np.empty(N_STATE, dtype=np.float32)
+    for i, name in enumerate(STATE_FEATURES):
+        x = raw[name]
+        if name in Z_SCORED:
+            s = norm_stats[name]
+            x = (x - s["mean"]) / s["std"]
+        vec[i] = x
+    return vec
