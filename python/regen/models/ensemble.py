@@ -113,6 +113,7 @@ class Ensemble:
         self.n_members = n_members
         self.members = [GaussianMLP(n_in, hidden, n_out) for _ in range(n_members)]
         self.stats = None
+        self.sigma_scale = np.ones(n_out)   # per-output post-hoc width fix, fit on TRAIN (see training.py)
         self.rng = np.random.default_rng(seed)
 
     def fit(self, X_train, Y_train, X_val, Y_val, lr=1e-3, weight_decay=1e-5, batch=256,
@@ -159,7 +160,7 @@ class Ensemble:
         xn = _normalize(X, self.stats["inputs"], WM_INPUTS)
         xt = torch.tensor(xn, dtype=torch.float32)
         idxs = range(self.n_members) if member is None else [member]
-        out_std = np.array([self.stats["outputs"][name]["std"] for name in WM_OUTPUTS])
+        out_std = np.array([self.stats["outputs"][name]["std"] for name in WM_OUTPUTS]) * self.sigma_scale
         means, stds = [], []
         with torch.no_grad():
             for i in idxs:

@@ -60,6 +60,26 @@ def split(episodes, seed, val_frac):
     return train, val
 
 
+def fit_sigma_scale(ens, X, Y, iters=60):
+    """Per-output s so that mean((Y-mu)^2 / (s^2*within + between)) = 1 (moment-matched mixture).
+
+    within = mean member variance (scaled by s^2 via predict), between = member-mean variance (unscaled).
+    Bisection on log s^2; the left side is monotone decreasing in s^2.
+    """
+    means, stds = ens.predict(X)
+    mu = means.mean(axis=0)
+    within = (stds ** 2).mean(axis=0)
+    between = means.var(axis=0)
+    err2 = (Y - mu) ** 2
+    lo, hi = np.full(Y.shape[1], -20.0), np.full(Y.shape[1], 20.0)
+    for _ in range(iters):
+        mid = 0.5 * (lo + hi)
+        ratio = (err2 / (np.exp(mid) * within + between + 1e-30)).mean(axis=0)
+        lo = np.where(ratio > 1, mid, lo)   # too wide errors-ratio big -> need bigger s^2
+        hi = np.where(ratio > 1, hi, mid)
+    return np.sqrt(np.exp(0.5 * (lo + hi)))
+
+
 def train_ensemble(train_eps, val_eps, cfg, seed):
     """Fit the 5-member world model from scratch and evaluate the PRD 10.3 quality gates."""
     ec = cfg["ensemble"]
@@ -70,6 +90,9 @@ def train_ensemble(train_eps, val_eps, cfg, seed):
     val_nll = ens.fit(X_tr, Y_tr, X_va, Y_va, lr=ec["lr"], weight_decay=ec["weight_decay"],
                       batch=ec["batch"], max_epochs=ec["max_epochs"], patience=ec["patience"],
                       logvar_bound_reg=ec["logvar_bound_reg"])
+    # Recalibrate predicted widths on the TRAIN split: the raw sigmas run ~3x wider than the real
+    # errors (see STATUS.md). Fitting on train keeps the validation gates an honest test.
+    ens.sigma_scale = fit_sigma_scale(ens, X_tr, Y_tr)
     metrics, passed, detail = evaluate_gates(ens, val_eps, cfg)
     # Reference scale for DreamEnv's "model is unsure" cutoff (PRD 10.4): median per-sample std.
     means, _ = ens.predict(X_va)
@@ -80,12 +103,14 @@ def train_ensemble(train_eps, val_eps, cfg, seed):
         "gate_detail": {k: bool(v) for k, v in detail.items()},
         "planning_allowed": bool(passed),
         "disagreement_median": disagreement_median,
+        "sigma_scale": [float(v) for v in ens.sigma_scale],
     }
     return ens, info
 
 
 def save_ensemble(ens, path):
-    torch.save({"members": [m.state_dict() for m in ens.members], "stats": ens.stats}, path)
+    torch.save({"members": [m.state_dict() for m in ens.members], "stats": ens.stats,
+                "sigma_scale": ens.sigma_scale}, path)
 
 
 def run_round(round_ids, out_dir, seed=0, cfg=None, k=None, n_updates=None, init_q=None,
