@@ -86,7 +86,8 @@ def train_ensemble(train_eps, val_eps, cfg, seed):
     X_tr, Y_tr = build_wm_transitions(train_eps)
     X_va, Y_va = build_wm_transitions(val_eps)
     torch.manual_seed(seed)
-    ens = Ensemble(n_members=ec["members"], hidden=tuple(ec["hidden"]), seed=seed)
+    ens = Ensemble(n_members=ec["members"], hidden=tuple(ec["hidden"]), seed=seed,
+                   min_logvar_init=ec.get("min_logvar_init", -10.0))
     val_nll = ens.fit(X_tr, Y_tr, X_va, Y_va, lr=ec["lr"], weight_decay=ec["weight_decay"],
                       batch=ec["batch"], max_epochs=ec["max_epochs"], patience=ec["patience"],
                       logvar_bound_reg=ec["logvar_bound_reg"])

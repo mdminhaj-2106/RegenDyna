@@ -83,7 +83,7 @@ def _gaussian_nll(mean, logvar, target):
 class GaussianMLP(nn.Module):
     """3x200 SiLU body, Gaussian (mean, logvar) head, PETS-style soft-bounded logvar."""
 
-    def __init__(self, n_in: int = 13, hidden=(200, 200, 200), n_out: int = 7):
+    def __init__(self, n_in: int = 13, hidden=(200, 200, 200), n_out: int = 7, min_logvar_init: float = -10.0):
         super().__init__()
         layers = []
         d = n_in
@@ -94,7 +94,7 @@ class GaussianMLP(nn.Module):
         self.mean_head = nn.Linear(d, n_out)
         self.logvar_head = nn.Linear(d, n_out)
         self.max_logvar = nn.Parameter(torch.full((n_out,), 0.5))
-        self.min_logvar = nn.Parameter(torch.full((n_out,), -10.0))
+        self.min_logvar = nn.Parameter(torch.full((n_out,), min_logvar_init))
 
     def forward(self, x):
         h = self.body(x)
@@ -109,9 +109,9 @@ class Ensemble:
     """5-member probabilistic ensemble (PRD 10.2). fit() trains from scratch every round."""
 
     def __init__(self, n_members: int = 5, hidden=(200, 200, 200), n_in: int = 13, n_out: int = 7,
-                 seed: int = 0):
+                 seed: int = 0, min_logvar_init: float = -10.0):
         self.n_members = n_members
-        self.members = [GaussianMLP(n_in, hidden, n_out) for _ in range(n_members)]
+        self.members = [GaussianMLP(n_in, hidden, n_out, min_logvar_init) for _ in range(n_members)]
         self.stats = None
         self.sigma_scale = np.ones(n_out)   # per-output post-hoc width fix, fit on TRAIN (see training.py)
         self.rng = np.random.default_rng(seed)

@@ -30,6 +30,7 @@ ensemble:
   max_epochs: 200
   patience: 10
   logvar_bound_reg: 0.01
+  min_logvar_init: -20.0       # was -10: the floor sat where the true error is, so variance was capped
 gates:
   r2_min: 0.95               # one-step R2 for dSOC, dT_b, E_rec
   soc_mae_20step: 0.005

@@ -2,6 +2,30 @@
 
 Newest entry on top. Every work session (human or Claude) appends one entry: done / next / blockers.
 
+## 2026-10-04: log-variance investigation (session 7)
+
+**Found and fixed**
+- The learned lower bound on log-variance (`min_logvar`, started at -10) was a hard floor. For
+  15-66% of validation rows the predicted log-variance sat on it, while the true log-error was
+  -10.4 to -12.5. Lowering the start to -20 (`config/train.yaml: min_logvar_init`) removed the
+  pinning and improved validation NLL from about -31 to -33.
+
+**Ruled out**
+- The bound regulariser (0.01 x (max - min)): removing it changes the fitted width scale only
+  from 0.11-0.29 to a similar range.
+
+**Not yet explained**
+- After the floor fix, the uncalibrated predictive spread is still about 2-4x too wide for typical
+  rows (median z^2 0.05-0.09 vs 0.46 for a calibrated Gaussian; z-std about 0.45). Not overfitting:
+  in-sample and validation spreads agree. Untested: whether the variance head is under-trained
+  (early stopping on NLL, patience 10) or the errors are heavy-tailed (a few large misses dominate
+  the RMS).
+- The width recalibration (`fit_sigma_scale`) is still in place as a workaround and passes the gates.
+
+**Next**
+- [ ] Check whether validation NLL is still falling at the epoch where early stopping fires.
+- [ ] Compare median-based and RMS-based calibration on the heavy-tailed outputs.
+
 ## 2026-10-03: training scripts written and smoke-tested on real Round-0 (session 6)
 
 **Done**
