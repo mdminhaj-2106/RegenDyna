@@ -2,6 +2,8 @@
 
 Newest entry on top. Every work session (human or Claude) appends one entry: done / next / blockers.
 
+Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
+
 ## 2026-10-04: log-variance investigation (session 7)
 
 **Found and fixed**
