@@ -107,6 +107,9 @@ Round 1+: `run_batch(1, 30, struct('p20', 30), 121, 'runs/<id>/qnet_weights.mat'
 
 ## Where to look
 
+- Presentation plan (deck story, assets, prototype, 6-person split, timeline, mechanics crash
+  course, viva bank): https://claude.ai/artifact/PucyLhLwq87ZvEGgTt21dN (private to the owner).
+
 - `docs/STATUS.md`: per-session log, newest first.
 - `simulink/README_simulink.md`: the first-run order for MATLAB.
 - `cycles/README.md`: what cycle data exists and what's missing.
