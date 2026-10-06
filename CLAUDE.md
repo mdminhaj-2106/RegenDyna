@@ -165,3 +165,4 @@ A measured miss is reported as a miss.
    term. Confirm the MATLAB logger computes it from charging current only.
 4. **The parity-test grid** covers T_b from −25 to 85 °C and v from 0 to 162 km/h. Widen it if the
    sim can exceed that range.
+5. **Deficit, CQL, B3:** three pending spec changes, applied in code: see `docs/PRD_CHANGELOG.md`.

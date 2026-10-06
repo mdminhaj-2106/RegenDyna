@@ -27,3 +27,7 @@ __pycache__/
 reports/*.aux
 reports/*.log
 reports/*.out
+
+# generated per session (eval logs, per-seed refresh data)
+data/eval/
+data/raw_s*/

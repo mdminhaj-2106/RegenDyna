@@ -4,6 +4,120 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-10-06: feature-mismatch fix and Round 1 (session 9)
+
+**Done**
+- Log schema v2: `T_req_obs` (T_req at the interval start, what the policy sees); `make_state` uses
+  it. `policy_1hz` I_prev = true previous-second mean current from the SOC change. Python-vs-
+  Simulink action agreement 94% -> 100% (1610 braking steps). Round 0 regenerated (physics
+  identical, ΣE_rec 78947); v1 data in `data/raw/0_v1_schema/`, old runs `runs/v1_*`.
+- Baselines re-run on the rebuilt model: identical to v1 (B1 89.32, B3 88.82, B2 67.36, B0 -3.46).
+- `train_agent.py --data-root` so each seed's refresh data stays separate (`data/raw_s<seed>/`,
+  round 0 symlinked).
+
+**Results (20 dev scenarios, 3 seeds)**
+- Round 0 v2: Dyna k=5 75.0 (72.4 / 75.0 / 77.5), DQN k=0 71.5 (71.4 / 79.8 / 63.5). The input fix
+  did not raise returns; it made the Simulink numbers measure the trained policy.
+- Round 1 (30 eps per seed from each seed's own agent, eps 0.1): 70.9 / 72.3 / 73.3, slightly
+  worse. Seeds 1 and 2 failed the dT_b R² gate on the new split, so they trained with k=0; seed 0
+  planned (k=5) and still dropped (72.4 -> 70.9).
+
+**Diagnosis**
+- Q-values over the 11 actions in a typical braking state differ by ~2 on a total of ~26 and are
+  jagged (u=0.5: 27.1, u=0.6: 25.6, u=0.8: 27.2), while one second of u=1 vs u=0.6 is worth
+  ~0.1 reward. The action gap is below the net's fitting error, so the ranking is partly noise
+  -> timid, inconsistent u -> loses to B1. More data of the same kind (Round 1) does not fix it.
+- Candidate fix that keeps the Q-net shape (D11 parity): advantage learning (Bellemare et al.
+  2016), a loss change that widens the action gap. Needs a PRD changelog entry.
+
+**Advantage learning (α = 0.9, CQL kept, 3 seeds, Round 0, dev set)**
+- k=0 + AL 85.6 (85.0 / 88.1 / 83.8), η_rec 0.857. k=5 + AL 81.9 (80.1 / 81.9 / 83.8), η_rec
+  0.806. Plain k=5 75.0, plain k=0 71.5, B1 89.3, B3 88.8, B2 67.4. AL helped both arms
+  (+9% k=5, +20% k=0); best seed 88.1 is ~1 point under B1. Still 0-1/20 scenarios above B1.
+- Q-values at the reference state (r0_p10_s0005, t=78), seed 1: plain 21.7-23.1 jagged; AL
+  6.6-11.3 with u=1 clearly on top.
+- With AL, planning HURTS (k=5 < k=0 by ~4). This reverses session 8's "+5% from planning",
+  which was measured with the weaker plain loss. Likely cause (unverified): AL amplifies small
+  action-value differences, including world-model reward errors; e.g. the WM keeps predicting
+  more E_rec as u rises past the regen-torque cap when T_req >> T_rg_max.
+
+**Why planning hurts with AL: investigated, not solved**
+- Ruled out (measured on validation): WM energy error past the regen cap (limit binds in 4% of
+  braking rows, invented energy 0.001 reward/step); sampling-noise bias in imagined rewards
+  (~0.002, u-independent); WM reward at braking onsets (matches real for every u).
+- Observed: k=5+AL starts braking events timidly (mean onset u 0.76 vs 0.90 for k=0+AL), and the
+  raw-std rollout cut-off fires on 59% of u=1 braking steps vs 22-26% at u=0-0.3.
+- Tried a relative cut-off (C5): worse (76.5, one seed diverged). Reverted. Open: CQL on real
+  data only vs AL on all updates may make imagined (no-CQL) values drift; untested.
+
+**FROZEN for the 10 Oct presentation (decided 6 Oct evening)**
+- Agent: `runs/r0_k0_cql_al0.9_s{0,1,2}` (k=0, CQL on, advantage learning α=0.9, Round 0 data,
+  schema v2). Dev return 85.6 (85.0 / 88.1 / 83.8), η_rec 0.857. B1 89.3, B3 88.8, B2 67.4.
+- Figures/tables: `reports/` via `make_figures.py` (agents: k=0+AL, k=5+AL).
+- Known weakness shown in `dev_timeseries_s5010.png`: cold battery (17 °C), agent holds u=0.7 where
+  B1/B3 use 1.0; the charge rate stays under 0.5C, so the backing-off buys nothing.
+- H1 (planning helps) NOT supported at present. H2 (beat B3) not met on the dev set.
+
+**Next (after the presentation)**
+- [ ] Why imagination hurts: try CQL on imagined updates with AL, or k=1; check imagined value drift.
+- [ ] Team sign-off: C1-C4 (C5 rejected). H4 feasibility.
+- [ ] MIDC + ghat cycles, then the frozen policy on T1-T5.
+
+## 2026-10-05: first end-to-end results in Simulink (session 8)
+
+Goal: something presentable by 10 Oct. All numbers below come from `scripts/make_figures.py`
+on Simulink logs (dev set = scenario seeds 5001-5020, training distribution, NOT T1-T5).
+
+**Done**
+- `export/export_weights.py` + `simulink/qnet_parity.m`: the qnet parity test is real now and
+  passes (MATLAB vs torch, 1000 states, 1e-5). No longer skipped when MATLAB is installed.
+- `simulink/run_eval.m`: every policy on identical dev scenarios -> `data/eval/<name>/`.
+  `run_batch.m` takes a `qnetMat` arg for refresh rounds (policy 20, refresh_eps from train.yaml).
+- `eval/metrics.py` (`episode_metrics`, all PRD 14.1 metrics; D uses total-current C-rate).
+- `scripts/make_figures.py`: summary table, 6-panel bars, time-series overlay, Q-stability plot
+  -> `reports/`.
+- Pending spec changes (user approved, team sign-off needed), see `docs/PRD_CHANGELOG.md`:
+  C1 CQL α=1 (plain DQN diverged: max-Q 1194 vs return scale 7.7); C2 deficit counted only
+  while T_req > 50 N·m (Round 0 regenerated, old data in `data/raw/0_old_deficit/`); C3 B3
+  compiled into `policy_1hz` with predicted deficit 0 (old B3 was B1 in disguise).
+- Train/deploy check: rebuilding states from the agent's own Simulink logs with Python's
+  `make_state`, the Q-net picks the same action on 99.4% of braking steps. The T_req-mean vs
+  instantaneous and I_prev mismatches exist but barely matter.
+
+**Results (Round 0, 3 seeds, 20 dev scenarios, CQL on real-data updates only)**
+Return: Dyna k=5 79.0 (77.7 / 80.3 / 79.0), DQN k=0 71.1 (67.9 / 80.9 / 64.6), B1 89.3,
+B3 88.8, B2 67.4, B0 -3.5. η_rec: Dyna 0.785, k=0 0.753, B1 0.885, B2 0.654.
+So: planning +11% over model-free on the same data with much lower seed spread; both beat the
+production-like B2; neither beats B1/B3 yet. Table + figures: `reports/` (make_figures.py).
+- First k=5 attempt applied CQL to planning batches too: each seed collapsed onto one arbitrary
+  action (77.6 / 34.5 / 14.1). Fixed in `dyna_dqn.py` (`update(..., cql=False)` for D_model).
+- Round 1 (30 eps, policy 20 eps 0.1, seeds 121-150, from the first seed-0 agent) collected in
+  `data/raw/1/`. Its retrain failed the dT_b R² gate (0.942): 99% of the error is ONE val
+  episode (r0_p11_s0055, hottest in the data, T_b 50 °C) that the new split moved out of
+  train. The gate correctly disabled planning; not re-rolled. Shows the WM can't extrapolate
+  to the hottest regime, which is where T3/T4 live.
+
+**Main failure mode now: Simulink/Python feature mismatch.** For k=5 agents, rebuilding states
+from their own Simulink logs, Python's Q-net agrees with Simulink on only ~94% of braking steps
+(99.4% for k=0). The agent flips u between 0 and 0.7-1 every second in gentle braking (~4% of
+braking steps), costing energy, chatter and deficit. Cause: T_req is the mean over the coming
+second in the logs (the policy can't observe that at t) but instantaneous in Simulink, and
+I_prev is the previous-second mean vs an instantaneous sample.
+
+**Findings for the team**
+- H4 (deficit > 5% in < 0.5% of braking steps) looks unreachable for ANY policy: B0
+  (friction only) is at 13.4%, B1 at 3.8%. The 0.15 s friction lag at onsets causes it.
+- On the training distribution B3 ≈ B1 (88.8 vs 89.3): there is little room to beat
+  max-regen except in hot/descent cases. T3/T4 are where H2 will be decided.
+
+**Next (toward 10 Oct)**
+- [ ] Fix the feature mismatch: log T_req at the interval START (what the policy sees) and give
+      policy_1hz a true previous-second mean current (e.g. from SOC difference x 3600 x q_nom).
+      Bump LOG_SCHEMA_VERSION if a column changes; regenerate Round 0; retrain 3 seeds.
+- [ ] Then Round 1 from the fixed k=5 agent; Round 2.
+- [ ] Team sign-off on PRD_CHANGELOG C1-C3; H4 feasibility (friction lag).
+- [ ] T1-T5 needs MIDC + ghat cycles (still missing).
+
 ## 2026-10-04: log-variance investigation (session 7)
 
 **Found and fixed**
