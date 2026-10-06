@@ -28,7 +28,7 @@ def _make_fake_episode(episode_id, round_=0, policy_id=10, seed=0, n_rows=30):
         "t": t, "v": v, "v_next": np.roll(v, -1),
         "grade": rng.uniform(-2, 2, n_rows), "grade_ahead": rng.uniform(-2, 2, n_rows),
         "T_amb": np.full(n_rows, 25.0),
-        "T_req": T_req, "P_trac": np.where(braking, 0.0, 5000.0 + 1000.0 * rng.random(n_rows)),
+        "T_req": T_req, "T_req_obs": T_req, "P_trac": np.where(braking, 0.0, 5000.0 + 1000.0 * rng.random(n_rows)),
         "braking": braking,
         "SOC": SOC, "T_b": T_b, "V1": 0.1 * rng.random(n_rows),
         "T_rg_max": np.where(braking, 600.0 + 100.0 * rng.random(n_rows), 0.0),
@@ -42,7 +42,7 @@ def _make_fake_episode(episode_id, round_=0, policy_id=10, seed=0, n_rows=30):
         "deficit": np.zeros(n_rows),
     })
     meta = {
-        "schema_version": 1, "episode_id": episode_id, "round": round_, "scenario": {},
+        "schema_version": 2, "episode_id": episode_id, "round": round_, "scenario": {},
         "policy_id": policy_id, "seed": seed, "model_git_hash": "deadbeef",
         "limits_json_hash": "cafef00d",
     }

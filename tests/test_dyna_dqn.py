@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import numpy as np
+import torch
 import yaml
 
 from regen.agents.dyna_dqn import DynaDQN, ReplayBuffer
@@ -89,3 +90,26 @@ def test_divergence_probe_shape(fake_round0):
     diverged, mean_max_q = agent.check_divergence(trans["s"][:8], return_scale=1.0)
     assert isinstance(bool(diverged), bool)
     assert np.isfinite(mean_max_q)
+
+
+def test_advantage_learning_widens_action_gap():
+    """One braking state, a bandit with rewards 1.0 (a=10) vs 0.9 (a=6), next state non-braking
+    with reward 0. Advantage learning must leave a wider Q gap between the two than plain DDQN."""
+    cfg = _train_cfg()
+    s = np.zeros((2, N_STATE), dtype=np.float32)
+    s[:, 2] = 1.0                                   # braking flag
+    a = np.array([10, 6])
+    r = np.array([1.0, 0.9], dtype=np.float32)
+    s2 = np.zeros((2, N_STATE), dtype=np.float32)   # not braking -> only action 0 legal
+    mask2 = np.zeros((2, N_ACTIONS), dtype=bool)
+    mask2[:, 0] = True
+    gaps = {}
+    for alpha in (0.0, 0.9):
+        agent = DynaDQN(cfg, seed=0, al_alpha=alpha)
+        for _ in range(3000):
+            agent.update((s, a, r, s2, mask2))
+        with torch.no_grad():
+            q = agent.q(torch.as_tensor(s[:1])).numpy()[0]
+        gaps[alpha] = q[10] - q[6]
+    assert gaps[0.0] > 0.05                          # plain DDQN learns the true ~0.1 gap
+    assert gaps[0.9] > 3 * gaps[0.0]                 # AL widens it (theory ~1/(1-0.9) = 10x)
