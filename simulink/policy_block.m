@@ -79,7 +79,7 @@ switch policy_id
             end
             c = max(0, -I) / 113;                      % charging C-rate (1C = 113 A, PRD front matter)
             E_rec = P_in / 3600;                        % Wh for a 1 s step
-            deficit = max(0, T_req - T_rg) / max(T_req, 1);
+            deficit = 0;   % static model: friction loop (eq. 8) fills the gap; matches policy_1hz
             r = rw.energy_weight*E_rec - rw.stress_weight*g*max(0, c - rw.stress_c0)^2 ...
                 - rw.chatter_weight*abs(uc - u_prev) - rw.overtemp_weight*max(0, Tb - rw.overtemp_limit_C)^2 ...
                 - rw.deficit_weight*deficit^2;

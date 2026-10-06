@@ -9,9 +9,7 @@ function build_model()
 % MATLAB install in the environment that authored it. Run it once, open_system('ev_regen') and try
 % a short sim; the first error is much more useful to send back than trying to debug this file by
 % re-reading it. Known rough edges, flagged inline: the driver PI gains (Kp/Ki) are a first guess,
-% not tuned; policy_1hz's I_prev feature uses an instantaneous sample, not a true previous-second
-% mean (fine for Round 0's behaviour policies, which don't read it -- revisit before policy_id 20
-% runs live here, PRD 9.3/12).
+% not tuned. policy_1hz's I_prev is the true previous-second mean (from the SOC change).
 %
 % Every physical quantity needed at 10 ms is logged raw via one 16-wide Out1 (v, x, grade,
 % grade_ahead, T_req, P_trac, braking, SOC, T_b, T_rg_max, u_cmd, T_rg_act, T_fr_act, I_batt, Vt,
@@ -54,6 +52,10 @@ f_temp_t = [l.f_temp.x(:)'; l.f_temp.y(:)'];
 f_speed_t = [l.f_speed_kmh.x(:)'; l.f_speed_kmh.y(:)'];
 ocv_t = [b.cell_ocv.soc(:)'; b.cell_ocv.ocv_V(:)' * b.cells_series];
 fric_lag_s = fr.lag_s;
+rw = read_yaml_flat(fullfile(root, 'config', 'reward.yaml'));   % B3 reward weights (D7, locked)
+rw_p = [rw.energy_weight, rw.stress_weight, rw.stress_c0, rw.chatter_weight, rw.overtemp_weight, ...
+        rw.overtemp_limit_C, rw.deficit_weight, rw.g_cold_ref_C, rw.g_cold_span, rw.g_hot_ref_C, ...
+        rw.g_hot_span];
 
 local_const(mdl, 'veh_p_c', veh_p, [20 40 110 70]);
 local_const(mdl, 'mot_p_c', mot_p, [20 90 110 120]);
@@ -65,6 +67,7 @@ local_const(mdl, 'f_temp_t_c', f_temp_t, [20 340 110 370]);
 local_const(mdl, 'f_speed_t_c', f_speed_t, [20 390 110 420]);
 local_const(mdl, 'ocv_t_c', ocv_t, [20 440 110 470]);
 local_const(mdl, 'fric_lag_s_c', fric_lag_s, [20 490 110 520]);
+local_const(mdl, 'rw_p_c', rw_p, [20 640 110 670]);
 
 % SOC0/Tb0/V10 are NOT wired here -- the Integrator blocks below reference them directly by name
 % via their InitialCondition parameter (a workspace-expression string), so a Constant block for
@@ -225,7 +228,8 @@ local_mlfb(mdl, 'physics_1', [320 40 620 300], physics_code, '0.01');
 
 policy_code = strjoin({
 'function u_held = policy_1hz(v, T_req, braking, grade, grade_ahead, SOC, Tb, T_amb0, ...'
-'    T_rg_max, I_batt, policy_id, refresh_eps, W1, b1, W2, b2, W3, b3, qnet_mu, qnet_sd, qnet_zmask)'
+'    T_rg_max, I_batt, policy_id, refresh_eps, W1, b1, W2, b2, W3, b3, qnet_mu, qnet_sd, qnet_zmask, ...'
+'    R0_t, ocv_t, veh_p, lim_p, rw_p)'
 '%POLICY_1HZ Builds the 11-feature state (PRD 8.1) and runs the policy, once per second.'
 '%'
 '% ponytail: policy logic for cases 0,1,2,10,11,12,13,20 is INLINED here -- a deliberate,'
@@ -235,10 +239,9 @@ policy_code = strjoin({
 '% are genuine runtime variables, even though the identical logic inlined directly here compiles'
 '% fine (confirmed empirically: simulink/diag_minimal2.m passes, diag_minimal3.m -- the same code'
 '% as an external call -- fails with the same error this model hit). KEEP BOTH IN SYNC if either'
-'% changes. B3 (case 3, needs file I/O, Normal-mode-only anyway per policy_block.m) is NOT'
-'% included here -- policy_id 3 errors inside this compiled model; running B3 as an actual'
-'% episode needs a separate mechanism (not yet built, see docs/STATUS.md).'
-'persistent was_braking evt_u11 u_prev'
+'% changes. B3 (case 3) gets its tables/weights as inputs (rw_p from config/reward.yaml at build'
+'% time) instead of policy_block.m''s file reads, so it compiles for Rapid too.'
+'persistent was_braking evt_u11 u_prev SOC_prev'
 'if isempty(was_braking), was_braking = false; end'
 'if isempty(u_prev), u_prev = 0; end'
 'brk = braking > 0.5;'
@@ -246,12 +249,14 @@ policy_code = strjoin({
 'was_braking = brk;'
 ''
 'regen_avail = min(2, max(0, T_rg_max / max(T_req, 50)));'
-'% ponytail: I_prev is an INSTANTANEOUS sample here, not the true mean current over the previous'
-'% second (that 1 Hz aggregation is deferred to run_episode.m post-processing, PRD 8.1 feature'
-'% 11). Round-0 behaviour policies (10-13) never read this feature; revisit before policy_id 20'
-'% runs live in this model.'
+'% I_prev = true mean current over the previous second, from the SOC change (SOC_dot ='
+'% -I/(3600 q_nom) exactly), matching the logged I_mean that Python trains on. 0 on the first'
+'% call, as in make_state. I_batt (instantaneous) is no longer used.'
+'if isempty(SOC_prev), SOC_prev = SOC; end   % first call -> I_prev = 0'
+'I_prev = (SOC_prev - SOC) * 3600 * lim_p(4);'
+'SOC_prev = SOC;'
 's_raw = [v, T_req/5000, double(brk), grade, grade_ahead, SOC, Tb, T_amb0, regen_avail, ...'
-'    u_prev, I_batt/(1.5*113)];'
+'    u_prev, I_prev/(1.5*lim_p(4))];'
 ''
 'if ~brk'
 '    u_held = 0;'
@@ -272,6 +277,24 @@ policy_code = strjoin({
 '                evt_u11 = randi([0 10]) / 10;'
 '            end'
 '            u_held = evt_u11;'
+'        case 3  % B3 myopic one-step optimiser (PRD 13): all 11 actions under a static (OCV, R0)'
+'                % battery model, maximise THIS step''s reward. Deficit predicted 0: in a static'
+'                % model the friction loop (eq. 8) fills the gap; only actuator lag makes it >0.'
+'            OCV = interp1(ocv_t(1,:), ocv_t(2,:), SOC, ''linear'', ''extrap'');'
+'            R0 = interp1(R0_t(1,:), R0_t(2,:), Tb, ''linear'', ''extrap'');'
+'            g = 1 + max(0, (rw_p(8) - Tb)/rw_p(9)) + max(0, (Tb - rw_p(10))/rw_p(11));'
+'            w_w = v / veh_p(5);'
+'            best_r = -inf; u_held = 0;'
+'            for ai = 0:10'
+'                uc = ai / 10;'
+'                P_in = min(uc * T_req, T_rg_max) * w_w * lim_p(2);   % eta_rg, eq. 6'
+'                I = 0;'
+'                if P_in > 0, I = (OCV - sqrt(OCV^2 + 4*R0*P_in)) / (2*R0); end'
+'                c = max(0, -I) / lim_p(4);'
+'                r = rw_p(1)*P_in/3600 - rw_p(2)*g*max(0, c - rw_p(3))^2 - rw_p(4)*abs(uc - u_prev) ...'
+'                    - rw_p(5)*max(0, Tb - rw_p(6))^2;'
+'                if r > best_r, best_r = r; u_held = uc; end'
+'            end'
 '        case 12, u_held = 1;                 % greedy (Round 0 behaviour policy) -- same as B1'
 '        case 13  % eps-greedy(0.3) around greedy, fresh draw every step'
 '            if rand() < 0.3'
@@ -325,6 +348,8 @@ wires = {
     'qnet_W1_c/1', 'policy_1hz/13'; 'qnet_b1_c/1', 'policy_1hz/14'; 'qnet_W2_c/1', 'policy_1hz/15'
     'qnet_b2_c/1', 'policy_1hz/16'; 'qnet_W3_c/1', 'policy_1hz/17'; 'qnet_b3_c/1', 'policy_1hz/18'
     'qnet_mu_c/1', 'policy_1hz/19'; 'qnet_sd_c/1', 'policy_1hz/20'; 'qnet_zmask_c/1', 'policy_1hz/21'
+    'R0_t_c/1', 'policy_1hz/22'; 'ocv_t_c/1', 'policy_1hz/23'; 'veh_p_c/1', 'policy_1hz/24'
+    'lim_p_c/1', 'policy_1hz/25'; 'rw_p_c/1', 'policy_1hz/26'
     'v_int/1', 'log_mux/1'; 'x_int/1', 'log_mux/2'; 'physics_1/8', 'log_mux/3'
     'physics_1/9', 'log_mux/4'; 'physics_1/5', 'log_mux/5'; 'physics_1/6', 'log_mux/6'
     'physics_1/7', 'log_mux/7'; 'SOC_int/1', 'log_mux/8'; 'Tb_int/1', 'log_mux/9'
