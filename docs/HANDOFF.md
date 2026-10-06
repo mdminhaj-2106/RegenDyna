@@ -99,8 +99,8 @@ Round 1+: `run_batch(1, 30, struct('p20', 30), 121, 'runs/<id>/qnet_weights.mat'
 
 ## Next steps, in order
 
-1. Why planning hurts with AL (STATUS session 9): ruled-out list there; the relative cut-off (C5)
-   was tried and rejected. Next: CQL on imagined updates too (with AL), or k=1.
+1. Planning vs update count (STATUS session 9): ~2.7 of k=5's 3.7-point deficit is the 6x update
+   count, not imagination. Next: H1 at an equal total update budget (k=5 with ~17k real updates).
 3. Team: sign off C1-C3, decide H4 (friction lag makes < 0.5% look unreachable), calibration gate.
 4. Source MIDC + ghat cycles for T1-T5; run the frozen policy once on the test set.
 5. Older items: world-model width calibration (session 7), V1 energy residual 0.77%.

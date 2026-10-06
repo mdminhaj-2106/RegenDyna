@@ -42,7 +42,8 @@ T1-T5 is untouched), mean over 3 training seeds:
 | Agent with planning (Dyna, k = 5) | 81.9 | 80.6% |
 | B2 rule-based (production-like) | 67.4 | 65.4% |
 
-Planning currently hurts (H1 not supported). Investigation: `docs/STATUS.md`. Spec changes
+Planning currently scores lower (H1 not supported), but ~2.7 of its 3.7-point deficit comes from its
+6× larger update count, not the imagined data (`docs/STATUS.md`). Spec changes
 pending team sign-off: `docs/PRD_CHANGELOG.md`. Plain-language explainer:
 `docs/CLARIFICATION_NOTE.md`. Figures and tables: `reports/` (from `scripts/make_figures.py`).
 

@@ -50,6 +50,15 @@ Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps
 - Tried a relative cut-off (C5): worse (76.5, one seed diverged). Reverted. Open: CQL on real
   data only vs AL on all updates may make imagined (no-CQL) values drift; untested.
 
+**Decisive test: is it imagination or the update count?** k=5 does 600k gradient updates per
+round (100k real + 500k imagined); k=0 does 100k. k=0 + AL with 600k real-data updates:
+83.9 / 82.4 / 82.5 = **82.9**, vs 85.6 at 100k and 81.9 for k=5. So ~2.7 of the 3.7-point gap
+comes from the extra updates alone (over-training on fixed data with CQL + AL; onset u drifts
+0.90 -> 0.86), and only ~1.0 from the imagined data itself, which is within seed spread (80-84).
+Imagined rollouts are also short (mean 7.1 s, 2.7 braking s per drive). Planning is not
+actively harmful; it doesn't add enough to pay for the extra updates. Fair comparison for H1:
+equal total update budget (e.g. k=5 with ~17k real updates, or early stopping), not yet run.
+
 **FROZEN for the 10 Oct presentation (decided 6 Oct evening)**
 - Agent: `runs/r0_k0_cql_al0.9_s{0,1,2}` (k=0, CQL on, advantage learning α=0.9, Round 0 data,
   schema v2). Dev return 85.6 (85.0 / 88.1 / 83.8), η_rec 0.857. B1 89.3, B3 88.8, B2 67.4.
