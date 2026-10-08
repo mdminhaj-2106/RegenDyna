@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RegenDyna</title>
+<link rel="stylesheet" href="style.css">
+<script src="../deck_data.js"></script>
+</head>
+<body>
+<!-- Overlays sit over the WebGL world; app.js fades each one in at its station. -->
+<div id="ui">
+  <section data-ov="cover" class="ov cover">
+    <h1>RegenDyna</h1>
+    <p class="course">ME3106 · Automotive Technology</p>
+    <p class="inst">Indian Institute of Technology Patna · 2026</p>
+    <table class="bom">
+      <thead><tr><th>Item</th><th>Name</th><th>Roll no.</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td>Anjney Lawaniya</td><td>2402CS11</td></tr>
+        <tr><td>02</td><td>Sanskar Agrawal</td><td>2401CS11</td></tr>
+        <tr><td>03</td><td>Mohd Minhaj Uddin</td><td>2401CS39</td></tr>
+        <tr><td>04</td><td>Manda Saad</td><td>2401AI28</td></tr>
+        <tr><td>05</td><td>Krish Kumar</td><td>2401CS83</td></tr>
+        <tr><td>06</td><td>Ravi Kumar</td><td>2401AI51</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">scroll, or press →</p>
+  </section>
+  <section data-ov="title" class="ov title">
+    <h1>Energy management<br>for regenerative braking</h1>
+    <p>A reinforcement-learning controller decides, every second, how much of the braking the motor does and how much it leaves to the pads.</p>
+  </section>
+  <section data-ov="hub" class="ov hub"><h2>Inside one wheel.</h2><p>The motor that drives the car also brakes it. Whatever it cannot take, the disc turns into heat.</p></section>
+  <section data-ov="drive" class="ov drive">
+    <h2>Test case T3, live.</h2>
+    <p>12 km ghat at −7 %, 30 °C, battery at 85 %. Real vehicle dynamics and the eq. 6 regen limit from our config, ×40 time.</p>
+    <div id="hud">
+      <div class="pol" data-k="pol"></div>
+      <div class="row"><span>speed</span><b data-k="v"></b><i>km/h</i></div>
+      <div class="row"><span>distance</span><b data-k="km"></b><i>km</i></div>
+      <div class="meter volt"><span>regen into pack</span><b data-k="pr"></b><i>kW</i><u><em data-b="pr"></em></u></div>
+      <div class="meter heat"><span>friction into discs</span><b data-k="pf"></b><i>kW</i><u><em data-b="pf"></em></u></div>
+      <div class="meter cold"><span>state of charge</span><b data-k="soc"></b><i>%</i><u><em data-b="soc"></em></u></div>
+      <div class="meter heat"><span>disc temperature</span><b data-k="td"></b><i>°C</i><u><em data-b="td"></em></u></div>
+      <div class="row"><span>battery</span><b data-k="tb"></b><i>°C</i></div>
+      <div class="tot"><div><span>recovered</span><b class="volt" data-k="er"></b><i>kWh</i></div><div><span>burnt as heat</span><b class="heat" data-k="ef"></b><i>kWh</i></div></div>
+      <div class="warn">pack above 90 % · regen derates · friction takes over</div>
+      <div class="keys">press <kbd>f</kbd> to brake with friction only</div>
+    </div>
+  </section>
+  <section data-ov="sources" class="ov phys"><h2>26 sources, four families.</h2><p>Group C, the learning-based controllers, is where we build.</p></section>
+  <section data-ov="towers" class="ov phys"><h2>Close to max regen. Far ahead of the rule.</h2><p>Mean return on 20 unseen dev scenarios. One cube per 8 points.</p></section>
+  <section data-ov="thanks" class="ov thanks"><h1>Thank you</h1><p>RegenDyna · ME3106 · IIT Patna</p><p class="small">Every number here is computed from our configs and logs.</p></section>
+  <section id="act" class="ov act"><div class="num"></div><h2></h2><p></p></section>
+  <div id="labels"></div>
+  <div id="chrome"><span id="stnum"></span><div id="progress"><i></i></div></div>
+</div>
+<script src="../v2/engine.js"></script>
+<script src="../v2/plates-a.js"></script>
+<script src="../v2/plates-b.js"></script>
+<script>
+// canvas text (plates, labels) needs the faces loaded before anything is measured
+Promise.all(['900 80px Merriweather', '700 80px Merriweather', 'italic 400 40px Merriweather', '300 30px Ubuntu', '400 30px Ubuntu', '500 30px Ubuntu', '400 30px "Ubuntu Mono"', '700 30px "Ubuntu Mono"'].map(f => document.fonts.load(f)))
+  .then(() => { const s = document.createElement('script'); s.src = 'app.js'; document.body.appendChild(s); });
+</script>
+</body>
+</html>

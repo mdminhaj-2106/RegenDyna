@@ -355,6 +355,11 @@ function tick() {
   post(T, { flash, ...(cur && cur._fx) });
   requestAnimationFrame(tick);
 }
+// Draw one plate at time t into the shared 2D canvas and return it (used by v3, which maps plates onto 3D panels).
+function drawTo(name, t, data = {}, info = null) {
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.drawImage(bg, 0, 0);
+  drawPlate({ dataset: { plate: name, ...data } }, t); frame(t, info); x.restore(); return cv;
+}
 function start() {
   const slides = Reveal.getSlides(); let act = 'RegenDyna';
   slides.forEach((s, i) => {
@@ -367,5 +372,5 @@ function start() {
   requestAnimationFrame(tick);
 }
 
-window.MO = { W, H, C, x, E, cl, lerp, seg, hash, fmt, font, sty, poly, line, arcPts, circle, rect, rectPts, bez, gear, gearPts, arrow, hatch, flow, at, dim, text, inked, para, head, num, PLATES, start, tip };
+window.MO = { W, H, C, x, E, cl, lerp, seg, hash, fmt, font, sty, poly, line, arcPts, circle, rect, rectPts, bez, gear, gearPts, arrow, hatch, flow, at, dim, text, inked, para, head, num, PLATES, start, tip, drawTo };
 })();

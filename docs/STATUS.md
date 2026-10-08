@@ -4,6 +4,24 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-10-09: presentation deck v3, 3D world (session 10, part 3)
+
+**Done**
+- `presentation/v3/`: one continuous three.js world instead of slides. Scroll, arrow keys or a clicker
+  move through 48 stations; the camera flies between them. Floating voxel island with a ghat road;
+  team cover over the orbiting island; a giant wheel end that dissects on scroll (tyre, rim, disc,
+  caliper, hub, rotor magnets, stator, 9:1 reduction, pack); test case T3 driven live with the real
+  vehicle and eq. 6 limit maths (HUD, `f` = friction only, discs glow, pack derates above 90 % SOC);
+  literature sources as cannon-es rigid bodies; leaderboard as cube towers; every v2 plate mapped onto
+  a 48×27 wall of cubes that assembles and dissects as you pass.
+- Build: `cd presentation/v3 && npm i && npm run build` (esbuild bundles three 0.169 + cannon-es into
+  `app.js`, committed so the deck runs offline from file://). v2 plates are reused via `MO.drawTo`.
+- Keys: ←/→ stations, `r` replay, `f` friction-only drive, `q` lite quality, `h` hide text.
+  URL: `?s=12` station, `?t=5` freeze time, `?lite` low GPU.
+
+**Next**
+- Rehearse on the presentation laptop; if it stutters, press `q` or open with `?lite`, or fall back to v2.
+
 ## 2026-10-08: presentation deck v2, motion graphics (session 10, part 2)
 
 **Done**

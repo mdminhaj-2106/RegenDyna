@@ -1,0 +1,13 @@
+{
+  "name": "regendyna-deck-v3",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=iife --minify --outfile=app.js",
+    "watch": "esbuild src/main.js --bundle --format=iife --sourcemap --outfile=app.js --watch"
+  },
+  "devDependencies": {
+    "cannon-es": "0.20.0",
+    "esbuild": "0.24.0",
+    "three": "0.169.0"
+  }
+}

@@ -1,0 +1,86 @@
+@font-face{font-family:"Merriweather";font-weight:400;font-style:italic;src:url(../vendor/fonts/merriweather-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Merriweather";font-weight:700;src:url(../vendor/fonts/merriweather-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Merriweather";font-weight:900;src:url(../vendor/fonts/merriweather-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:300;src:url(../vendor/fonts/ubuntu-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:400;src:url(../vendor/fonts/ubuntu-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:500;src:url(../vendor/fonts/ubuntu-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:400;src:url(../vendor/fonts/ubuntu-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:"Ubuntu Mono";font-weight:400;src:url(../vendor/fonts/ubuntu-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu Mono";font-weight:700;src:url(../vendor/fonts/ubuntu-mono-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu Mono";font-weight:400;src:url(../vendor/fonts/ubuntu-mono-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+
+/* One fullscreen WebGL world; overlays are type only. Sizes use vw so the layout scales with the projector. */
+:root{color-scheme:dark;--ink:#e9f1fb;--steel:#86a6cf;--mute:#5d7fa8;--volt:#ffd23f;--heat:#ff3d2e;--cold:#3fd0ff;--ground:#03101e;
+  --head:"Merriweather",Georgia,serif;--body:"Ubuntu",sans-serif;--mono:"Ubuntu Mono",monospace}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ground);color:var(--ink);font-family:var(--body)}
+canvas{display:block}
+#stage{display:none!important}
+#ui{position:fixed;inset:0;pointer-events:none}
+.ov{position:absolute;opacity:0;transition:none}
+h1,h2{font-family:var(--head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+
+.cover{left:5vw;top:9vh;width:52vw;padding:3vw 3vw 3vw 0}
+.cover::before{content:"";position:absolute;inset:-20vh -12vw -20vh -10vw;background:radial-gradient(ellipse at 20% 45%,rgba(3,16,30,.86),rgba(3,16,30,0) 70%);z-index:-1}
+.cover h1{font-weight:900;font-size:8.4vw;line-height:1;text-shadow:0 0 40px rgba(3,16,30,.6)}
+.cover .course{font-weight:500;font-size:2.2vw;margin-top:2.2vh;border-top:.35vw solid var(--volt);padding-top:1.8vh;width:fit-content}
+.cover .inst{font-weight:300;font-size:1.5vw;color:var(--steel);margin-top:.6vh}
+.bom{margin-top:5vh;border-collapse:collapse;font-size:1.45vw;min-width:40vw}
+.bom th{font:400 .85vw var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:left;padding:.6vh 0;border-bottom:2px solid var(--steel)}
+.bom th:last-child,.bom td:last-child{text-align:right}
+.bom td{padding:1vh 0;border-bottom:1px solid rgba(134,166,207,.25);font-weight:500}
+.bom td:first-child{font:700 1.1vw var(--mono);color:var(--volt);width:4vw}
+.bom td:last-child{font:400 1.3vw var(--mono);color:var(--ink)}
+.hint{margin-top:4vh;font:400 .95vw var(--mono);color:var(--mute);letter-spacing:.1em}
+
+.title{left:5vw;top:24vh;width:44vw}
+.title h1{font-weight:900;font-size:4.6vw;line-height:1.08}
+.title p{font-weight:300;font-size:1.6vw;line-height:1.45;color:var(--steel);margin-top:3vh;max-width:34vw;border-top:.3vw solid var(--volt);padding-top:2.4vh}
+
+.hub{left:5vw;top:8vh;width:40vw}
+.hub h2,.drive h2,.phys h2{font-weight:700;font-size:3.2vw}
+.hub p,.drive>p,.phys p{font-weight:300;font-size:1.35vw;color:var(--steel);margin-top:1.4vh;line-height:1.45}
+.plabel{position:absolute;left:0;top:0;font:700 1vw var(--mono);letter-spacing:.06em;color:var(--ink);white-space:nowrap;padding:.4vh .6vw;border-bottom:2px solid var(--volt);background:rgba(3,16,30,.55)}
+.plabel::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:5vh;background:linear-gradient(var(--volt),transparent)}
+
+.drive{left:3.5vw;top:6vh;width:93vw;height:88vh}
+.drive>h2,.drive>p{max-width:46vw}
+#hud{position:absolute;right:0;top:0;width:24vw;padding:1.6vw;background:rgba(3,16,30,.72);border:1px solid rgba(134,166,207,.35);backdrop-filter:blur(6px);font-size:1vw}
+#hud .pol{font:700 .85vw var(--mono);letter-spacing:.12em;color:var(--volt);margin-bottom:1.4vh}
+#hud .row,#hud .meter{display:grid;grid-template-columns:1fr auto 2.8vw;align-items:baseline;gap:.5vw;padding:.55vh 0;border-bottom:1px solid rgba(134,166,207,.15)}
+#hud span{color:var(--steel);font-weight:300}
+#hud b{font:700 1.5vw var(--head);font-variant-numeric:tabular-nums;text-align:right}
+#hud i{font:400 .8vw var(--mono);color:var(--mute);font-style:normal}
+#hud u{grid-column:1/-1;height:.4vh;background:rgba(134,166,207,.15);display:block;text-decoration:none}
+#hud u em{display:block;height:100%;transform-origin:left;transform:scaleX(0)}
+#hud .volt em{background:var(--volt)} #hud .heat em{background:var(--heat)} #hud .cold em{background:var(--cold)}
+#hud .tot{display:grid;grid-template-columns:1fr 1fr;gap:1vw;margin-top:1.6vh}
+#hud .tot span{display:block;font-size:.85vw}
+#hud .tot b{font-size:2.3vw;text-align:left} #hud b.volt{color:var(--volt)} #hud b.heat{color:var(--heat)}
+#hud .warn{margin-top:1.2vh;font:700 .8vw var(--mono);color:var(--heat);letter-spacing:.06em;opacity:0;transition:opacity .4s}
+#hud.full .warn{opacity:1}
+#hud .keys{margin-top:1vh;font:400 .8vw var(--mono);color:var(--mute)}
+kbd{font:700 .8vw var(--mono);border:1px solid var(--steel);padding:0 .4vw;color:var(--ink)}
+
+.phys{left:5vw;top:7vh;width:60vw}
+.thanks{left:5vw;top:30vh}
+.thanks::before,.title::before,.hub::before,.phys::before,.drive>h2::before{content:"";position:absolute;inset:-14vh -14vw -14vh -8vw;background:radial-gradient(ellipse at 25% 45%,rgba(3,16,30,.8),rgba(3,16,30,0) 68%);z-index:-1}
+.thanks h1{font-weight:900;font-size:8vw;line-height:1;border-bottom:.4vw solid var(--volt);padding-bottom:2vh;width:fit-content}
+.thanks p{font:400 1.4vw var(--mono);color:var(--steel);margin-top:3vh}
+.thanks .small{font:300 1.2vw var(--body);color:var(--mute);margin-top:1vh}
+
+.act{left:5vw;bottom:12vh}
+.act .num{font:900 16vw/1 var(--head);color:transparent;-webkit-text-stroke:2px var(--steel)}
+.act h2{font-weight:900;font-size:5.6vw;border-bottom:.35vw solid var(--volt);padding-bottom:1.4vh;width:fit-content}
+.act p{font-weight:300;font-size:1.6vw;color:var(--steel);margin-top:1.6vh}
+.act.in .num{animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
+.act.in h2{animation:rise 1s .12s cubic-bezier(.2,.8,.2,1) both}
+.act.in p{animation:rise 1s .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(4vh)}}
+
+#chrome{position:absolute;left:0;right:0;bottom:0;height:3vh;display:flex;align-items:center;gap:1vw;padding:0 2vw}
+#stnum{font:400 .8vw var(--mono);color:var(--mute);letter-spacing:.1em}
+#progress{flex:1;height:2px;background:rgba(134,166,207,.15)}
+#progress i{display:block;height:100%;background:var(--volt);transform-origin:left;transform:scaleX(0)}
+body.bare #ui{display:none}
+@media (prefers-reduced-motion:reduce){.act.in .num,.act.in h2,.act.in p{animation:none}}
