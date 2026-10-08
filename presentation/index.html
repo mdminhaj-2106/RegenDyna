@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RegenDyna</title>
+<link rel="stylesheet" href="vendor/reveal/reset.css">
+<link rel="stylesheet" href="vendor/reveal/reveal.css">
+<link rel="stylesheet" href="theme.css">
+<script src="deck_data.js"></script>
+</head>
+<body>
+
+<!-- Shared drawing defs: hatching, ink wobble, glows, arrowheads. Referenced by every inline SVG. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="14" stroke="#6c7a86" stroke-width="2" opacity=".55"/></pattern>
+    <pattern id="hatch-ember" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" stroke="#e4572e" stroke-width="3" opacity=".8"/></pattern>
+    <pattern id="hatch-brass" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="12" stroke="#d6a046" stroke-width="3" opacity=".75"/></pattern>
+    <pattern id="hatch-volt" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" stroke="#62adc6" stroke-width="3" opacity=".7"/></pattern>
+    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+    <filter id="glow-ember" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-brass" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <marker id="ar" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1L11,6L0,11z" fill="#6c7a86"/></marker>
+    <marker id="ar-ink" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1L11,6L0,11z" fill="#e6e0d2"/></marker>
+    <marker id="ar-brass" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1L11,6L0,11z" fill="#d6a046"/></marker>
+    <marker id="ar-ember" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1L11,6L0,11z" fill="#e4572e"/></marker>
+    <marker id="ar-volt" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1L11,6L0,11z" fill="#62adc6"/></marker>
+    <marker id="tick" viewBox="0 0 12 12" refX="6" refY="6" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M2,10L10,2" stroke="#98a2ab" stroke-width="2"/></marker>
+    <!-- reusable car side view, ground contact at y=0, centred on x=0 -->
+    <g id="car">
+      <path class="ln-ink fill-g2" d="M-385,-58 L-385,-132 Q-378,-160 -335,-168 L-205,-182 Q-140,-246 -40,-258 L105,-258 Q185,-252 262,-186 L362,-168 Q402,-158 408,-118 L408,-58 Q300,-58 300,-58 A52,52 0 0 0 196,-58 L-196,-58 A52,52 0 0 0 -300,-58 Z"/>
+      <path class="ln-thin" d="M-178,-184 Q-118,-232 -36,-238 L95,-238 Q150,-234 212,-186 Z M-40,-238 L-46,-184"/>
+      <g transform="translate(-248,-48)"><circle r="48" class="ln-ink fill-g3"/><circle r="30" class="ln-thin fill-hatch"/><circle r="7" class="fill-line"/></g>
+      <g transform="translate(248,-48)"><circle r="48" class="ln-ink fill-g3"/><circle r="30" class="ln-thin fill-hatch"/><circle r="7" class="fill-line"/></g>
+    </g>
+    <!-- battery pack icon, 160x80, terminal on the right -->
+    <g id="pack"><rect x="0" y="0" width="150" height="80" rx="6" class="ln-ink fill-g2"/><rect x="150" y="24" width="12" height="32" class="fill-ink"/></g>
+  </defs>
+</svg>
+
+<div class="reveal"><div class="slides">
+
+<!-- ═══════════════════════════ FRONT ═══════════════════════════ -->
+<section class="title" data-actname="RegenDyna">
+  <div class="t-left">
+    <div class="lab brass">ME3106 Automotive Technology · IIT Patna</div>
+    <h1>Regen<br>Dyna</h1>
+    <p class="lede">Teaching an electric car when to brake with its motor, and when to spare the battery.</p>
+  </div>
+  <div class="crew">Minhaj · Krishkumar · P3 · P4 · P5 · P6<br>10 October 2026</div>
+  <div class="t-art">
+    <svg viewBox="0 0 1000 940" role="img" aria-label="Exploded wheel-end drawing: brake disc, caliper, motor and the energy path to the battery">
+      <line class="ln-center" x1="20" y1="470" x2="940" y2="470"/><line class="ln-center" x1="480" y1="40" x2="480" y2="910"/>
+      <g transform="translate(480,470)">
+        <g class="spin" style="--t:80s">
+          <circle r="360" class="ln d fill-g2"/>
+          <circle r="345" class="ln-dim"/>
+          <circle r="252" class="ln d"/>
+          <g data-ring="30,302,9"></g>
+          <g data-ring="30,322,6" data-cls="ln-thin fill-g3"></g>
+        </g>
+        <g class="spin rev" style="--t:40s"><path data-gear="24,205,0,0" class="ln fill-hatch d"/></g>
+        <circle r="168" class="ln-thin fill-ground"/>
+        <circle r="150" class="ln d fill-g3"/>
+        <g class="spin" style="--t:30s"><g data-ring="12,122,13" data-cls="ln fill-brass"></g></g>
+        <circle r="92" class="ln-ink fill-g2"/>
+        <g data-ring="5,58,11" data-cls="ln-ink fill-ground"></g>
+        <circle r="26" class="ln fill-ground"/>
+        <!-- caliper straddling the disc rim, top right -->
+        <g transform="rotate(-38)">
+          <path d="M268,-74 L392,-74 Q412,-74 412,-54 L412,54 Q412,74 392,74 L268,74 Q248,74 248,54 L248,-54 Q248,-74 268,-74 Z" class="ln-ember fill-hatch-ember sketch"/>
+          <rect x="296" y="-62" width="80" height="124" class="fill-ember glow-ember pulse" opacity=".65"/>
+        </g>
+      </g>
+      <!-- heat off the caliper -->
+      <g class="ln-ember" style="stroke-width:3" opacity=".9">
+        <path class="d" d="M790,170 q14,-22 0,-44 q-14,-22 0,-44"/><path class="d" d="M826,186 q14,-22 0,-44 q-14,-22 0,-44"/><path class="d" d="M862,202 q14,-22 0,-44 q-14,-22 0,-44"/>
+      </g>
+      <!-- energy out of the motor to the pack -->
+      <path class="ln-brass flow" d="M560,560 C640,700 700,790 800,820" style="stroke-width:6"/>
+      <use href="#pack" x="808" y="782"/>
+      <rect x="814" y="788" width="80" height="68" class="fill-brass"/>
+      <!-- leaders -->
+      <g class="fx" style="--dl:1.2s">
+        <path class="ln-thin" d="M150,110 L250,210"/><text x="20" y="70" class="t-ink">BRAKE DISC</text><text x="20" y="100">turns motion into heat</text>
+        <path class="ln-thin" d="M760,60 L700,170"/><text x="660" y="40" class="t-ember">CALIPER</text>
+        <path class="ln-thin" d="M250,760 L400,600"/><text x="40" y="790" class="t-brass">MOTOR AS GENERATOR</text><text x="40" y="820">turns motion into charge</text>
+        <text x="808" y="912" class="t-brass">PACK</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notes">One wheel, two ways to stop it. The caliper wastes motion as heat; the motor turns it into charge. Our project decides the split, every second.</aside>
+</section>
+
+<!-- ═══════════════════════════ I · HOOK ═══════════════════════════ -->
+<section class="act" data-actname="I · Hook">
+  <div class="numeral">I</div>
+  <div class="gears"><svg viewBox="0 0 960 960" aria-hidden="true">
+    <line class="ln-center" x1="560" y1="20" x2="560" y2="940"/><line class="ln-center" x1="160" y1="560" x2="940" y2="560"/>
+    <g transform="translate(560,560)"><g class="spin" style="--t:70s"><path data-gear="26,260,6,60" class="ln fill-g2 d"/></g><circle r="60" class="ln-thin"/></g>
+    <g transform="translate(784,241)"><g class="spin rev" style="--t:35s"><g transform="rotate(14)"><path data-gear="13,130,0,34" class="ln-brass fill-g3 d"/></g></g></g>
+  </svg></div>
+  <div class="act-text"><h2>Hook</h2><div class="lab">Where braking energy goes · P1 · 1.5 min</div></div>
+</section>
+
+<section data-src="config/vehicle.json · Δh = 12 km × 7 %">
+  <div class="head-row"><div class="lab brass">A ghat descent</div><h2>Coming down a ghat, gravity hands the car energy.</h2></div>
+  <svg viewBox="0 0 1620 620" role="img" aria-label="Profile of a 12 km descent at 7 percent, 840 m drop, holding 3.7 kWh">
+    <path d="M60,90 C300,96 420,150 700,300 S1200,520 1560,540 L1560,620 L60,620 Z" class="fill-hatch"/>
+    <path d="M60,90 C300,96 420,150 700,300 S1200,520 1560,540" class="ln-ink d" style="stroke-width:4"/>
+    <g transform="translate(330,112) rotate(9) scale(.3)"><use href="#car"/></g>
+    <path d="M300,40 C600,80 900,300 1250,470" class="ln-brass flow" marker-end="url(#ar-brass)" opacity=".8"/>
+    <!-- dimension: height -->
+    <line x1="1590" y1="90" x2="1590" y2="540" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <line x1="60" y1="90" x2="1610" y2="90" class="ln-dash" opacity=".5"/>
+    <text x="1570" y="320" class="end t-ink" style="font-size:30px">Δh = <tspan data-calc="dh"></tspan></text>
+    <line x1="60" y1="590" x2="1560" y2="590" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <text x="810" y="580" class="mid">12 km at −7 %</text>
+    <g class="fx" style="--dl:1s">
+      <text x="760" y="140" class="t-big" style="font-size:150px;fill:var(--brass)" data-calc="ghatKWh"></text>
+      <text x="766" y="196" class="t-ink" style="font-size:30px">potential energy · m·g·Δh with m = <tspan data-calc="mass"></tspan></text>
+    </g>
+    <g class="fx" style="--dl:1.6s" transform="translate(766,236)">
+      <use href="#pack"/><rect x="6" y="6" width="12" height="68" class="fill-brass"/>
+      <text x="190" y="52" class="t-ink" style="font-size:30px"><tspan data-calc="packShare"></tspan> of a <tspan data-calc="packKWh"></tspan> pack</text>
+    </g>
+  </svg>
+</section>
+
+<section>
+  <div class="head-row"><div class="lab brass">Every stop chooses</div><h2>Heat, or charge.</h2></div>
+  <svg viewBox="0 0 1620 640" role="img" aria-label="A wheel's braking energy splits: through the caliper to heat, or through the motor to the battery">
+    <g transform="translate(810,330)">
+      <circle r="190" class="ln-ink fill-g2 d"/><circle r="140" class="ln-thin"/><g data-ring="16,165,7"></g>
+      <g class="spin" style="--t:14s"><path data-gear="18,95,6,24" class="ln fill-g3"/></g>
+    </g>
+    <!-- heat path -->
+    <path d="M620,330 C480,330 420,250 300,250" class="ln-ember flow" style="stroke-width:6" marker-end="url(#ar-ember)"/>
+    <rect x="130" y="190" width="150" height="120" class="ln-ember fill-hatch-ember sketch"/>
+    <g class="ln-ember"><path class="d" d="M160,170 q16,-26 0,-52 q-16,-26 0,-52"/><path class="d" d="M205,170 q16,-26 0,-52 q-16,-26 0,-52"/><path class="d" d="M250,170 q16,-26 0,-52 q-16,-26 0,-52"/></g>
+    <text x="130" y="370" class="t-head" style="font-size:44px;fill:var(--ember)">Friction</text>
+    <text x="130" y="410">pads squeeze the disc</text><text x="130" y="440">energy leaves as heat</text>
+    <!-- charge path -->
+    <path d="M1000,330 C1140,330 1200,410 1300,410" class="ln-brass flow" style="stroke-width:6" marker-end="url(#ar-brass)"/>
+    <g transform="translate(1320,370)"><use href="#pack"/><rect x="6" y="6" width="96" height="68" class="fill-brass"/></g>
+    <text x="1320" y="510" class="t-head" style="font-size:44px;fill:var(--brass)">Regen</text>
+    <text x="1320" y="550">motor runs as a generator</text>
+    <text x="1320" y="580">energy goes back in the pack</text>
+  </svg>
+</section>
+
+<section data-src="E = ½·m·v² at 60 km/h vs m·g·Δh · config/vehicle.json">
+  <div class="head-row"><div class="lab brass">Scale</div><h2>City stops are small. Hills are not.</h2></div>
+  <svg viewBox="0 0 1620 560" role="img" aria-label="One 60 km/h stop is about 62 Wh; one ghat descent equals about 59 such stops">
+    <text x="0" y="60" class="t-ink" style="font-size:30px">One stop from 60 km/h</text>
+    <rect x="520" y="26" width="22" height="46" class="fill-brass"/>
+    <text x="566" y="62" class="t-head" style="font-size:40px" data-calc="ke60"></text>
+    <text x="0" y="220" class="t-ink" style="font-size:30px">One 12 km ghat descent</text>
+    <g id="stops" transform="translate(520,186)"></g>
+    <text x="0" y="420" class="t-big" style="font-size:120px;fill:var(--brass)"><tspan data-calc="stops"></tspan></text>
+    <text x="250" y="400" class="t-ink" style="font-size:36px">city stops' worth of energy in a single descent.</text>
+    <text x="250" y="446" style="font-size:30px">That is where a smart split matters most, and where the battery fills up mid-hill.</text>
+  </svg>
+  <script>
+  addEventListener('DOMContentLoaded', () => { const g = document.getElementById('stops'), n = Math.round(RD.C.stops);
+    for (let i = 0; i < n; i++) { const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      r.setAttribute('x', (i % 30) * 34); r.setAttribute('y', Math.floor(i / 30) * 58); r.setAttribute('width', 22); r.setAttribute('height', 46);
+      r.setAttribute('class', 'fill-brass'); r.setAttribute('opacity', .55 + .45 * (i % 2)); g.appendChild(r); } });
+  </script>
+</section>
+
+<!-- ═══════════════════════════ II · LITERATURE ═══════════════════════════ -->
+<section class="act" data-actname="II · Literature">
+  <div class="numeral">II</div>
+  <div class="gears"><svg viewBox="0 0 960 960" aria-hidden="true">
+    <line class="ln-center" x1="560" y1="20" x2="560" y2="940"/><line class="ln-center" x1="160" y1="560" x2="940" y2="560"/>
+    <g transform="translate(560,560)"><g class="spin" style="--t:70s"><path data-gear="26,260,6,60" class="ln fill-g2 d"/></g><circle r="60" class="ln-thin"/></g>
+    <g transform="translate(784,241)"><g class="spin rev" style="--t:35s"><g transform="rotate(14)"><path data-gear="13,130,0,34" class="ln-brass fill-g3 d"/></g></g></g>
+  </svg></div>
+  <div class="act-text"><h2>Literature</h2><div class="lab">What exists, what's missing · P2 · 3 min</div></div>
+</section>
+
+<section data-src="Literature review, Krishkumar, Sep 2026 · sources A1–D7">
+  <div class="head-row"><div class="lab brass">The field</div><h2>26 sources, four families.</h2></div>
+  <svg viewBox="0 0 1620 640" data-stacks role="img" aria-label="Four stacks: A reviews 5, B classical and MPC 8, C learning-based 6, D industry and battery 7"></svg>
+</section>
+
+<section data-src="Literature review §1 · evaluation criteria">
+  <div class="head-row"><div class="lab brass">Seven questions for every controller</div><h2>What a good regen controller must do.</h2></div>
+  <svg viewBox="0 0 1620 600" role="img" aria-label="Seven criteria K1 to K7 as icons">
+    <g class="ln-ink" style="stroke-width:3.5">
+      <!-- K1 thermometer -->
+      <g transform="translate(60,40)"><path d="M48,16 a14,14 0 0 1 28,0 v92 a28,28 0 1 1 -28,0 z" class="fill-g2 d"/><circle cx="62" cy="130" r="16" class="fill-ember" stroke="none"/><path d="M62,124 v-70" class="ln-ember"/></g>
+      <!-- K2 battery under stress -->
+      <g transform="translate(290,40)"><rect x="10" y="40" width="110" height="100" rx="6" class="fill-g2 d"/><rect x="40" y="28" width="50" height="12" class="fill-ink" stroke="none"/><path d="M72,56 L52,94 H76 L58,128" class="ln-brass"/></g>
+      <!-- K3 look ahead -->
+      <g transform="translate(520,40)"><path d="M0,140 C40,140 50,60 120,60" class="d"/><path d="M80,60 h40" marker-end="url(#ar-ink)"/><circle cx="0" cy="140" r="8" class="fill-ink"/><path d="M120,20 v80 M120,20 h30 l-8,12 8,12 h-30" class="ln-brass"/></g>
+      <!-- K4 data cost -->
+      <g transform="translate(750,40)"><ellipse cx="65" cy="130" rx="55" ry="14" class="fill-g2"/><ellipse cx="65" cy="104" rx="55" ry="14" class="fill-g2"/><ellipse cx="65" cy="78" rx="55" ry="14" class="fill-g2"/><ellipse cx="65" cy="52" rx="55" ry="14" class="fill-g3 ln-brass"/></g>
+      <!-- K5 braking guaranteed -->
+      <g transform="translate(980,40)"><path d="M65,10 L120,30 V80 C120,120 90,140 65,150 C40,140 10,120 10,80 V30 Z" class="fill-g2 d"/><circle cx="65" cy="80" r="30" class="ln-ember"/><circle cx="65" cy="80" r="8" class="fill-ember" stroke="none"/></g>
+      <!-- K6 unseen driving -->
+      <g transform="translate(1210,40)"><path d="M10,150 L50,10 M120,150 L80,10" class="d"/><path d="M65,140 v-20 M65,100 v-20 M65,60 v-20" class="ln-brass"/><text x="98" y="54" class="t-head" style="font-size:44px;fill:var(--brass)" stroke="none">?</text></g>
+      <!-- K7 one-step baseline -->
+      <g transform="translate(1430,40)"><path d="M0,130 h40 v-30 h40 v-30 h40 v-30" class="d"/><rect x="0" y="100" width="40" height="30" class="ln-brass fill-hatch-brass"/></g>
+    </g>
+    <g class="fx" style="--dl:.8s">
+      <text x="122" y="250" class="mid t-head" style="font-size:40px">K1</text><text x="122" y="290" class="mid">battery temp</text><text x="122" y="318" class="mid">as an input</text>
+      <text x="355" y="250" class="mid t-head" style="font-size:40px">K2</text><text x="355" y="290" class="mid">battery stress</text><text x="355" y="318" class="mid">in the goal</text>
+      <text x="585" y="250" class="mid t-head" style="font-size:40px">K3</text><text x="585" y="290" class="mid">looks ahead</text><text x="585" y="318" class="mid">whole drive</text>
+      <text x="815" y="250" class="mid t-head" style="font-size:40px">K4</text><text x="815" y="290" class="mid">data cost</text><text x="815" y="318" class="mid">reported</text>
+      <text x="1045" y="250" class="mid t-head" style="font-size:40px">K5</text><text x="1045" y="290" class="mid">braking always</text><text x="1045" y="318" class="mid">delivered</text>
+      <text x="1275" y="250" class="mid t-head" style="font-size:40px">K6</text><text x="1275" y="290" class="mid">tested on</text><text x="1275" y="318" class="mid">unseen driving</text>
+      <text x="1495" y="250" class="mid t-head" style="font-size:40px">K7</text><text x="1495" y="290" class="mid">beats a</text><text x="1495" y="318" class="mid">one-step rival</text>
+    </g>
+    <line x1="60" y1="400" x2="1560" y2="400" class="ln-dim"/>
+    <text x="60" y="470" class="t-body fx" style="font-size:34px;--dl:1.2s">Each of the 13 controller papers was scored Yes / Partial / No on all seven.</text>
+  </svg>
+</section>
+
+<section data-src="Literature review §3 · comparison matrix, 13 scored sources (B1–B7, C1–C6)">
+  <div class="split art-left" style="height:auto;align-items:start">
+    <svg viewBox="0 0 1260 700" data-chart="matrix" role="img" aria-label="Comparison matrix: no source meets K1, K3, K4 or K6"></svg>
+    <div class="stack" style="padding-top:60px">
+      <div class="lab brass">The matrix</div>
+      <h2>Four columns stay empty.</h2>
+      <p class="lede">Nobody feeds battery temperature in, nobody looks ahead, nobody reports data cost, nobody tests on unseen driving.</p>
+    </div>
+  </div>
+</section>
+
+<section class="statement">
+  <div class="lab brass">The gap</div>
+  <div class="big">No published controller meets <span class="k">K1</span>, <span class="k">K3</span>, <span class="k">K4</span> or <span class="k">K6</span>.</div>
+  <div class="chips"><span class="chip">battery temperature</span><span class="chip">look-ahead</span><span class="chip">data cost</span><span class="chip">unseen driving</span></div>
+</section>
+
+<section data-src="Literature review §5 · gap evidence and requirements">
+  <div class="head-row"><div class="lab brass">Gaps become requirements</div><h2>Five things our controller must do.</h2></div>
+  <svg viewBox="0 0 1620 640" role="img" aria-label="K criteria mapped to requirements R1 to R5">
+    <g id="kreq"></g>
+    <g class="fx" style="--dl:.2s">
+      <text x="60" y="70" class="t-ink">K1</text><text x="60" y="155" class="t-ink">K3</text><text x="60" y="240" class="t-ink">K2</text><text x="60" y="325" class="t-ink">K5</text><text x="60" y="410" class="t-ink">K4</text><text x="60" y="495" class="t-ink">K6</text><text x="60" y="580" class="t-ink">K7</text>
+    </g>
+    <g class="ln-brass" style="stroke-width:2.5" opacity=".85">
+      <path class="d" d="M110,62 C420,62 420,105 760,105"/><path class="d" d="M110,147 C420,147 420,105 760,105"/>
+      <path class="d" d="M110,232 C420,232 420,225 760,225"/>
+      <path class="d" d="M110,317 C420,317 420,345 760,345"/>
+      <path class="d" d="M110,402 C420,402 420,465 760,465"/>
+      <path class="d" d="M110,487 C420,487 420,585 760,585"/><path class="d" d="M110,572 C420,572 420,585 760,585"/>
+    </g>
+    <g class="fx" style="--dl:1.1s">
+      <circle cx="770" cy="105" r="9" class="fill-brass"/><text x="800" y="94" class="t-head" style="font-size:34px">R1</text><text x="870" y="94" class="t-body" style="font-size:32px">Use battery temperature and charge;</text><text x="870" y="130" class="t-body" style="font-size:32px">plan for later limits</text>
+      <circle cx="770" cy="225" r="9" class="fill-brass"/><text x="800" y="236" class="t-head" style="font-size:34px">R2</text><text x="870" y="236" class="t-body" style="font-size:32px">Trade energy against battery stress</text>
+      <circle cx="770" cy="345" r="9" class="fill-brass"/><text x="800" y="356" class="t-head" style="font-size:34px">R3</text><text x="870" y="356" class="t-body" style="font-size:32px">Never under-deliver the braking</text>
+      <circle cx="770" cy="465" r="9" class="fill-brass"/><text x="800" y="476" class="t-head" style="font-size:34px">R4</text><text x="870" y="476" class="t-body" style="font-size:32px">Learn from a small simulation budget</text>
+      <circle cx="770" cy="585" r="9" class="fill-brass"/><text x="800" y="596" class="t-head" style="font-size:34px">R5</text><text x="870" y="596" class="t-body" style="font-size:32px">Prove it on unseen driving vs a one-step rival</text>
+    </g>
+  </svg>
+</section>
+
+<section data-src="Literature review §6 · draft problem statement and traceability">
+  <div class="head-row"><div class="lab brass">Problem statement</div></div>
+  <p class="ps" style="margin-top:40px">Design a reinforcement-learning controller for regenerative braking that splits braking between motor and friction while <span class="req" data-r="R1">accounting for battery thermal and charge state over the whole drive</span>, <span class="req" data-r="R2">limiting high-current battery stress</span> and <span class="req" data-r="R3">never compromising the requested deceleration</span>, <span class="req" data-r="R4">learned from a limited budget of simulator episodes</span>.</p>
+  <p class="lab" style="margin-top:56px">R5 → evaluation: unseen drive cycles, against a one-step baseline</p>
+</section>
+
+<!-- ═══════════════════════════ III · PHYSICS ═══════════════════════════ -->
+<section class="act" data-actname="III · Physics">
+  <div class="numeral">III</div>
+  <div class="gears"><svg viewBox="0 0 960 960" aria-hidden="true">
+    <line class="ln-center" x1="560" y1="20" x2="560" y2="940"/><line class="ln-center" x1="160" y1="560" x2="940" y2="560"/>
+    <g transform="translate(560,560)"><g class="spin" style="--t:70s"><path data-gear="26,260,6,60" class="ln fill-g2 d"/></g><circle r="60" class="ln-thin"/></g>
+    <g transform="translate(784,241)"><g class="spin rev" style="--t:35s"><g transform="rotate(14)"><path data-gear="13,130,0,34" class="ln-brass fill-g3 d"/></g></g></g>
+  </svg></div>
+  <div class="act-text"><h2>Physics</h2><div class="lab">Forces · motor · limits · blending · battery · P3, P4 · 4 min</div></div>
+</section>
+
+<section data-src="config/vehicle.json · values at 60 km/h, 1,600 kg, 7 % descent (slope drawn to true scale)">
+  <div class="head-row"><div class="lab brass">Free-body diagram</div><h2>Five forces on a braking car.</h2></div>
+  <svg viewBox="0 0 1620 560" role="img" aria-label="Car on a 7 percent descent with drag, rolling resistance, brake force, gravity component and weight">
+    <path d="M40,330 L1580,438 L1580,560 L40,560 Z" class="fill-hatch"/>
+    <path d="M40,330 L1580,438" class="ln-ink d" style="stroke-width:4"/>
+    <g transform="translate(800,386) rotate(4) scale(.82)">
+      <use href="#car"/>
+      <line x1="-410" y1="-200" x2="-650" y2="-200" class="ln-ink d" style="stroke-width:5" marker-end="url(#ar-ink)"/>
+      <line x1="-410" y1="-110" x2="-900" y2="-110" class="ln-ember d" style="stroke-width:9" marker-end="url(#ar-ember)"/>
+      <line x1="-300" y1="-14" x2="-470" y2="-14" class="ln-ink d" style="stroke-width:5" marker-end="url(#ar-ink)"/>
+      <line x1="420" y1="-110" x2="760" y2="-110" class="ln-volt d" style="stroke-width:7" marker-end="url(#ar-volt)"/>
+      <line x1="-60" y1="-330" x2="240" y2="-330" class="ln-dash" marker-end="url(#ar)"/>
+    </g>
+    <line x1="806" y1="250" x2="806" y2="480" class="ln-ink d" style="stroke-width:5" marker-end="url(#ar-ink)"/>
+    <g class="fx" style="--dl:1.3s">
+      <text x="280" y="128" class="t-ink">F_drag  ½ρC_dAv²</text><text x="280" y="160" class="t-head" style="font-size:30px" data-calc="drag60"></text>
+      <text x="80" y="300" class="t-ember">F_brake</text><text x="80" y="328">whatever stops the car</text>
+      <text x="385" y="410" class="t-ink">F_roll  C_rr·m·g</text><text x="385" y="438" class="t-head" style="font-size:30px" data-calc="roll"></text>
+      <text x="1240" y="290" class="t-volt">m·g·sin θ  pushes downhill</text><text x="1240" y="318" class="t-head" style="font-size:30px" data-calc="grade7"></text>
+      <text x="830" y="510" class="t-ink">m·g <tspan data-calc="weight"></tspan></text>
+      <text x="900" y="105">v = 60 km/h</text>
+    </g>
+  </svg>
+  <p class="mono fx" style="font-size:30px;color:var(--ink);--dl:1.8s;max-width:none">m·dv/dt = F_traction − F_brake − F_drag − F_roll − m·g·sin θ</p>
+</section>
+
+<section data-src="config/vehicle.json · G = 9, η = 0.97 · drawn as two 3:1 stages, the hidden stage dashed; the model uses one ratio">
+  <div class="split" style="grid-template-columns:1.1fr 1fr">
+    <svg viewBox="0 0 900 760" role="img" aria-label="Two-stage reduction: motor pinion to wheel, 9 to 1">
+      <line class="ln-center" x1="40" y1="260" x2="740" y2="260"/><line class="ln-center" x1="420" y1="40" x2="420" y2="740"/>
+      <g transform="translate(180,260)"><g class="spin" style="--t:4s"><path data-gear="12,60,0,16" class="ln-brass fill-g3"/></g></g>
+      <g transform="translate(420,260)"><g class="spin rev" style="--t:12s"><g transform="rotate(5)"><path data-gear="36,180,6,40" class="ln-dash"/></g></g></g>
+      <g transform="translate(420,260)"><g class="spin rev" style="--t:12s"><path data-gear="12,60,0,16" class="ln-ink fill-g3"/></g></g>
+      <g transform="translate(574,444)"><g class="spin" style="--t:36s"><g transform="rotate(3)"><path data-gear="36,180,6,40" class="ln fill-hatch d"/></g></g></g>
+      <g class="fx" style="--dl:1s">
+        <path class="ln-thin" d="M150,200 L90,90"/><text x="20" y="70" class="t-brass">MOTOR</text><text x="20" y="40" data-calc="Tpk"></text>
+        <path class="ln-thin" d="M700,560 L780,690"/><text x="640" y="720" class="t-ink">WHEEL</text><text x="640" y="750" class="t-head" style="font-size:30px;fill:var(--brass)" data-calc="wheelT"></text>
+        <text x="300" y="560" class="mid">× 3</text><text x="560" y="210" class="mid">× 3</text>
+      </g>
+    </svg>
+    <div class="stack">
+      <div class="lab brass">Gear reduction</div>
+      <h2>Nine motor turns, one wheel turn.</h2>
+      <p class="mono" style="font-size:32px;color:var(--ink)">T_wheel = T_motor × G × η<br><span class="brass">= 250 × 9 × 0.97 = <span data-calc="wheelT"></span></span></p>
+      <p class="lede" style="font-size:32px">At 60 km/h the wheel turns at <span data-calc="ww60"></span>, the motor at <span data-calc="wm60"></span>. Every torque in this deck is wheel-side.</p>
+    </div>
+  </div>
+</section>
+
+<section data-src="config/vehicle.json · motor: 250 N·m peak, 110 kW peak, 12,000 rpm">
+  <div class="head-row"><div class="lab brass">The motor as a generator</div><h2>Flat torque, then flat power.</h2></div>
+  <svg viewBox="0 0 1400 600" data-chart="motor" role="img" aria-label="Motor torque-speed envelope: 250 N·m up to base speed, then 110 kW"></svg>
+</section>
+
+<section data-src="eq. 6 · python/regen/limits.py · config/limits.json · 25 °C, SOC 50 %">
+  <div class="head-row"><div class="lab brass">The regen limit</div><h2>Four limits. The smallest one wins.</h2></div>
+  <svg viewBox="0 0 1400 620" data-chart="limits" role="img" aria-label="Regen torque limit vs speed: motor, battery-current and low-speed limits, with the minimum envelope"></svg>
+</section>
+
+<section data-src="config/limits.json · f_SOC, f_T">
+  <div class="head-row"><div class="lab brass">③ State of charge and temperature</div><h2>A full, cold or hot battery refuses charge.</h2></div>
+  <svg viewBox="0 0 1620 480" data-chart="derate" role="img" aria-label="Charge-current derating against state of charge and battery temperature"></svg>
+  <p class="lede fx" style="--dl:1.4s;margin-top:20px">Regen fades from 90 % SOC to none at 98 %. Full current only between 15 and 40 °C.</p>
+</section>
+
+<section data-src="Illustration simulated in deck.js with the lags in config/vehicle.json, not a logged episode">
+  <div class="head-row"><div class="lab brass">Brake blending</div><h2>Friction fills whatever regen leaves.</h2></div>
+  <svg viewBox="0 0 1620 600" data-chart="blend" role="img" aria-label="One braking event: regen share, friction fill, and the short deficit when regen is cut"></svg>
+</section>
+
+<section data-src="simulink/build_model.m · safety layer · PRD D6 · K5">
+  <div class="head-row"><div class="lab brass">The safety layer</div><h2>Every policy stops the car the same way.</h2></div>
+  <svg viewBox="0 0 1620 560" role="img" aria-label="Driver request is split by the policy's u; friction is commanded as the request minus the measured regen">
+    <rect x="40" y="180" width="250" height="140" class="ln-ink fill-g2 d"/><text x="165" y="245" class="mid t-ink" style="font-size:30px">DRIVER</text><text x="165" y="282" class="mid">T_req</text>
+    <path d="M290,250 H440" class="ln-ink d" marker-end="url(#ar-ink)"/>
+    <circle cx="510" cy="250" r="70" class="ln-brass fill-g3 d"/><text x="510" y="262" class="mid t-head" style="font-size:44px;fill:var(--brass)">u</text>
+    <text x="510" y="370" class="mid t-brass">policy, 1 Hz</text>
+    <path d="M580,220 C700,120 780,110 900,110" class="ln-brass d" marker-end="url(#ar-brass)"/>
+    <text x="620" y="90" class="t-brass">min(u·T_req, T_rg_max)</text>
+    <rect x="910" y="50" width="300" height="120" class="ln-brass fill-g2 d"/><text x="1060" y="105" class="mid t-ink" style="font-size:30px">MOTOR</text><text x="1060" y="140" class="mid">regen torque</text>
+    <path d="M1210,110 H1400" class="ln-brass flow" style="stroke-width:5" marker-end="url(#ar-brass)"/>
+    <g transform="translate(1410,70)"><use href="#pack"/><rect x="6" y="6" width="70" height="68" class="fill-brass"/></g>
+    <path d="M1060,170 V300" class="ln-dash" marker-end="url(#ar)"/>
+    <text x="1080" y="250">measured regen</text>
+    <rect x="910" y="310" width="300" height="120" class="ln-ember fill-g2 d"/><text x="1060" y="365" class="mid t-ink" style="font-size:30px">CALIPER</text><text x="1060" y="400" class="mid">T_req − regen</text>
+    <path d="M580,280 C700,380 780,370 900,370" class="ln-ember d" marker-end="url(#ar-ember)"/>
+    <path d="M1210,370 H1400" class="ln-ember d" marker-end="url(#ar-ember)"/>
+    <text x="1420" y="380" class="t-ember" style="font-size:30px">heat</text>
+    <text x="40" y="510" class="t-body fx" style="font-size:32px;--dl:1.4s">The policy only moves energy between battery and brake pads. Deceleration is never its job.</text>
+  </svg>
+</section>
+
+<section data-src="config/vehicle.json · battery: 96 cells, OCV(SOC) table, R0(T), one RC pair">
+  <div class="split even">
+    <svg viewBox="0 0 860 560" role="img" aria-label="Battery equivalent circuit: open-circuit voltage, series resistance R0, RC pair R1 C1">
+      <g class="ln-ink" style="stroke-width:3.5">
+        <path class="d" d="M120,420 V330 M120,270 V140 H230"/>
+        <path d="M80,330 H160 M95,300 H145 M80,270 H160" style="stroke-width:5"/>
+        <path class="d" d="M230,140 l12,-24 l24,48 l24,-48 l24,48 l24,-48 l24,48 l12,-24 H430"/>
+        <path class="d" d="M430,140 V70 H500 M430,140 V210 H500"/>
+        <path class="d" d="M500,70 l10,-20 l20,40 l20,-40 l20,40 l20,-40 l10,20 H640"/>
+        <path class="d" d="M500,210 H560 M560,180 V240 M580,180 V240 M580,210 H640"/>
+        <path class="d" d="M640,70 V210 M640,140 H760"/>
+        <path class="d" d="M120,420 H760"/>
+      </g>
+      <circle cx="770" cy="140" r="10" class="ln-ink fill-ground"/><circle cx="770" cy="420" r="10" class="ln-ink fill-ground"/>
+      <text x="800" y="150" class="t-ink" style="font-size:32px">+</text><text x="800" y="430" class="t-ink" style="font-size:32px">−</text>
+      <path d="M690,110 H750" class="ln-brass" marker-end="url(#ar-brass)"/><text x="800" y="70" class="t-brass">I &lt; 0</text><text x="800" y="98" class="t-brass">charging</text>
+      <g class="fx" style="--dl:1.2s">
+        <text x="140" y="375" class="t-ink">OCV(SOC)</text><text x="140" y="403">3.0–4.18 V/cell</text>
+        <text x="330" y="200" class="mid t-ink">R0 <tspan data-calc="R0"></tspan></text><text x="330" y="228" class="mid">×2 at 0 °C</text>
+        <text x="570" y="30" class="mid t-ink">R1 <tspan data-calc="R1"></tspan></text>
+        <text x="570" y="280" class="mid t-ink">C1 <tspan data-calc="C1"></tspan></text>
+        <text x="570" y="310" class="mid t-volt">τ = R1·C1 = <tspan data-calc="tau"></tspan></text>
+      </g>
+    </svg>
+    <div class="stack">
+      <div class="lab brass">The battery as a circuit</div>
+      <h2>A voltage source, a resistor, and a slow lag.</h2>
+      <p class="mono" style="font-size:30px;color:var(--ink)">V = OCV(SOC) − I·R0(T) − V1</p>
+      <p class="lede" style="font-size:32px"><span data-calc="cells"></span> cells · <span data-calc="vnom"></span> · <span data-calc="qnom"></span>. 1 C = 113 A, a full charge in an hour.</p>
+    </div>
+  </div>
+</section>
+
+<section data-src="config/vehicle.json · C_th, hA, R0 at 25 °C · lumped thermal model (PRD D2)">
+  <div class="head-row"><div class="lab brass">Battery heat</div><h2>Heat goes in fast and leaves slowly.</h2></div>
+  <svg viewBox="0 0 1620 560" role="img" aria-label="Thermal balance of the pack: I squared R heating in, weak convective cooling out">
+    <rect x="560" y="120" width="500" height="300" class="ln-ink fill-g2 d"/>
+    <g transform="translate(590,150)" id="cells"></g>
+    <text x="810" y="470" class="mid t-ink" style="font-size:30px">pack · C_th = <tspan data-calc="Cth"></tspan></text>
+    <path d="M120,270 H540" class="ln-ember flow" style="stroke-width:12" marker-end="url(#ar-ember)"/>
+    <text x="120" y="220" class="t-head" style="font-size:40px;fill:var(--ember)">I²·R0</text>
+    <text x="120" y="330" class="t-ink" style="font-size:30px"><tspan data-calc="heat1C"></tspan> at 1 C</text>
+    <path d="M1080,270 H1300" class="ln-volt" style="stroke-width:4" marker-end="url(#ar-volt)"/>
+    <text x="1320" y="260" class="t-head" style="font-size:40px;fill:var(--volt)">hA·ΔT</text>
+    <text x="1320" y="300" class="t-ink" style="font-size:30px">only <tspan data-calc="hA"></tspan></text>
+    <g class="fx" style="--dl:1.2s">
+      <text x="60" y="540" class="t-body" style="font-size:32px">At 1 C the pack warms <tspan class="t-ember" data-calc="dTmin"></tspan> and would settle <tspan class="t-ember" data-calc="dTss"></tspan> above the air. Heat now costs regen later.</text>
+    </g>
+  </svg>
+  <script>
+  (() => { const g = document.getElementById('cells');
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) { const e = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      e.setAttribute('x', c * 56 + 4); e.setAttribute('y', r * 60 + 4); e.setAttribute('width', 46); e.setAttribute('height', 50); e.setAttribute('rx', 4);
+      e.setAttribute('class', r < 1 ? 'fill-hatch-ember' : 'fill-g3'); e.setAttribute('stroke', 'var(--line)'); e.setAttribute('stroke-width', 2); g.appendChild(e); } })();
+  </script>
+</section>
+
+<section data-src="config/reward.yaml · stress term 1.0·g(T)·max(0, c̄ − 0.5)²">
+  <div class="head-row"><div class="lab brass">Ageing</div><h2>Hard, cold or hot charging costs quadratically.</h2></div>
+  <svg viewBox="0 0 1400 620" data-chart="stress" role="img" aria-label="Stress penalty vs charging C-rate at 5, 25 and 45 degrees"></svg>
+</section>
+
+<!-- ═══════════════════════════ IV · METHOD ═══════════════════════════ -->
+<section class="act" data-actname="IV · Method">
+  <div class="numeral">IV</div>
+  <div class="gears"><svg viewBox="0 0 960 960" aria-hidden="true">
+    <line class="ln-center" x1="560" y1="20" x2="560" y2="940"/><line class="ln-center" x1="160" y1="560" x2="940" y2="560"/>
+    <g transform="translate(560,560)"><g class="spin" style="--t:70s"><path data-gear="26,260,6,60" class="ln fill-g2 d"/></g><circle r="60" class="ln-thin"/></g>
+    <g transform="translate(784,241)"><g class="spin rev" style="--t:35s"><g transform="rotate(14)"><path data-gear="13,130,0,34" class="ln-brass fill-g3 d"/></g></g></g>
+  </svg></div>
+  <div class="act-text"><h2>Method</h2><div class="lab">Decision · reward · learning · P1 · 3 min</div></div>
+</section>
+
+<section data-src="PRD D4, D6 · 11 discrete actions, 1 Hz, zero-order hold">
+  <div class="split">
+    <svg viewBox="0 0 800 760" data-dial role="img" aria-label="Rotary selector with 11 positions from 0 to 1, set to 0.7"></svg>
+    <div class="stack">
+      <div class="lab brass">The decision</div>
+      <h2>One knob, eleven clicks, once a second.</h2>
+      <p class="lede">u is the share of braking done by the motor. Friction does the rest.</p>
+      <div class="chips"><span class="chip">u ∈ {0, 0.1 … 1.0}</span><span class="chip">1 Hz while braking</span></div>
+    </div>
+  </div>
+</section>
+
+<section data-src="config/reward.yaml · PRD D7 · computed only in python/regen/reward.py">
+  <div class="head-row"><div class="lab brass">The reward, every second</div><h2>One gain, four costs.</h2></div>
+  <svg viewBox="0 0 1500 620" role="img" aria-label="Balance scale: recovered energy against stress, overheating, chatter and braking deficit">
+    <path d="M600,600 L540,600 L600,520 L660,600 Z" class="ln-ink fill-hatch d"/>
+    <line x1="600" y1="520" x2="600" y2="170" class="ln-ink d" style="stroke-width:6"/>
+    <g transform="rotate(-5 600 170)"><line x1="200" y1="170" x2="1000" y2="170" class="ln-ink" style="stroke-width:8"/><circle cx="600" cy="170" r="14" class="fill-ink"/></g>
+    <!-- left pan: energy -->
+    <path d="M201,205 L120,400 M201,205 L282,400" class="ln-thin"/>
+    <path d="M100,400 Q201,450 302,400 Z" class="ln-ink fill-g2"/>
+    <path d="M140,398 l12,-40 h98 l12,40 z M160,358 l10,-34 h62 l10,34 z" class="ln-brass fill-hatch-brass"/>
+    <text x="201" y="500" class="mid t-brass" style="font-size:30px">+0.1 · E_rec</text><text x="201" y="532" class="mid">per Wh recovered</text>
+    <!-- right pan: costs -->
+    <path d="M999,135 L918,330 M999,135 L1080,330" class="ln-thin"/>
+    <path d="M898,330 Q999,380 1100,330 Z" class="ln-ink fill-g2"/>
+    <g class="ln-ember fill-hatch-ember"><path d="M915,328 l6,-28 h30 l6,28z"/><path d="M965,328 l6,-28 h30 l6,28z"/><path d="M1015,328 l6,-28 h30 l6,28z"/><path d="M1045,300 l6,-28 h30 l6,28z" transform="translate(-50,0)"/></g>
+    <g class="fx" style="--dl:1s">
+      <text x="1160" y="200" class="t-ink" style="font-size:28px">− 1.0 · stress</text><text x="1160" y="228">charge rate above 0.5 C</text>
+      <text x="1160" y="290" class="t-ink" style="font-size:28px">− 0.05 · over-temp</text><text x="1160" y="318">above 45 °C</text>
+      <text x="1160" y="380" class="t-ink" style="font-size:28px">− 0.05 · chatter</text><text x="1160" y="408">jumping u</text>
+      <text x="1160" y="470" class="t-ink" style="font-size:28px">− 2.0 · deficit²</text><text x="1160" y="498">braking shortfall</text>
+    </g>
+  </svg>
+</section>
+
+<section data-src="PRD §2 · γ = 0.99 ⇒ effective horizon ≈ 1/(1−γ) = 100 s">
+  <div class="head-row"><div class="lab brass">Why reinforcement learning</div><h2>Today's regen sets tomorrow's limit.</h2></div>
+  <svg viewBox="0 0 1620 560" role="img" aria-label="Chain: hard regen now heats and fills the pack, which lowers the regen allowed later">
+    <g transform="translate(60,60)">
+      <circle cx="190" cy="170" r="140" class="ln-ink fill-g2 d"/><g transform="translate(190,170)"><g class="spin" style="--t:6s"><path data-gear="14,70,0,18" class="ln fill-g3"/></g></g>
+      <path d="M300,250 C340,300 360,320 400,330" class="ln-brass flow" style="stroke-width:6"/>
+      <text x="190" y="380" class="mid t-head" style="font-size:36px">Regen hard now</text><text x="190" y="416" class="mid">more energy this second</text>
+    </g>
+    <path d="M520,230 H620" class="ln-ink" marker-end="url(#ar-ink)"/>
+    <g transform="translate(660,60)">
+      <path d="M150,30 a26,26 0 0 1 52,0 v170 a50,50 0 1 1 -52,0 z" class="ln-ink fill-g2 d"/>
+      <circle cx="176" cy="246" r="32" class="fill-ember glow-ember"/><path d="M176,240 V90" class="ln-ember" style="stroke-width:14"/>
+      <g transform="translate(250,120)"><use href="#pack"/><rect x="6" y="6" width="130" height="68" class="fill-brass"/></g>
+      <text x="230" y="380" class="mid t-head" style="font-size:36px">Pack heats and fills</text><text x="230" y="416" class="mid">T_b ↑   SOC ↑</text>
+    </g>
+    <path d="M1120,230 H1220" class="ln-ink" marker-end="url(#ar-ink)"/>
+    <g transform="translate(1260,60)">
+      <rect x="40" y="40" width="80" height="260" class="ln-dash"/><rect x="40" y="220" width="80" height="80" class="fill-brass"/>
+      <path d="M160,60 V200" class="ln-ember" marker-end="url(#ar-ember)"/>
+      <text x="80" y="380" class="mid t-head" style="font-size:36px">Less regen later</text><text x="80" y="416" class="mid">limit shrinks</text>
+    </g>
+    <text x="60" y="540" class="t-body fx" style="font-size:32px;--dl:1.2s">A one-second optimiser can't see this chain. Our agent values about 100 s ahead.</text>
+  </svg>
+</section>
+
+<section data-src="python/regen/models/qnet.py · state order fixed by the parity test">
+  <div class="head-row"><div class="lab brass">The agent</div><h2>Eleven numbers in, eleven scores out.</h2></div>
+  <svg viewBox="0 0 1800 700" data-qnet role="img" aria-label="Q-network 11 inputs, two hidden layers of 256, 11 outputs, pick the largest" style="width:100%;height:auto"></svg>
+</section>
+
+<section data-src="PRD D9, D10 · models/ensemble.py · envs/dream_env.py · agents/dyna_dqn.py">
+  <div class="head-row"><div class="lab brass">Deep Dyna-Q</div><h2>Practise on imagined drives.</h2></div>
+  <svg viewBox="0 0 1620 640" role="img" aria-label="Real Simulink drives produce logs; the agent learns from logs and from imagined drives produced by five world models">
+    <rect x="40" y="60" width="330" height="200" class="ln-ink fill-g2 d"/>
+    <g transform="translate(110,160)"><g class="spin" style="--t:12s"><path data-gear="12,40,0,12" class="ln fill-g3"/></g></g>
+    <text x="180" y="130" class="t-ink" style="font-size:30px">SIMULINK</text><text x="180" y="166">real physics</text><text x="180" y="196">10 ms steps</text><text x="180" y="226" class="t-ember">slow, costly</text>
+    <path d="M370,160 H520" class="ln-ink d" marker-end="url(#ar-ink)"/><text x="445" y="140" class="mid">drives</text>
+    <g transform="translate(540,90)"><rect x="24" y="0" width="150" height="190" class="ln fill-g2"/><rect x="12" y="10" width="150" height="190" class="ln fill-g2"/><rect x="0" y="20" width="150" height="190" class="ln-ink fill-g3"/><path d="M24,60 h100 M24,90 h100 M24,120 h70" class="ln-thin"/></g>
+    <text x="615" y="340" class="mid t-ink">real logs</text>
+    <path d="M700,160 H1170" class="ln-ink d" marker-end="url(#ar-ink)"/><text x="935" y="140" class="mid">learn (real updates)</text>
+    <rect x="1190" y="60" width="380" height="200" class="ln-brass fill-g2 d"/><text x="1380" y="150" class="mid t-head" style="font-size:40px">AGENT</text><text x="1380" y="190" class="mid">Double DQN</text>
+    <path d="M615,350 V420" class="ln-ink" marker-end="url(#ar-ink)"/>
+    <g transform="translate(470,440)"><rect x="32" y="0" width="230" height="120" class="ln fill-g2"/><rect x="24" y="8" width="230" height="120" class="ln fill-g2"/><rect x="16" y="16" width="230" height="120" class="ln fill-g2"/><rect x="8" y="24" width="230" height="120" class="ln fill-g2"/><rect x="0" y="32" width="230" height="120" class="ln-volt fill-g3"/>
+      <text x="115" y="90" class="mid t-ink" style="font-size:28px">5 WORLD MODELS</text><text x="115" y="124" class="mid">battery only</text></g>
+    <path d="M720,520 H1000" class="ln-volt flow" style="stroke-width:5"/>
+    <text x="870" y="490" class="mid t-volt">imagined 20 s drives</text>
+    <g transform="translate(1010,450)"><path d="M0,140 V0 M90,140 V0 M-10,40 H100" class="ln-ink" style="stroke-width:5"/></g>
+    <text x="1055" y="620" class="mid">gate: accurate enough?</text>
+    <path d="M1100,520 C1300,520 1380,420 1380,270" class="ln-volt" marker-end="url(#ar-volt)"/>
+    <text x="1400" y="400" class="t-volt">× 5 per real update</text>
+  </svg>
+</section>
+
+<section data-src="PRD D1, D11 · simulink/policy_block.m · export/export_weights.py">
+  <div class="head-row"><div class="lab brass">Architecture</div><h2>Two worlds that only share files.</h2></div>
+  <svg viewBox="0 0 1620 560" role="img" aria-label="MATLAB/Simulink and Python exchange Parquet logs one way and Q-network weights the other">
+    <rect x="40" y="60" width="520" height="380" class="ln-ink fill-g2 d"/>
+    <text x="80" y="125" class="t-head" style="font-size:40px">MATLAB · Simulink</text>
+    <text x="80" y="190" class="t-ink">ev_regen.slx</text><text x="80" y="222">car + battery, 10 ms</text>
+    <text x="80" y="282" class="t-ink">run_batch.m</text><text x="80" y="314">whole episodes</text>
+    <text x="80" y="374" class="t-ink">policy_block.m</text><text x="80" y="406">hand-written MLP, 1 Hz</text>
+    <rect x="1060" y="60" width="520" height="380" class="ln-brass fill-g2 d"/>
+    <text x="1100" y="125" class="t-head" style="font-size:40px">Python</text>
+    <text x="1100" y="190" class="t-ink">dataset.py · reward.py</text><text x="1100" y="222">re-score logs anytime</text>
+    <text x="1100" y="282" class="t-ink">ensemble.py · dream_env.py</text><text x="1100" y="314">world model, imagined drives</text>
+    <text x="1100" y="374" class="t-ink">dyna_dqn.py</text><text x="1100" y="406">the agent</text>
+    <path d="M580,170 H1040" class="ln-ink flow" style="stroke-width:4" marker-end="url(#ar-ink)"/>
+    <g transform="translate(760,110)"><path d="M0,0 h70 l20,20 v80 h-90 z" class="ln-ink fill-g3"/><text x="45" y="70" class="mid" style="font-size:20px">.parquet</text></g>
+    <text x="810" y="250" class="mid t-ink">episode logs</text>
+    <path d="M1040,360 H580" class="ln-brass flow" style="stroke-width:4" marker-end="url(#ar-brass)"/>
+    <g transform="translate(760,300)"><path d="M0,0 h70 l20,20 v80 h-90 z" class="ln-brass fill-g3"/><text x="45" y="70" class="mid t-brass" style="font-size:20px">.mat</text></g>
+    <text x="810" y="440" class="mid t-brass">Q-net weights</text>
+    <text x="40" y="530" class="t-body fx" style="font-size:32px;--dl:1.2s">No live bridge. Parity tests check both sides agree to 10⁻⁹.</text>
+  </svg>
+</section>
+
+<section data-src="Recording V9 · P6">
+  <div class="head-row"><div class="lab brass">Recording</div><h2>The Simulink model, running one episode.</h2></div>
+  <div class="slot">media/v9_simulink_tour.mp4<br>drop the file in media/ and swap this box for a &lt;video&gt;</div>
+</section>
+
+<!-- ═══════════════════════════ V · BUILDING IT ═══════════════════════════ -->
+<section class="act" data-actname="V · Building it">
+  <div class="numeral">V</div>
+  <div class="gears"><svg viewBox="0 0 960 960" aria-hidden="true">
+    <line class="ln-center" x1="560" y1="20" x2="560" y2="940"/><line class="ln-center" x1="160" y1="560" x2="940" y2="560"/>
+    <g transform="translate(560,560)"><g class="spin" style="--t:70s"><path data-gear="26,260,6,60" class="ln fill-g2 d"/></g><circle r="60" class="ln-thin"/></g>
+    <g transform="translate(784,241)"><g class="spin rev" style="--t:35s"><g transform="rotate(14)"><path data-gear="13,130,0,34" class="ln-brass fill-g3 d"/></g></g></g>
+  </svg></div>
+  <div class="act-text"><h2>Building it</h2><div class="lab">Six things that broke · P1, P6 · 2.5 min</div></div>
+</section>
+
+<section data-src="docs/STATUS.md · sessions 8–9 · docs/CLARIFICATION_NOTE.md">
+  <div class="head-row"><div class="lab brass">Hurdles</div><h2>Six failures, each found by measuring.</h2></div>
+  <svg viewBox="0 0 1620 600" role="img" aria-label="Timeline of six bugs: symptom above, fix below">
+    <line x1="60" y1="300" x2="1560" y2="300" class="ln-ink d" style="stroke-width:4"/>
+    <g id="hurdles"></g>
+  </svg>
+  <script>
+  (() => {
+    const H = [['Fake|deficits', 'divide by ~0 at', 'pedal onset', 'guard the ratio'], ['Q-values|explode', '1,194 vs ~7', '', 'CQL penalty'],
+      ['CQL on|dreams', 'each seed locks', 'onto one u', 'real data only'], ['Broken|B3', 'always picked', 'u = 1', 'fixed the search'],
+      ['Inputs|differ', 'Simulink ≠ train', '94 % agreement', 'now 100 %'], ['Tiny|action gap', '0.1 on a total', 'of ~26', 'advantage learning']];
+    const g = document.getElementById('hurdles'), NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+    H.forEach(([a, b, c, f], i) => {
+      const x = 160 + i * 260, k = mk('g', { class: 'fx', style: `--dl:${.3 + i * .18}s` }, g);
+      a.split('|').forEach((w, j) => { mk('text', { x, y: 100 + j * 36, class: 'mid t-head', style: 'font-size:30px;fill:var(--ember)' }, k).textContent = w; });
+      mk('text', { x, y: 190, class: 'mid' }, k).textContent = b;
+      mk('text', { x, y: 222, class: 'mid' }, k).textContent = c;
+      mk('circle', { cx: x, cy: 300, r: 22, class: 'fill-ground ln-ink' }, k);
+      mk('text', { x, y: 309, class: 'mid t-ink' }, k).textContent = i + 1;
+      mk('line', { x1: x, x2: x, y1: 324, y2: 380, class: 'ln-thin' }, k);
+      mk('text', { x, y: 420, class: 'mid t-brass', style: 'font-size:28px' }, k).textContent = f;
+    });
+  })();
+  </script>
+</section>
+
+<section data-src="docs/CLARIFICATION_NOTE.md · Q-value scale before CQL · bars to scale">
+  <div class="split">
+    <svg viewBox="0 0 900 720" role="img" aria-label="Bar of 1,194 next to a bar of 7, drawn to the same scale">
+      <line x1="80" y1="660" x2="820" y2="660" class="ln-ink"/>
+      <rect x="200" y="60" width="180" height="600" class="ln-ember fill-hatch-ember d"/>
+      <rect x="560" y="656.5" width="180" height="3.5" class="fill-brass"/>
+      <text x="290" y="40" class="mid t-head" style="font-size:44px;fill:var(--ember)">1,194</text>
+      <text x="290" y="700" class="mid">what the agent believed</text>
+      <text x="650" y="620" class="mid t-head" style="font-size:44px;fill:var(--brass)">≈ 7</text>
+      <text x="650" y="700" class="mid">true scale</text>
+    </svg>
+    <div class="stack">
+      <div class="lab brass">Hurdle 2</div>
+      <h2>The agent fell in love with actions it had barely tried.</h2>
+      <p class="lede" style="font-size:34px">Learning only from logs, guesses about rare actions fed back into themselves. CQL pushes untried actions down, the PRD's fallback.</p>
+    </div>
+  </div>
+</section>
+
+<section data-src="docs/STATUS.md 6 Oct · plain loss 71.5 → advantage learning α = 0.9, 85.6 (k = 0, 3 seeds)">
+  <div class="head-row"><div class="lab brass">Hurdle 6</div><h2>The choices were too close to tell apart.</h2></div>
+  <svg viewBox="0 0 1620 600" role="img" aria-label="A caliper measuring a total value of about 26, with a magnified 0.1 difference between actions">
+    <!-- caliper -->
+    <rect x="150" y="160" width="1300" height="70" class="ln-ink fill-g2 d"/>
+    <g id="scale" transform="translate(0,160)"></g>
+    <path d="M150,230 V420 L200,470 L230,470 L230,230" class="ln-ink fill-hatch d"/>
+    <path d="M1200,120 H1300 V230 H1290 V420 L1250,470 L1220,470 L1220,230 L1200,230 Z" class="ln-brass fill-g3 d"/>
+    <path d="M230,440 H1220" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <text x="725" y="425" class="mid t-ink" style="font-size:30px">value of a braking second ≈ 26</text>
+    <!-- magnifier -->
+    <g class="fx" style="--dl:1.2s">
+      <circle cx="1460" cy="420" r="110" class="ln-ember fill-ground" style="stroke-width:5"/>
+      <path d="M1538,342 L1590,290" class="ln-ember" style="stroke-width:10"/>
+      <line x1="1440" y1="350" x2="1440" y2="490" class="ln-ink"/><line x1="1480" y1="350" x2="1480" y2="490" class="ln-brass"/>
+      <text x="1460" y="342" class="mid t-ember" style="font-size:28px">0.1</text>
+    </g>
+    <g class="fx" style="--dl:1.8s">
+      <text x="150" y="560" class="t-body" style="font-size:32px">u = 1 vs u = 0.6 differs by ≈ 0.1 per second, less than the network's fitting error.</text>
+    </g>
+  </svg>
+  <p class="lede fx" style="--dl:2.2s">Advantage learning widens that gap: <span class="mono">71.5 → <span class="brass" data-calc="agent"></span></span></p>
+</section>
+
+<!-- ═══════════════════════════ VI · RESULTS ═══════════════════════════ -->
+<section class="act" data-actname="VI · Results">
+  <div class="numeral">VI</div>
+  <div class="gears"><svg viewBox="0 0 960 960" aria-hidden="true">
+    <line class="ln-center" x1="560" y1="20" x2="560" y2="940"/><line class="ln-center" x1="160" y1="560" x2="940" y2="560"/>
+    <g transform="translate(560,560)"><g class="spin" style="--t:70s"><path data-gear="26,260,6,60" class="ln fill-g2 d"/></g><circle r="60" class="ln-thin"/></g>
+    <g transform="translate(784,241)"><g class="spin rev" style="--t:35s"><g transform="rotate(14)"><path data-gear="13,130,0,34" class="ln-brass fill-g3 d"/></g></g></g>
+  </svg></div>
+  <div class="act-text"><h2>Results</h2><div class="lab">20 unseen dev scenarios · P1, P2 · 3 min</div></div>
+</section>
+
+<section data-src="reports/tables/dev_metrics.csv · mean return, 20 dev scenarios, agents over seeds 0–2">
+  <div class="head-row"><div class="lab brass">Leaderboard</div><h2>Close to max regen. Far ahead of the rule.</h2></div>
+  <svg viewBox="0 0 1620 600" data-chart="board" role="img" aria-label="Mean dev return per policy"></svg>
+</section>
+
+<section data-src="reports/tables/dev_metrics.csv · 600k-update run from docs/STATUS.md (6 Oct)">
+  <div class="head-row"><div class="lab brass">Does imagined practice help?</div><h2>Not yet. Most of the drop is over-training.</h2></div>
+  <svg viewBox="0 0 1500 560" data-chart="planning" role="img" aria-label="Number line: k=0 at 100k updates 85.6, k=0 at 600k updates 82.9, k=5 81.9"></svg>
+</section>
+
+<section data-src="reports/figures/dev_timeseries_s5010.png · make_figures.py">
+  <div class="split" style="grid-template-columns:1.1fr 1fr">
+    <div class="plate"><img src="media/dev_timeseries_s5010.png" alt="Scenario 5010: agent holds u = 0.7 where B1 and B3 use 1.0"></div>
+    <div class="stack">
+      <div class="lab brass">A known weakness</div>
+      <h2>On a cold battery it backs off for nothing.</h2>
+      <p class="lede" style="font-size:34px">At 17 °C the agent holds u = 0.7 where max regen uses 1.0. The charge rate never passes 0.5 C, so the caution costs energy and saves no stress.</p>
+    </div>
+  </div>
+</section>
+
+<section data-src="Our project scored on the literature's own criteria · K6 pending the T1–T5 run">
+  <div class="head-row"><div class="lab brass">Our own scorecard</div><h2>K1–K7, applied to us.</h2></div>
+  <svg viewBox="0 0 1620 620" role="img" aria-label="Scorecard: K1 to K5 and K7 met, K6 planned">
+    <g id="score"></g>
+  </svg>
+  <script>
+  (() => {
+    const S = [['K1', 'battery temperature is a state input', 1], ['K2', 'stress and heat are reward terms', 1], ['K3', 'γ = 0.99 values ~100 s ahead', 1],
+      ['K4', 'fixed budget: 120 + 2 × 30 episodes', 1], ['K5', 'friction always fills the rest', 1], ['K6', 'test cycles T1–T5 untouched so far', 0], ['K7', 'B3 optimises the same reward, no look-ahead', 1]];
+    const g = document.getElementById('score'), NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, a, p = g) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+    S.forEach(([k, s, ok], i) => {
+      const y = 20 + i * 84, row = mk('g', { class: 'fx', style: `--dl:${.2 + i * .12}s` });
+      mk('text', { x: 40, y: y + 44, class: 't-head', style: 'font-size:38px' }, row).textContent = k;
+      mk('text', { x: 170, y: y + 44, class: 't-body', style: 'font-size:32px' }, row).textContent = s;
+      mk('rect', { x: 1270, y: y + 6, width: 250, height: 54, class: ok ? 'ln-brass' : 'ln', transform: `rotate(-3 1395 ${y + 33})`, 'stroke-width': 4 }, row);
+      mk('text', { x: 1395, y: y + 44, class: 'mid ' + (ok ? 't-brass' : 't-ink'), style: 'font-size:28px;font-weight:700;letter-spacing:.14em', transform: `rotate(-3 1395 ${y + 33})` }, row).textContent = ok ? 'MET' : 'PLANNED';
+      mk('line', { x1: 40, x2: 1560, y1: y + 74, y2: y + 74, class: 'ln-dim' }, row);
+    });
+  })();
+  </script>
+</section>
+
+<section data-src="CLAUDE.md hypotheses H1–H4 · docs/STATUS.md 6 Oct">
+  <div class="head-row"><div class="lab brass">Hypotheses, measured</div><h2>We report misses as misses.</h2></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:30px">
+    <div class="stack"><span class="stamp">Not supported yet</span><h3>H1 · planning beats no planning by ≥ 10 %</h3><p class="lede" style="font-size:32px">k = 5 scores <span data-calc="k5"></span> vs <span data-calc="agent"></span>. A fair, equal-update test is next.</p></div>
+    <div class="stack"><span class="stamp">Not met on dev</span><h3>H2 · agent ≥ the one-step optimiser B3</h3><p class="lede" style="font-size:32px"><span data-calc="agent"></span> vs <span data-calc="b3"></span>. The T3 and T4 test cases decide it.</p></div>
+  </div>
+  <p class="lab" style="margin-top:70px">H3 · H4 → measured on the held-out test set</p>
+</section>
+
+<!-- ═══════════════════════════ VII · PROTOTYPE ═══════════════════════════ -->
+<section class="act" data-actname="VII · Prototype">
+  <div class="numeral">VII</div>
+  <div class="gears"><svg viewBox="0 0 960 960" aria-hidden="true">
+    <line class="ln-center" x1="560" y1="20" x2="560" y2="940"/><line class="ln-center" x1="160" y1="560" x2="940" y2="560"/>
+    <g transform="translate(560,560)"><g class="spin" style="--t:70s"><path data-gear="26,260,6,60" class="ln fill-g2 d"/></g><circle r="60" class="ln-thin"/></g>
+    <g transform="translate(784,241)"><g class="spin rev" style="--t:35s"><g transform="rotate(14)"><path data-gear="13,130,0,34" class="ln-brass fill-g3 d"/></g></g></g>
+  </svg></div>
+  <div class="act-text"><h2>Prototype &amp; next</h2><div class="lab">Replay · bench rig · test set · P1, P3, P4 · 2.5 min</div></div>
+</section>
+
+<section data-src="Live demo · built from exported eval logs, runs offline">
+  <div class="head-row"><div class="lab brass">Live</div><h2>RegenDyna Replay: the agent driving.</h2></div>
+  <div class="slot">replay/index.html opens here<br>pick a scenario · switch controller · watch the energy counters</div>
+</section>
+
+<section data-src="Bench rig plan · playbook §3 · P3 mechanical, P4 electrical">
+  <div class="head-row"><div class="lab brass">Bench rig</div><h2>One flywheel, three ways to stop it.</h2></div>
+  <svg viewBox="0 0 1620 600" role="img" aria-label="Bench rig: DC motor driving a flywheel, servo friction pad, MOSFET-switched load resistor, Arduino measuring voltage and RPM">
+    <rect x="60" y="470" width="1500" height="40" class="ln-ink fill-hatch d"/>
+    <!-- motor -->
+    <rect x="140" y="300" width="260" height="150" rx="20" class="ln-ink fill-g2 d"/>
+    <path d="M180,300 V450 M220,300 V450 M260,300 V450 M300,300 V450 M340,300 V450" class="ln-thin"/>
+    <path d="M160,450 V470 M380,450 V470" class="ln-ink"/>
+    <line x1="400" y1="375" x2="560" y2="375" class="ln-ink" style="stroke-width:10"/>
+    <!-- flywheel (edge-on ellipse) -->
+    <ellipse cx="600" cy="375" rx="50" ry="175" class="ln-ink fill-hatch d"/>
+    <ellipse cx="600" cy="375" rx="18" ry="60" class="ln fill-g3"/>
+    <path d="M560,520 V470 M640,520 V470" class="ln-ink"/>
+    <!-- servo + pad -->
+    <rect x="660" y="120" width="140" height="80" class="ln-ember fill-g2 d"/>
+    <path d="M700,200 L640,230" class="ln-ember" style="stroke-width:8"/>
+    <rect x="618" y="215" width="40" height="40" class="fill-hatch-ember ln-ember" transform="rotate(-20 638 235)"/>
+    <!-- IR sensor -->
+    <rect x="520" y="560" width="160" height="30" class="ln fill-g3"/>
+    <!-- wiring -->
+    <path d="M270,300 C270,180 900,150 1000,300" class="ln-brass flow" style="stroke-width:4"/>
+    <!-- MOSFET + resistor -->
+    <rect x="900" y="300" width="200" height="150" class="ln-ink fill-g2 d"/>
+    <path d="M940,375 l10,-20 l20,40 l20,-40 l20,40 l20,-40 l20,40 l10,-20" class="ln-brass"/>
+    <path d="M1100,375 H1180" class="ln-ink"/>
+    <!-- arduino -->
+    <rect x="1180" y="260" width="340" height="200" rx="10" class="ln-volt fill-g2 d"/>
+    <rect x="1300" y="320" width="100" height="70" class="ln fill-g3"/>
+    <path d="M1200,280 h300" class="ln-thin" style="stroke-dasharray:4 10"/><path d="M1200,440 h300" class="ln-thin" style="stroke-dasharray:4 10"/>
+    <path d="M680,575 C900,575 1100,520 1250,460" class="ln-thin"/>
+    <g class="fx" style="--dl:1.2s">
+      <text x="140" y="550" class="t-ink">12 V DC MOTOR</text><text x="140" y="580">drive, then generator</text>
+      <text x="480" y="170" class="mid t-ink">FLYWHEEL</text><text x="480" y="140" class="mid">"the car"</text>
+      <text x="820" y="150" class="t-ember">SERVO PAD</text><text x="820" y="180">friction</text>
+      <text x="1000" y="336" class="mid t-brass">MOSFET + 10 Ω</text><text x="1000" y="430" class="mid">regen load</text>
+      <text x="1350" y="245" class="mid t-volt">ARDUINO</text><text x="1350" y="420" class="mid">E = ∫ V²/R dt</text>
+      <text x="700" y="595">IR · rpm</text>
+    </g>
+  </svg>
+  <div class="chips fx" style="--dl:1.6s"><span class="chip" style="color:var(--ember)">friction only</span><span class="chip" style="color:var(--brass)">regen only</span><span class="chip" style="color:var(--ink)">blend</span><span class="chip">same start speed · measured energy</span></div>
+</section>
+
+<section data-src="config/scenarios.yaml · test set, never touched during development">
+  <div class="head-row"><div class="lab brass">The exam we haven't sat yet</div><h2>Five held-out drives.</h2></div>
+  <svg viewBox="0 0 1620 560" role="img" aria-label="Five test scenarios with cycle, terrain, air temperature and starting state of charge">
+    <g id="tests"></g>
+  </svg>
+  <script>
+  (() => {
+    const g = document.getElementById('tests'), NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+    const terr = { rolling: 'M0,60 C30,30 60,30 90,60 S150,90 180,60 S240,30 260,50', flat: 'M0,60 H260', ghat: 'M0,10 C80,14 160,80 260,96', mixed: 'M0,60 H80 C120,60 140,20 180,20 H260' };
+    Object.entries(window.DECK.test).forEach(([k, t], i) => {
+      const c = mk('g', { transform: `translate(${20 + i * 320},20)`, class: 'fx', style: `--dl:${.2 + i * .15}s` }, g);
+      mk('rect', { x: 0, y: 0, width: 290, height: 500, class: 'ln fill-g2' }, c);
+      mk('text', { x: 20, y: 70, class: 't-big', style: 'font-size:60px' }, c).textContent = k;
+      mk('text', { x: 20, y: 120, class: 't-ink', style: 'font-size:28px' }, c).textContent = t.cycle.replace('_', ' ');
+      mk('path', { d: terr[t.grade] || terr.flat, transform: 'translate(15,150)', class: 'ln-ink' }, c);
+      mk('text', { x: 20, y: 290 }, c).textContent = t.grade;
+      const hot = t.T_amb_C >= 35, cold = t.T_amb_C < 15;
+      mk('text', { x: 20, y: 370, class: 't-head', style: `font-size:44px;fill:var(${hot ? '--ember' : cold ? '--volt' : '--ink'})` }, c).textContent = t.T_amb_C + ' °C';
+      mk('rect', { x: 20, y: 410, width: 200, height: 50, class: 'ln-ink', rx: 4 }, c);
+      mk('rect', { x: 24, y: 414, width: 192 * t.soc0, height: 42, class: 'fill-brass' }, c);
+      mk('text', { x: 236, y: 446, class: 't-ink' }, c).textContent = Math.round(t.soc0 * 100) + '%';
+    });
+  })();
+  </script>
+</section>
+
+<section data-src="docs/STATUS.md · next after 10 Oct">
+  <div class="head-row"><div class="lab brass">Next</div><h2>Four runs between now and 17 November.</h2></div>
+  <svg viewBox="0 0 1620 560" role="img" aria-label="Four next steps">
+    <g id="next"></g>
+  </svg>
+  <script>
+  addEventListener('DOMContentLoaded', () => {
+    const N = [['Equal-budget planning test', 'is imagined data worth its updates?'], ['Held-out test set T1–T5', 'needs MIDC and ghat cycles'],
+      ['A refresh round', 'the agent drives, we retrain'], ['Data-budget curve', '20 · 40 · 80 · 120 episodes (H1, K4)']];
+    const g = document.getElementById('next'), NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, a, p = g) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+    N.forEach(([a, b], i) => {
+      const y = 30 + i * 130, r = mk('g', { class: 'fx', style: `--dl:${.2 + i * .15}s` });
+      const gr = mk('g', { transform: `translate(70,${y + 40})` }, r); mk('path', { 'data-gear': '10,30,0,10', class: 'ln-brass fill-g3' }, gr);
+      mk('text', { x: 150, y: y + 40, class: 't-head', style: 'font-size:40px' }, r).textContent = a;
+      mk('text', { x: 150, y: y + 82, style: 'font-size:28px' }, r).textContent = b;
+    });
+  });
+  </script>
+</section>
+
+<section class="title" data-actname="Questions">
+  <div class="t-left" style="top:330px">
+    <div class="lab brass">Thank you</div>
+    <h1>Questions</h1>
+    <p class="lede">Every number in this deck is computed from our configs and logs.</p>
+  </div>
+  <div class="t-art" style="top:120px;width:900px;right:80px">
+    <svg viewBox="0 0 900 860" aria-hidden="true">
+      <line class="ln-center" x1="20" y1="430" x2="880" y2="430"/><line class="ln-center" x1="450" y1="20" x2="450" y2="840"/>
+      <g transform="translate(450,430)">
+        <g class="spin" style="--t:80s"><circle r="340" class="ln fill-g2 d"/><circle r="240" class="ln"/><g data-ring="30,290,9"></g></g>
+        <g class="spin rev" style="--t:40s"><path data-gear="24,195,0,0" class="ln fill-hatch d"/></g>
+        <circle r="150" class="ln fill-g3"/>
+        <g class="spin" style="--t:30s"><g data-ring="12,118,12" data-cls="ln fill-brass"></g></g>
+        <circle r="86" class="ln-ink fill-g2"/><g data-ring="5,54,10" data-cls="ln-ink fill-ground"></g><circle r="24" class="ln fill-ground"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+</div></div>
+
+<script src="vendor/reveal/reveal.js"></script>
+<script src="vendor/reveal/plugin/notes/notes.js"></script>
+<script src="deck.js"></script>
+<script>
+Reveal.initialize({
+  width: 1920, height: 1080, margin: 0, center: false, controls: false,
+  hash: true, slideNumber: false, progress: true,
+  transition: 'fade', transitionSpeed: 'fast', backgroundTransition: 'none',
+  plugins: [RevealNotes]
+}).then(() => {
+  RD.frames();
+  RD.ink(Reveal.getCurrentSlide());
+});
+Reveal.on('slidechanged', e => RD.ink(e.currentSlide));
+</script>
+</body>
+</html>

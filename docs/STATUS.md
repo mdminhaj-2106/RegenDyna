@@ -4,6 +4,24 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-10-08: presentation deck v1 (session 10)
+
+**Done**
+- `presentation/`: offline reveal.js 5.1 deck (vendored, no CDN), 47 sheets over the 7 acts of the
+  playbook. Look: dark "engineering sheet" (graphite grid, title block, steel linework; brass =
+  recovered energy, ember = friction heat, volt = battery/cold). Merriweather headings, Ubuntu body,
+  Ubuntu Mono labels (user's choice). All visuals are hand-written inline SVG; minimal text per slide.
+- Numbers: `python presentation/build_data.py` (repo root, venv) writes `presentation/deck_data.js`
+  from config/*.json|yaml and reports/tables/dev_metrics.csv. `deck.js` draws limit/motor/stress
+  curves from the same equations as limits.py / reward.py. Hand-typed exceptions (from STATUS 6 Oct):
+  82.9 (k=0, 600k updates) and 71.5 (plain loss); each slide's SRC line says so.
+- Tagged `deck-v1`.
+
+**Next**
+- Placeholders: V9 Simulink recording slot, Replay live-demo slot. Team names for P3–P6 on the title.
+- Dark-styled figures from make_figures.py (the s5010 timeseries is a CSS-inverted PNG for now).
+- Build RegenDyna Replay (playbook §3).
+
 ## 2026-10-06: feature-mismatch fix and Round 1 (session 9)
 
 **Done**

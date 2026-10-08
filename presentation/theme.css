@@ -1,0 +1,187 @@
+/* RegenDyna deck: "dark codex". Each slide is a drawing sheet: graphite ground, engineering grid,
+   steel ink linework, a title block in the corner. Colour carries meaning and nothing else:
+   brass = energy recovered into the battery, ember = friction heat / losses, volt = battery & cold.
+   Canvas is 1920x1080; all sizes are canvas px. */
+@font-face{font-family:"Merriweather";font-weight:400;src:url(vendor/fonts/merriweather-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Merriweather";font-weight:400;font-style:italic;src:url(vendor/fonts/merriweather-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Merriweather";font-weight:700;src:url(vendor/fonts/merriweather-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Merriweather";font-weight:900;src:url(vendor/fonts/merriweather-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:300;src:url(vendor/fonts/ubuntu-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:400;src:url(vendor/fonts/ubuntu-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:500;src:url(vendor/fonts/ubuntu-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:700;src:url(vendor/fonts/ubuntu-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:300;src:url(vendor/fonts/ubuntu-greek-300-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:"Ubuntu";font-weight:400;src:url(vendor/fonts/ubuntu-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:"Ubuntu";font-weight:500;src:url(vendor/fonts/ubuntu-greek-500-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:"Ubuntu";font-weight:700;src:url(vendor/fonts/ubuntu-greek-700-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:"Ubuntu Mono";font-weight:400;src:url(vendor/fonts/ubuntu-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu Mono";font-weight:700;src:url(vendor/fonts/ubuntu-mono-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu Mono";font-weight:400;src:url(vendor/fonts/ubuntu-mono-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:"Ubuntu Mono";font-weight:700;src:url(vendor/fonts/ubuntu-mono-greek-700-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+
+/* Layout: full-bleed sheet, 40px drawing border, content in a 150px-gutter field, title block bottom-right. */
+:root{
+  color-scheme:dark;
+  --ground:#0c0e10; --ground-2:#13161a; --ground-3:#1a1e23;
+  --ink:#e6e0d2;      /* bone: text */
+  --ink-2:#98a2ab;    /* steel: secondary text, annotations */
+  --line:#6c7a86;     /* drawing ink */
+  --line-dim:#2b323a; /* construction lines, borders */
+  --grid:rgba(120,140,155,.055);
+  --brass:#d6a046;
+  --ember:#e4572e;
+  --volt:#62adc6;
+  --head:"Merriweather",Georgia,serif;
+  --body:"Ubuntu","Segoe UI",sans-serif;
+  --mono:"Ubuntu Mono",Menlo,monospace;
+}
+html,body,.reveal-viewport{background:var(--ground)}
+.reveal{font:300 38px/1.4 var(--body);color:var(--ink)}
+.reveal .slides{text-align:left}
+.reveal .slides section{height:100%;box-sizing:border-box;padding:118px 150px 150px}
+.reveal .backgrounds .slide-background{
+  background-color:var(--ground);
+  background-image:
+    radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(0,0,0,.55) 100%),
+    linear-gradient(var(--grid) 2px,transparent 2px),linear-gradient(90deg,var(--grid) 2px,transparent 2px),
+    linear-gradient(rgba(120,140,155,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(120,140,155,.03) 1px,transparent 1px);
+  background-size:100% 100%,120px 120px,120px 120px,24px 24px,24px 24px;
+}
+
+/* ---- type ---- */
+.reveal h1,.reveal h2,.reveal h3{font-family:var(--head);color:var(--ink);margin:0;text-wrap:balance;letter-spacing:-.01em;text-transform:none}
+.reveal h1{font-weight:900;font-size:150px;line-height:1}
+.reveal h2{font-weight:700;font-size:60px;line-height:1.15;max-width:22em}
+.reveal h3{font-weight:700;font-size:40px;line-height:1.2}
+.reveal p{margin:0;max-width:28em}
+.reveal b{font-weight:500;color:var(--ink)}
+.reveal .lab{font:400 24px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.reveal .lab.brass{color:var(--brass)}
+.reveal .lede{font-size:40px;color:var(--ink-2);max-width:26em}
+.reveal .brass{color:var(--brass)} .reveal .ember{color:var(--ember)} .reveal .volt{color:var(--volt)}
+.reveal .mono{font-family:var(--mono)}
+.reveal .head-row{display:flex;flex-direction:column;gap:18px;margin-bottom:40px}
+
+/* ---- sheet frame + title block (built by deck.js) ---- */
+.reveal .frame{position:absolute;inset:40px;border:2px solid var(--line-dim);pointer-events:none}
+.reveal .frame i{position:absolute;width:44px;height:44px}
+.reveal .frame i::before,.reveal .frame i::after{content:"";position:absolute;background:var(--line)}
+.reveal .frame i::before{left:21px;top:0;width:2px;height:44px}
+.reveal .frame i::after{top:21px;left:0;height:2px;width:44px}
+.reveal .frame i:nth-child(1){left:-22px;top:-22px}.reveal .frame i:nth-child(2){right:-22px;top:-22px}
+.reveal .frame i:nth-child(3){left:-22px;bottom:-22px}.reveal .frame i:nth-child(4){right:-22px;bottom:-22px}
+.reveal .tblock{position:absolute;right:40px;bottom:40px;display:flex;
+  border-top:2px solid var(--line-dim);border-left:2px solid var(--line-dim);font:400 19px/1 var(--mono);color:var(--ink-2);
+  letter-spacing:.06em;text-transform:uppercase;background:var(--ground)}
+.reveal .tblock span{padding:12px 18px;border-right:2px solid var(--line-dim);white-space:nowrap}
+.reveal .tblock span:last-child{border-right:0}
+.reveal .tblock .act{color:var(--brass)}
+.reveal .src{position:absolute;left:150px;bottom:62px;font:400 20px/1.2 var(--mono);color:var(--ink-2);letter-spacing:.03em;max-width:1050px}
+.reveal .src::before{content:"SRC  ";color:var(--line)}
+
+/* ---- svg drawing vocabulary ---- */
+.reveal svg{overflow:visible;display:block}
+.reveal svg text{font-family:var(--mono);font-size:24px;fill:var(--ink-2);letter-spacing:.02em}
+.reveal svg text.t-big{font-family:var(--head);font-weight:900;fill:var(--ink)}
+.reveal svg text.t-head{font-family:var(--head);font-weight:700;fill:var(--ink)}
+.reveal svg text.t-body{font-family:var(--body);font-weight:400;fill:var(--ink)}
+.reveal svg text.t-ink{fill:var(--ink)}
+.reveal svg text.t-brass{fill:var(--brass)} .reveal svg text.t-ember{fill:var(--ember)} .reveal svg text.t-volt{fill:var(--volt)}
+.reveal svg text.mid{text-anchor:middle} .reveal svg text.end{text-anchor:end}
+.ln{fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ln-ink{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ln-thin{fill:none;stroke:var(--line);stroke-width:1.5}
+.ln-dim{fill:none;stroke:var(--line-dim);stroke-width:2}
+.ln-center{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:28 6 4 6;opacity:.7}
+.ln-dash{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:8 8}
+.ln-brass{fill:none;stroke:var(--brass);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.ln-ember{fill:none;stroke:var(--ember);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.ln-volt{fill:none;stroke:var(--volt);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.fill-ground{fill:var(--ground)} .fill-g2{fill:var(--ground-2)} .fill-g3{fill:var(--ground-3)}
+.fill-brass{fill:var(--brass)} .fill-ember{fill:var(--ember)} .fill-volt{fill:var(--volt)} .fill-line{fill:var(--line)} .fill-ink{fill:var(--ink)}
+.fill-hatch{fill:url(#hatch)} .fill-hatch-ember{fill:url(#hatch-ember)} .fill-hatch-brass{fill:url(#hatch-brass)} .fill-hatch-volt{fill:url(#hatch-volt)}
+.sketch{filter:url(#ink)}
+.glow-ember{filter:url(#glow-ember)} .glow-brass{filter:url(#glow-brass)}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin var(--t,60s) linear infinite}
+.spin.rev{animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flow{stroke-dasharray:6 22;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-56}}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ink-in on slide entry (deck.js sets dash lengths on .d strokes); .fx fades in */
+.reveal section .fx{opacity:0}
+.reveal section.present .fx{animation:fadein .7s ease both;animation-delay:var(--dl,.3s)}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* inside SVG a CSS transform would replace the element's transform attribute: fade only */
+.reveal section.present svg .fx{animation-name:fade}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .spin,.flow,.pulse{animation:none}
+  .reveal section .fx{opacity:1}
+  .reveal section.present .fx{animation:none}
+}
+
+/* ---- layouts ---- */
+.reveal .split{display:grid;grid-template-columns:1fr 1.3fr;gap:80px;align-items:center;height:100%}
+.reveal .split.even{grid-template-columns:1fr 1fr}
+.reveal .split.art-left{grid-template-columns:1.4fr 1fr}
+.reveal .split > *{min-width:0}
+.reveal .stack{display:flex;flex-direction:column;gap:28px}
+.reveal section > svg{width:100%;max-height:640px}
+.reveal .head-row h2{max-width:none}
+.reveal .art{width:100%}
+.reveal .art svg{width:100%;height:auto}
+
+/* title slide */
+.reveal section.title{padding:0}
+.reveal section.title .t-left{position:absolute;left:150px;top:250px;width:780px;display:flex;flex-direction:column;gap:34px}
+.reveal section.title h1{font-size:172px}
+.reveal section.title .t-art{position:absolute;right:40px;top:70px;width:1000px}
+.reveal section.title .crew{position:absolute;left:150px;bottom:150px;font:400 26px/1.7 var(--mono);color:var(--ink-2);letter-spacing:.04em}
+
+/* act cards */
+.reveal section.act{padding:0}
+.reveal section.act .numeral{position:absolute;left:120px;top:110px;font:900 400px/1 var(--head);color:transparent;-webkit-text-stroke:3px var(--line);letter-spacing:-.02em}
+.reveal section.act .act-text{position:absolute;left:150px;bottom:180px;display:flex;flex-direction:column;gap:24px;max-width:880px}
+.reveal section.act h2{font-size:112px;font-weight:900}
+.reveal section.act .gears{position:absolute;right:60px;top:60px;width:960px;height:960px}
+.reveal section.act .gears svg{width:100%;height:100%}
+
+/* statement */
+.reveal section.statement{display:flex!important;flex-direction:column;justify-content:center;gap:44px}
+.reveal section.statement .big{font:900 100px/1.12 var(--head);max-width:15em;text-wrap:balance}
+.reveal section.statement .big .k{color:var(--ember)}
+.reveal section.statement .big .b{color:var(--brass)}
+
+/* chips */
+.reveal .chip{display:inline-flex;gap:12px;align-items:center;font:400 24px/1 var(--mono);color:var(--ink-2);
+  border:2px solid var(--line-dim);padding:12px 16px;letter-spacing:.06em;text-transform:uppercase}
+.reveal .chips{display:flex;flex-wrap:wrap;gap:14px}
+
+/* inspection stamp */
+.reveal .stamp{display:inline-block;align-self:flex-start;font:700 30px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  border:4px solid currentColor;padding:14px 20px;transform:rotate(-4deg);color:var(--ember)}
+.reveal .stamp.brass{color:var(--brass)} .reveal .stamp.steel{color:var(--ink-2)}
+
+/* problem statement */
+.reveal .ps{font:400 52px/1.75 var(--head);font-style:italic;color:var(--ink-2);max-width:30em}
+.reveal .ps .req{color:var(--ink);font-style:normal;font-weight:700;border-bottom:4px solid var(--brass);position:relative}
+.reveal .ps .req::after{content:attr(data-r);position:absolute;left:0;top:-34px;font:700 22px/1 var(--mono);color:var(--brass);letter-spacing:.1em}
+
+/* evidence plate: a make_figures.py PNG re-inked for the dark sheet */
+.reveal .plate{border:2px solid var(--line-dim);padding:16px;background:var(--ground-2)}
+.reveal .plate img{display:block;width:100%;margin:0;filter:invert(.9) hue-rotate(180deg) saturate(.85)}
+
+/* media slot */
+.reveal .slot{border:3px dashed var(--line-dim);display:grid;place-items:center;height:640px;font:400 28px var(--mono);color:var(--ink-2);text-align:center;line-height:1.6}
+
+.reveal .progress{height:4px;color:var(--brass);background:transparent}
+
+/* data marks build in when their sheet appears */
+.reveal section.present .cell{animation:pop .35s both}
+.reveal section.present .bar{transform-box:fill-box;transform-origin:left;animation:grow .9s cubic-bezier(.6,0,.3,1) both}
+@keyframes pop{from{opacity:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.reveal section.present .cell,.reveal section.present .bar{animation:none}}
