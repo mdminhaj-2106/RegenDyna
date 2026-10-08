@@ -269,12 +269,12 @@ function tex(w, h, hdr) {
 }
 function rt(w, h) { const t = tex(w, h, true), fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, fb, w, h }; }
 const src = tex(W, H, false);
-const MIPS = 6, mips = [], ups = [];
+const MIPS = 4, mips = [], ups = [];
 for (let i = 0, w = W >> 1, h = H >> 1; i < MIPS; i++, w >>= 1, h >>= 1) { mips.push(rt(w, h)); ups.push(rt(w, h)); }
 const P_PRE = prog(`uniform sampler2D s; uniform vec2 tx;
 void main(){ vec3 c = .25 * (texture(s, uv + tx * vec2(-1,-1)).rgb + texture(s, uv + tx * vec2(1,-1)).rgb + texture(s, uv + tx * vec2(-1,1)).rgb + texture(s, uv + tx * vec2(1,1)).rgb);
   c = pow(c, vec3(2.2)); float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = (mx - mn) / max(mx, 1e-4);
-  float w = smoothstep(.45, .95, mx) * (.015 + .985 * smoothstep(.45, .9, sat)); o = vec4(c * w * 1.5, 1.); }`);
+  float w = smoothstep(.6, 1., mx) * smoothstep(.5, .9, sat); o = vec4(c * w, 1.); }`);
 const P_DOWN = prog(`uniform sampler2D s; uniform vec2 tx;
 void main(){ vec3 a = texture(s, uv + tx * vec2(-1,-1)).rgb + texture(s, uv + tx * vec2(1,-1)).rgb + texture(s, uv + tx * vec2(-1,1)).rgb + texture(s, uv + tx * vec2(1,1)).rgb;
   vec3 b = texture(s, uv + tx * vec2(-2,0)).rgb + texture(s, uv + tx * vec2(2,0)).rgb + texture(s, uv + tx * vec2(0,-2)).rgb + texture(s, uv + tx * vec2(0,2)).rgb;
@@ -316,7 +316,7 @@ function post(tm, fx) {
   const dw = gl$.width, dh = gl$.height, sc = Math.min(dw / W, dh / H), vw = Math.round(W * sc), vh = Math.round(H * sc);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, dw, dh); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.viewport((dw - vw) >> 1, (dh - vh) >> 1, vw, vh);
-  pass(P_FIN, null, { s: { tex: src }, bl: { tex: ups[0].t }, tm, bloom: fx.bloom ?? .5, grain: fx.grain ?? .045, ca: fx.ca ?? 1.4, flash: fx.flash || 0, vig: .45, res: [W, H] });
+  pass(P_FIN, null, { s: { tex: src }, bl: { tex: ups[0].t }, tm, bloom: fx.bloom ?? .28, grain: fx.grain ?? .045, ca: fx.ca ?? 1.4, flash: fx.flash || 0, vig: .45, res: [W, H] });
 }
 function resize() { const d = Math.min(2, devicePixelRatio || 1); gl$.width = innerWidth * d; gl$.height = innerHeight * d; gl$.style.width = innerWidth + 'px'; gl$.style.height = innerHeight + 'px'; }
 addEventListener('resize', resize); resize();
