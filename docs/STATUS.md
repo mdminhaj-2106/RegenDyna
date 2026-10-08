@@ -4,6 +4,22 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-10-08: presentation deck v2, motion graphics (session 10, part 2)
+
+**Done**
+- `presentation/v2/`: 48 plates, Motion-as-Code style (docs/Motion-as-Code-Workflow-Guide.pdf). reveal.js only
+  navigates; `engine.js` draws each slide as a pure function of t on a 2D canvas, then a WebGL2 post chain
+  (bloom on saturated light only, chromatic aberration, grain, vignette; after pdoom-video, MIT) and a
+  blueprint-scanner wipe between slides. Look: cyanotype blueprint, volt yellow = recovered energy,
+  red = friction heat, cyan = battery/cold. Merriweather + Ubuntu.
+- New team cover (team as the drawing's parts list, names and roll numbers), project title sheet,
+  physics-driven plates (ghat energy counter, live blending sim, heat time-lapse), real Simulink replay of
+  dev scenario 5010 (`build_data.py` now exports `replay`), Thank-you ending.
+- Keys: `r` replays a plate; `?t=8` freezes every plate at 8 s.
+
+**Next**
+- V9 recording and Replay demo slots are placeholders. Rehearse on the presentation laptop (WebGL2 needed).
+
 ## 2026-10-08: presentation deck v1 (session 10)
 
 **Done**

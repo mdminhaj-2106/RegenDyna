@@ -1,0 +1,20 @@
+@font-face{font-family:"Merriweather";font-weight:400;font-style:italic;src:url(../vendor/fonts/merriweather-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Merriweather";font-weight:700;src:url(../vendor/fonts/merriweather-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Merriweather";font-weight:900;src:url(../vendor/fonts/merriweather-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:300;src:url(../vendor/fonts/ubuntu-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:400;src:url(../vendor/fonts/ubuntu-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:500;src:url(../vendor/fonts/ubuntu-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:300;src:url(../vendor/fonts/ubuntu-greek-300-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:"Ubuntu";font-weight:400;src:url(../vendor/fonts/ubuntu-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:"Ubuntu";font-weight:500;src:url(../vendor/fonts/ubuntu-greek-500-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:"Ubuntu Mono";font-weight:400;src:url(../vendor/fonts/ubuntu-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu Mono";font-weight:700;src:url(../vendor/fonts/ubuntu-mono-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu Mono";font-weight:400;src:url(../vendor/fonts/ubuntu-mono-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:"Ubuntu Mono";font-weight:700;src:url(../vendor/fonts/ubuntu-mono-greek-700-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+/* The WebGL stage (#stage, made by engine.js) draws every slide; reveal.js only navigates. */
+:root{color-scheme:dark}
+html,body,.reveal-viewport{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:fixed;inset:0;z-index:0;display:block}
+.reveal{z-index:1;background:transparent}
+.reveal .slides section{height:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RegenDyna</title>
+<link rel="stylesheet" href="../vendor/reveal/reset.css">
+<link rel="stylesheet" href="../vendor/reveal/reveal.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Generated slide list: each section names its plate (plates-a.js, plates-b.js). The engine draws everything. -->
+<div class="reveal"><div class="slides">
+  <section data-plate="cover" data-act="RegenDyna">
+    <p class="sr">RegenDyna. ME3106 Automotive Technology, IIT Patna. Team: Anjney Lawaniya 2402CS11, Sanskar Agrawal 2401CS11, Mohd Minhaj Uddin 2401CS39, Manda Saad 2401AI28, Krish Kumar 2401CS83, Ravi Kumar 2401AI51.</p>
+    <aside class="notes">Team RegenDyna, ME3106. Introduce the six members.</aside>
+  </section>
+  <section data-plate="title">
+    <p class="sr">Energy management for regenerative braking: a reinforcement-learning controller that decides every second how much braking the motor does.</p>
+    <aside class="notes">One wheel, two ways to stop it: the caliper wastes motion as heat, the motor turns it into charge. We decide the split every second.</aside>
+  </section>
+  <section data-plate="act" data-n="I" data-title="Hook" data-sub="Where braking energy goes · P1 · 1.5 min" data-mech="road" data-act="I · HOOK">
+    <p class="sr">Act I: Hook. Where braking energy goes · P1 · 1.5 min</p>
+  </section>
+  <section data-plate="ghat" data-src="config/vehicle.json · Δh = 12 km × 7 %">
+    <p class="sr">Coming down a 12 km ghat at 7 percent, gravity releases about 3.7 kWh, around 9 percent of a 40 kWh pack.</p>
+    <aside class="notes">Let the counter run with the car.</aside>
+  </section>
+  <section data-plate="fork">
+    <p class="sr">Every stop chooses: friction turns energy into heat; regen sends it back into the pack.</p>
+  </section>
+  <section data-plate="stops" data-src="½·m·v² at 60 km/h vs m·g·Δh · config/vehicle.json">
+    <p class="sr">One stop from 60 km/h is about 62 Wh; one ghat descent equals about 59 such stops.</p>
+  </section>
+  <section data-plate="act" data-n="II" data-title="Literature" data-sub="What exists, what is missing · P2 · 3 min" data-mech="fan" data-act="II · LITERATURE">
+    <p class="sr">Act II: Literature. What exists, what is missing · P2 · 3 min</p>
+  </section>
+  <section data-plate="sources" data-src="Literature review, Sep 2026 · sources A1–D7">
+    <p class="sr">26 sources in four families: A reviews 5, B classical and MPC 8, C learning-based 6, D industry and battery 7.</p>
+  </section>
+  <section data-plate="criteria" data-src="Literature review §1 · evaluation criteria">
+    <p class="sr">Seven criteria K1 to K7.</p>
+  </section>
+  <section data-plate="matrix" data-src="Literature review §3 · comparison matrix">
+    <p class="sr">Comparison matrix of 13 scored sources: no source meets K1, K3, K4 or K6.</p>
+  </section>
+  <section data-plate="gap">
+    <p class="sr">No published controller meets K1, K3, K4 or K6.</p>
+  </section>
+  <section data-plate="reqs" data-src="Literature review §5 · gap evidence and requirements">
+    <p class="sr">Gaps become requirements R1 to R5.</p>
+  </section>
+  <section data-plate="ps" data-src="Literature review §6 · draft problem statement">
+    <p class="sr">Problem statement with requirement tags R1 to R4; R5 is the evaluation.</p>
+  </section>
+  <section data-plate="act" data-n="III" data-title="Physics" data-sub="Forces · motor · limits · blending · battery · P3, P4 · 4 min" data-mech="planet" data-act="III · PHYSICS">
+    <p class="sr">Act III: Physics. Forces · motor · limits · blending · battery · P3, P4 · 4 min</p>
+  </section>
+  <section data-plate="fbd" data-src="config/vehicle.json · values at 60 km/h">
+    <p class="sr">Free-body diagram of a braking car on a 7 percent descent.</p>
+  </section>
+  <section data-plate="gears" data-src="config/vehicle.json · G = 9, η = 0.97 · two 3:1 stages drawn, hidden stage dashed; the model uses one ratio">
+    <p class="sr">Gear reduction: 250 N·m at the motor becomes 2,183 N·m at the wheel.</p>
+  </section>
+  <section data-plate="motor" data-src="config/vehicle.json · motor">
+    <p class="sr">Motor torque-speed envelope: 250 N·m up to base speed, then 110 kW.</p>
+  </section>
+  <section data-plate="limits" data-src="eq. 6 · python/regen/limits.py · config/limits.json">
+    <p class="sr">Regen limit versus speed: motor, battery current, SOC and temperature, low speed; the smallest wins.</p>
+  </section>
+  <section data-plate="derate" data-src="config/limits.json · f_SOC, f_T">
+    <p class="sr">SOC and temperature derating curves.</p>
+  </section>
+  <section data-plate="blend" data-src="illustration from config lags · config/vehicle.json">
+    <p class="sr">Brake blending over one event, with the friction lag deficit.</p>
+  </section>
+  <section data-plate="safety" data-src="simulink/build_model.m · PRD D6 · K5">
+    <p class="sr">Safety layer: friction always fills the rest, so deceleration is the same for every policy.</p>
+  </section>
+  <section data-plate="circuit" data-src="config/vehicle.json · battery">
+    <p class="sr">Battery equivalent circuit.</p>
+  </section>
+  <section data-plate="heat" data-src="config/vehicle.json · C_th, hA, R0 at 25 °C · PRD D2">
+    <p class="sr">Battery heat balance, time-lapsed at 1 C.</p>
+  </section>
+  <section data-plate="stress" data-src="config/reward.yaml · stress term">
+    <p class="sr">Stress penalty versus charging C-rate at 5, 25 and 45 °C.</p>
+  </section>
+  <section data-plate="act" data-n="IV" data-title="Method" data-sub="Decision · reward · learning · P1 · 3 min" data-mech="net" data-act="IV · METHOD">
+    <p class="sr">Act IV: Method. Decision · reward · learning · P1 · 3 min</p>
+  </section>
+  <section data-plate="dial" data-src="PRD D4, D6">
+    <p class="sr">The decision: u from 0 to 1 in steps of 0.1, once per second while braking.</p>
+  </section>
+  <section data-plate="reward" data-src="config/reward.yaml · PRD D7">
+    <p class="sr">Reward: one gain, four costs.</p>
+  </section>
+  <section data-plate="chain" data-src="PRD §2 · γ = 0.99">
+    <p class="sr">Why RL: regen now heats and fills the pack, which lowers regen later.</p>
+  </section>
+  <section data-plate="qnet" data-src="python/regen/models/qnet.py">
+    <p class="sr">Q-network: 11 inputs, two hidden layers of 256, 11 outputs.</p>
+  </section>
+  <section data-plate="dyna" data-src="PRD D9, D10 · ensemble.py · dream_env.py · dyna_dqn.py">
+    <p class="sr">Deep Dyna-Q: practise on imagined drives from five world models.</p>
+  </section>
+  <section data-plate="worlds" data-src="PRD D1, D11">
+    <p class="sr">Two worlds that share files only.</p>
+  </section>
+  <section data-plate="slot" data-title="The Simulink model, running one episode." data-file="media/v9_simulink_tour.mp4" data-note="recording V9 · P6 · drop it in media/ and add a &lt;video> to this section" data-src="recording V9">
+    <p class="sr">Recording of the Simulink model running one episode.</p>
+  </section>
+  <section data-plate="act" data-n="V" data-title="Building it" data-sub="Six things that broke · P1, P6 · 2.5 min" data-mech="scope" data-act="V · BUILDING IT">
+    <p class="sr">Act V: Building it. Six things that broke · P1, P6 · 2.5 min</p>
+  </section>
+  <section data-plate="hurdles" data-src="docs/STATUS.md sessions 8–9">
+    <p class="sr">Six failures, each found by measuring.</p>
+  </section>
+  <section data-plate="qblow" data-src="docs/CLARIFICATION_NOTE.md">
+    <p class="sr">Q-values reached 1,194 against a true scale of about 7; CQL fixed it.</p>
+  </section>
+  <section data-plate="caliper" data-src="docs/STATUS.md 6 Oct">
+    <p class="sr">The action gap was about 0.1 on a total of 26; advantage learning took the return from 71.5 to 85.6.</p>
+  </section>
+  <section data-plate="act" data-n="VI" data-title="Results" data-sub="20 unseen dev scenarios · P1, P2 · 3 min" data-mech="gauge" data-act="VI · RESULTS">
+    <p class="sr">Act VI: Results. 20 unseen dev scenarios · P1, P2 · 3 min</p>
+  </section>
+  <section data-plate="board" data-src="reports/tables/dev_metrics.csv">
+    <p class="sr">Leaderboard of mean dev return.</p>
+  </section>
+  <section data-plate="planning" data-src="reports/tables/dev_metrics.csv · 600k-update run from docs/STATUS.md">
+    <p class="sr">Planning test: most of the drop is from extra updates.</p>
+  </section>
+  <section data-plate="replay" data-src="data/eval · dev_r0_k0_cql_al0.9_s0 and dev_baselines · scenario 5010">
+    <p class="sr">Replay of dev scenario 5010 from the real Simulink logs.</p>
+    <aside class="notes">Let the replay run; the counters show the energy gap.</aside>
+  </section>
+  <section data-plate="score" data-src="K6 pending the T1–T5 run">
+    <p class="sr">Our project scored on K1 to K7.</p>
+  </section>
+  <section data-plate="hypo" data-src="CLAUDE.md H1–H4 · docs/STATUS.md">
+    <p class="sr">Hypotheses H1 not supported yet, H2 not met on dev.</p>
+  </section>
+  <section data-plate="act" data-n="VII" data-title="Prototype" data-sub="Replay · bench rig · test set · P1, P3, P4 · 2.5 min" data-mech="fly" data-act="VII · PROTOTYPE">
+    <p class="sr">Act VII: Prototype. Replay · bench rig · test set · P1, P3, P4 · 2.5 min</p>
+  </section>
+  <section data-plate="slot" data-title="RegenDyna Replay: the agent driving." data-file="replay/index.html" data-note="live demo · pick a scenario, switch controller, watch the energy counters" data-src="live demo">
+    <p class="sr">Live demo slot: RegenDyna Replay.</p>
+  </section>
+  <section data-plate="rig" data-src="playbook §3 · P3 mechanical, P4 electrical">
+    <p class="sr">Bench rig: flywheel, motor, servo pad, load and Arduino.</p>
+  </section>
+  <section data-plate="tests" data-src="config/scenarios.yaml · test set">
+    <p class="sr">Five held-out test drives T1 to T5.</p>
+  </section>
+  <section data-plate="next" data-src="docs/STATUS.md">
+    <p class="sr">Four runs before 17 November.</p>
+  </section>
+  <section data-plate="thanks" data-act="THANK YOU">
+    <p class="sr">Thank you.</p>
+  </section>
+</div></div>
+<script src="../vendor/reveal/reveal.js"></script>
+<script src="../vendor/reveal/plugin/notes/notes.js"></script>
+<script src="../deck_data.js"></script>
+<script src="engine.js"></script>
+<script src="plates-a.js"></script>
+<script src="plates-b.js"></script>
+<script>
+// canvas text needs the faces loaded before the first measurement
+Promise.all(['900 80px Merriweather', '700 80px Merriweather', 'italic 400 40px Merriweather', '300 30px Ubuntu', '400 30px Ubuntu', '500 30px Ubuntu', '400 30px "Ubuntu Mono"', '700 30px "Ubuntu Mono"'].map(f => document.fonts.load(f)))
+  .then(() => Reveal.initialize({ width: 1920, height: 1080, margin: 0, center: false, controls: false, progress: false, hash: true,
+    transition: 'none', backgroundTransition: 'none', plugins: [RevealNotes] }))
+  .then(() => MO.start());
+</script>
+</body>
+</html>
