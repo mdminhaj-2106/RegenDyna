@@ -1,0 +1,8 @@
+{
+  "name": "regendyna-deck-v5",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=iife --minify --loader:.glb=binary --loader:.hdr=binary --loader:.txt=text --outfile=app.js"
+  },
+  "devDependencies": { "esbuild": "0.24.0", "three": "0.169.0" }
+}

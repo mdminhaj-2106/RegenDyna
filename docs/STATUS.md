@@ -4,6 +4,58 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-10-09: presentation deck v5, the transforming car (session 11)
+
+**Done**
+- `presentation/v5/` (v3 and v4 untouched; the user rejected v4). 33 beats over 7 chapters. One real car mesh
+  (three.js example Ferrari, Draco-decoded and quantized into `assets/car.glb`, ~7.6 MB) is clipped into
+  ~70 armour plates with straight seams. Between beats the plates unlock, travel on hydraulic pistons,
+  ratchet round and lock into the next formation (car, explode, lift with drivetrain exposed, wall, helix,
+  halo, orbit, results columns sized from dev_metrics). Slow curved camera flights (3.8 s), cinema bars
+  during transformations, overlays arrive only after the metal settles. Synthesised WebAudio servo
+  whine and lock clanks.
+- Sets: black mirror studio (light strips power on) and the CC0 Zwartkops circuit (grounded skybox):
+  braking laps with live regen/friction kW from eq. 6, drift laps with slip angle, tyre smoke and skid
+  marks, and a lap replaying dev scenario 5010 speeds and the agent's u.
+- v1 SVG charts (matrix, motor, limits, derate, blend, stress, Q-net, planning) reused on glass cards.
+- Keys and URL flags: see `presentation/v5/README.md`.
+
+**Next**
+- Rehearse on the presentation laptop (heavier than v3; `q` / `?lite` drops the mirror and shadows).
+- The car is a visual stand-in; licence note in `presentation/v5/assets/CREDITS.md`.
+
+## 2026-10-09: presentation v4, cinematic automotive redesign
+
+**Done**
+- Added `presentation/v4/` as a separate, offline browser presentation. V3 is untouched.
+  Read the saved project memory and deck preferences; replaced the reused v2 plate story
+  with 38 authored scenes following braking energy through motion, EV anatomy, literature,
+  learning, implementation failures, dev evidence and next experiments.
+- Detailed Ferrari mesh as an explicitly illustrative visual surrogate, photographic CC0
+  Zwartkops circuit environment, reflective workshop, tyre smoke, wheel close-ups, separate
+  motor housing / coils / rotor / reduction, 96 illustrated cells and mechanical controller
+  boards. Shell and wheel transformations preserve the imported mesh's original rotations.
+- Explicit 7.5-second unlock / transform / settle choreography; presenter-controlled holds,
+  curved camera moves and component-specific shots, mechanical louvres, replay, pause,
+  notes, scene index, fullscreen, low-GPU mode and reduced-motion support.
+- Uses existing generated `deck_data.js`; results remain labelled development-set evidence.
+  Scenario 5010 uses complete, one-second held action traces. No MATLAB, training or T1–T5
+  evaluation was run. Bench rig and missing demo recordings are labelled pending.
+- Build and 3 content/timing/offline-independence checks pass. Dedicated headless Chrome
+  successfully loaded local file:// assets; all 38 scenes passed the 1600×900 content/overflow
+  sweep without browser errors. Inspected representative cover, circuit, anatomy, motor,
+  battery, literature, controller, results, action-trace and ending screenshots.
+- Live-motion check passed: navigation locks through the transformation, pause/resume
+  works, and both the driving and anatomy transitions settle into a hold after 7.5 seconds.
+
+**Next / limitations**
+- Rehearse GPU performance on the actual presentation laptop; Q disables shadows and
+  reflections and reduces resolution. V4 is real-time WebGL, not a path-traced film or CAD.
+- The imported car illustrates appearance only; its actual drivetrain is not our model.
+  Asset credits and licence files are in `presentation/v4/assets/`. The original credited
+  Sketchfab page is unavailable, so verify its exact reuse terms before public redistribution.
+- Existing missing Simulink recording, Replay demo and bench hardware remain pending.
+
 ## 2026-10-09: presentation deck v3, 3D world (session 10, part 3)
 
 **Done**
