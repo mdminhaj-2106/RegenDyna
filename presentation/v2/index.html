@@ -19,8 +19,8 @@
     <p class="sr">Energy management for regenerative braking: a reinforcement-learning controller that decides every second how much braking the motor does.</p>
     <aside class="notes">One wheel, two ways to stop it: the caliper wastes motion as heat, the motor turns it into charge. We decide the split every second.</aside>
   </section>
-  <section data-plate="act" data-n="I" data-title="The problem" data-sub="Where braking energy goes · what no one has solved" data-mech="road" data-act="I · THE PROBLEM">
-    <p class="sr">Part I: The problem. Where braking energy goes · what no one has solved</p>
+  <section data-plate="act" data-n="I" data-title="The problem" data-sub="Where braking energy goes · what the literature misses" data-mech="road" data-act="I · THE PROBLEM">
+    <p class="sr">Part I: The problem. Where braking energy goes · what the literature misses</p>
   </section>
   <section data-plate="ghat" data-src="config/vehicle.json · Δh = 12 km × 7 %">
     <p class="sr">Coming down a 12 km ghat at 7 percent, gravity releases about 3.7 kWh, around 9 percent of a 40 kWh pack.</p>
@@ -47,8 +47,8 @@
   <section data-plate="ps" data-src="Literature review §6 · draft problem statement">
     <p class="sr">Problem statement with requirement tags R1 to R4; R5 is the evaluation.</p>
   </section>
-  <section data-plate="act" data-n="II" data-title="How it works" data-sub="Regen limits · safety layer · reinforcement learning" data-mech="planet" data-act="II · HOW IT WORKS">
-    <p class="sr">Part II: How it works. Regen limits · safety layer · reinforcement learning</p>
+  <section data-plate="act" data-n="II" data-title="The physics" data-sub="Regen limits · safety layer · battery heat" data-mech="planet" data-act="II · THE PHYSICS">
+    <p class="sr">Part II: The physics. Regen limits · safety layer · battery heat</p>
   </section>
   <section data-plate="limits" data-src="eq. 6 · python/regen/limits.py · config/limits.json">
     <p class="sr">Regen limit versus speed: motor, battery current, SOC and temperature, low speed; the smallest wins.</p>
@@ -61,6 +61,9 @@
   </section>
   <section data-plate="heat" data-src="config/vehicle.json · C_th, hA, R0 at 25 °C · PRD D2">
     <p class="sr">Battery heat balance, time-lapsed at 1 C.</p>
+  </section>
+  <section data-plate="act" data-n="III" data-title="The learning" data-sub="The decision · the reward · the agent and how it practises" data-mech="net" data-act="III · THE LEARNING">
+    <p class="sr">Part III: The learning. The decision · the reward · the agent and how it practises</p>
   </section>
   <section data-plate="dial" data-src="PRD D4, D6">
     <p class="sr">The decision: u from 0 to 1 in steps of 0.1, once per second while braking.</p>
@@ -77,8 +80,8 @@
   <section data-plate="dyna" data-src="PRD D9, D10 · ensemble.py · dream_env.py · dyna_dqn.py">
     <p class="sr">Deep Dyna-Q: practise on imagined drives from five world models.</p>
   </section>
-  <section data-plate="act" data-n="III" data-title="What we found" data-sub="What broke · results on 20 unseen dev scenarios" data-mech="gauge" data-act="III · WHAT WE FOUND">
-    <p class="sr">Part III: What we found. What broke · results on 20 unseen dev scenarios</p>
+  <section data-plate="act" data-n="IV" data-title="What we found" data-sub="What broke · results on 20 unseen dev scenarios" data-mech="gauge" data-act="IV · WHAT WE FOUND">
+    <p class="sr">Part IV: What we found. What broke · results on 20 unseen dev scenarios</p>
   </section>
   <section data-plate="qblow" data-src="docs/CLARIFICATION_NOTE.md">
     <p class="sr">Q-values reached 1,194 against a true scale of about 7; CQL fixed it.</p>

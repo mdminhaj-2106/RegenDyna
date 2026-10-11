@@ -18,6 +18,9 @@ Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps
 - Expanded to **29 slides / ~10 min** with a proper literature section: restored sources, gap, requirements and
   the K1–K7 self-score, and added a new `families` plate (plates-a.js): what each source family found, with
   paper tags. Part I is now slides 1–11, II 12–21, III 22–29.
+- Final shape: **4 parts / 30 slides / ~10 min**: I The problem (1–11), II The physics (12–16), III The learning
+  (17–22, new act card), IV What we found (23–30). One script per part in `presentation/v2/script/`;
+  `SCRIPT.md` is the overview.
 - `presentation/v2/SCRIPT.md` (spoken script, ~9 min) and `presentation/v2/STUDY_GUIDE.md` (every slide's
   picture explained with numbers and sources, RL + automotive crash courses, literature summary, training
   pipeline, question bank). Slide stills in `presentation/v2/stills/` (headless Chrome, `?t=13`).

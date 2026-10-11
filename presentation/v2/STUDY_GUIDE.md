@@ -1,14 +1,15 @@
 # RegenDyna: team study guide (deck v2, mid-sem)
 
-Everything on the 29 slides (plus backup material cut from the deck), explained: every picture, line, colour and number, where it comes from, and what the panel might ask.
+Everything on the 30 slides (plus backup material cut from the deck), explained: every picture, line, colour and number, where it comes from, and what the panel might ask.
 **Everyone reads §1–3.** Then read your part's slides in §4 carefully, and skim the rest so you can cover for a teammate.
-The spoken words are in `SCRIPT.md`; this file explains what sits behind them.
+The spoken words are in `SCRIPT.md` and the four files in `script/`; this file explains what sits behind them.
 
 | Part | Slides | Read closely |
 |---|---|---|
-| 1 · The problem | 1–11 | §4.1 and §5 (literature, read it fully); appendix: heat or charge, city stops |
-| 2 · How it works | 12–21 | §4.2; appendix: forces, gears, motor curve, blending, battery circuit, stress penalty, two worlds |
-| 3 · What we found | 22–29 | §4.3, §6 (training); appendix: six failures, planning test |
+| I · The problem | 1–11 | §4.1 and §5 (literature, read it fully); appendix: heat or charge, city stops |
+| II · The physics | 12–16 | §4.2; appendix: forces, gears, motor curve, blending, battery circuit, stress penalty |
+| III · The learning | 17–22 | §4.3, §2 (RL crash course); appendix: two worlds |
+| IV · What we found | 23–30 | §4.4, §6 (training); appendix: six failures, planning test |
 
 ---
 
@@ -60,9 +61,9 @@ target = r + γ · max over a′ of Q(s′, a′). Nudge Q(s, a) toward the targ
 - **DQN** (Deep Q-Network): Q-learning with a neural network, a buffer of stored lessons, and a slowly-updated copy of the network (the *target network*) to compute stable targets.
 - **Double DQN**: picks the best next action with the main network but scores it with the target network. This reduces the max-operator's habit of over-estimating.
 - **Action masking**: when the car isn't braking, only u = 0 is legal, and the max in the target only looks at legal actions.
-- **Offline / batch RL**: we learn from logs that were already recorded, not by trial and error inside Simulink while training. That's cheaper, but it has a known failure mode: Q-values for actions that are rare in the logs can be badly wrong and nothing corrects them (slide 23).
+- **Offline / batch RL**: we learn from logs that were already recorded, not by trial and error inside Simulink while training. That's cheaper, but it has a known failure mode: Q-values for actions that are rare in the logs can be badly wrong and nothing corrects them (slide 24).
 - **CQL** (Conservative Q-Learning): adds a loss term that pushes all Q-values down and the logged action's Q up, so rarely-tried actions can't look artificially good. Weight α = 1.
-- **Advantage learning** (Bellemare et al., 2016): changes the target to r + γ·maxQ(s′) − α·(maxQ(s) − Q(s,a)), with α = 0.9. Non-best actions get pushed further down, so the gap between the best action and the others gets wider and easier to learn (slide 24).
+- **Advantage learning** (Bellemare et al., 2016): changes the target to r + γ·maxQ(s′) − α·(maxQ(s) − Q(s,a)), with α = 0.9. Non-best actions get pushed further down, so the gap between the best action and the others gets wider and easier to learn (slide 25).
 
 **Model-based RL and Dyna.** A **world model** is a network that predicts what happens next. **Dyna** (Sutton, 1990) uses it to generate extra imagined experience to train on. **Deep Dyna-Q** = Dyna with a DQN agent. **k** = imagined updates per real update. k = 0 means no imagined practice; k = 5 means five imagined updates per real one.
 
@@ -76,7 +77,7 @@ target = r + γ · max over a′ of Q(s′, a′). Nudge Q(s, a) toward the targ
 
 ## §3 · How to read the deck's visual language
 
-- **Look**: cyanotype blueprint (an engineering drawing). Each slide is a "sheet". The bottom-right title block shows the act, the sheet ID (RD-13) and "SHEET 13 / 29".
+- **Look**: cyanotype blueprint (an engineering drawing). Each slide is a "sheet". The bottom-right title block shows the act, the sheet ID (RD-13) and "SHEET 13 / 30".
 - **Colours always mean the same thing**: **yellow (volt) = recovered energy / regen / our agent**; **red = friction heat, failures, gaps**; **cyan = battery, cold, current**; white/steel = structure and other controllers.
 - **Hatching**: diagonal lines fill an area. Red hatching = friction. Yellow hatching = "partial". Grey hatching = "not stated".
 - **`src` line** (bottom left): tells you which file every number on that slide comes from (config files, `limits.py`, `reward.py`, the dev metrics CSV, Simulink logs). If asked "where does this number come from", read the src line.
@@ -87,7 +88,7 @@ target = r + γ · max over a′ of Q(s′, a′). Nudge Q(s, a) toward the targ
 
 ## §4 · Slide by slide
 
-### 4.1 · Part 1: The problem (slides 1–11)
+### 4.1 · Part I: The problem (slides 1–11)
 
 #### Slide 1 · Cover
 ![](stills/s01.jpg)
@@ -172,11 +173,11 @@ target = r + γ · max over a′ of Q(s′, a′). Nudge Q(s, a) toward the targ
 - The sentence types itself in. Each requirement phrase is underlined and tagged R1–R4. Bottom: "R5 → the evaluation".
 - **Why R5 isn't in the sentence:** it's how we *test* the controller, not what the controller *is*.
 
-### 4.2 · Part 2: How it works (slides 12–21)
+### 4.2 · Part II: The physics (slides 12–16)
 
-#### Slide 12 · Part II card: "How it works"
+#### Slide 12 · Part II card: "The physics"
 ![](stills/s12.jpg)
-- Summary line: regen limits · safety layer · reinforcement learning. Mechanism: a planetary gear set (ring 40 teeth, three planets of 12, sun of 16, yellow) with the ring held fixed. It's decorative; our model uses one fixed 9:1 ratio.
+- Summary line: regen limits · safety layer · battery heat. Mechanism: a planetary gear set (ring 40 teeth, three planets of 12, sun of 16, yellow) with the ring held fixed. It's decorative; our model uses one fixed 9:1 ratio.
 
 #### Slide 13 · Four limits, the smallest wins  ★ most important physics slide
 ![](stills/s13.jpg)
@@ -210,33 +211,39 @@ target = r + γ · max over a′ of Q(s′, a′). Nudge Q(s, a) toward the targ
 - **Lumped thermal model:** C_th · dT_b/dt = I²R0 − hA·(T_b − T_amb). Time constant C_th/hA = 4800 s = **80 minutes**.
 - **Insight:** heat goes in fast and leaves slowly. Heat from regen now is still there minutes later, which lowers f_T and raises the stress penalty. This is the physical reason for look-ahead.
 
-#### Slide 17 · The decision: one knob, eleven clicks
+### 4.3 · Part III: The learning (slides 17–22)
+
+#### Slide 17 · Part III card: "The learning"
 ![](stills/s17.jpg)
+- Summary line: the decision · the reward · the agent and how it practises. Mechanism: a small neural network with signals rippling through; one output glows (the chosen action). Footer of the following slides: III · THE LEARNING.
+
+#### Slide 18 · The decision: one knob, eleven clicks
+![](stills/s18.jpg)
 - Dial 0.0 … 1.0. The needle clicks through 0, 0.3, 0.8, 0.5, 1.0, 0.7. Text: "u is the share of braking the motor does. Friction always does the rest. u ∈ {0, 0.1, …, 1.0} · 1 Hz while braking."
 - **Why discrete:** DQN needs a finite action set, 11 levels are fine-grained enough, and masking is easy. **Why 1 Hz:** fast enough for braking events (several seconds long). The 10 ms simulation holds u constant over the second (zero-order hold).
 
-#### Slide 18 · Reward: one gain, four costs
-![](stills/s18.jpg)
+#### Slide 19 · Reward: one gain, four costs
+![](stills/s19.jpg)
 - **What you see:** a balance beam. Left pan: a yellow energy ingot **+0.1 · E_rec** (per Wh recovered). Right pan: four red weights drop in: **−1.0 · stress** (charge rate above 0.5 C), **−0.05 · over-temp** (above 45 °C), **−0.05 · chatter** (jumping u), **−2.0 · deficit²** (braking shortfall, red: the heaviest).
 - **Full formula:** r = 0.1·E_rec − 1.0·g(T_b)·max(0, c̄ − 0.5)² − 0.05·|u_t − u_{t−1}|·1[braking at t−1] − 0.05·max(0, T_b − 45)² − 2.0·δ̄²
 - **"Computed only in reward.py, from logged physics":** Simulink only logs physics. Python scores it. So changing the reward never needs a new simulation (decision D5).
 - **No SOC term:** we don't reward keeping SOC high; energy recovered already captures that.
 
-#### Slide 19 · Why RL: today's regen sets tomorrow's limit
-![](stills/s19.jpg)
+#### Slide 20 · Why RL: today's regen sets tomorrow's limit
+![](stills/s20.jpg)
 - Three panels: **Regen hard now** → **Pack heats and fills** (thermometer rises, battery fills) → **Less regen later** (the limit bar shrinks).
 - Subtitle: a one-second optimiser can't see this chain; the agent values ~100 s ahead (γ = 0.99).
 - **This is the core argument for RL** over the one-step optimiser B3.
 
-#### Slide 20 · Q-network
-![](stills/s20.jpg)
+#### Slide 21 · Q-network
+![](stills/s21.jpg)
 - **11 inputs** (top to bottom): speed, brake request, braking?, grade, grade ahead, SOC, battery temp, air temp, regen available, last u, last current. **Two hidden layers of 256** (ReLU). **11 outputs** = one score per u (u = 0.0 … 1.0). The highlighted one is "pick the largest".
 - Small print: "bars illustrate the shape of the output, not logged values".
 - **Input details:** speed, grade, battery temperature and air temperature are z-scored using statistics from the Round 0 training split only. Brake request ÷ 5000. "Regen available" = T_rg_max / T_req, clipped to [0, 2]. Last current ÷ (1.5 × 113).
 - **Training settings:** Adam, learning rate 3e-4, batch 256, Huber loss, gradient clip 10, soft target update τ = 0.005, 100k updates, seeds 0, 1, 2.
 
-#### Slide 21 · Deep Dyna-Q: practise on imagined drives
-![](stills/s21.jpg)
+#### Slide 22 · Deep Dyna-Q: practise on imagined drives
+![](stills/s22.jpg)
 - **Top row:** SIMULINK (real physics, 10 ms; slow and costly) → **real logs** → **AGENT (Double DQN)**, "learn from real data".
 - **Bottom:** the logs also train **5 WORLD MODELS (battery only)** → a gate labelled **accuracy gates** opens → cyan flow of **imagined 20 s drives, ×5 per real update** into the agent.
 - **World model:** learns p(Δz, y | z, x, u), where z = battery state (SOC, T_b, V1), x = exogenous inputs (speed, request, grade… replayed from real logs) and u = action. It has 13 inputs and 7 outputs (ΔSOC, ΔT_b, ΔV1, E_rec, mean current, mean C-rate, deficit), each a Gaussian (mean + variance). Each model is 3 × 200 SiLU layers trained with Gaussian negative log-likelihood. All 5 are retrained from scratch every round.
@@ -244,27 +251,27 @@ target = r + γ · max over a′ of Q(s′, a′). Nudge Q(s, a) toward the targ
 - **Gates (all must pass, otherwise k is forced to 0):** one-step R² ≥ 0.95 for ΔSOC, ΔT_b and E_rec; 20-step SOC error < 0.005; 20-step T_b error < 0.5 K; 2σ coverage 90–98 %.
 - **Rollouts:** 512 imagined drives every 1000 updates, horizon H = 20 s, 80 % starting in the 5 s before a braking onset, a random member predicts each step, and the drive stops if the members disagree more than 2× their usual amount. Imagined data goes into a separate 400k buffer and is never mixed with real data.
 
-### 4.3 · Part 3: What we found (slides 22–29)
+### 4.4 · Part IV: What we found (slides 23–30)
 
-#### Slide 22 · Part III card: "What we found"
-![](stills/s22.jpg)
+#### Slide 23 · Part IV card: "What we found"
+![](stills/s23.jpg)
 - Summary line: what broke · results on 20 unseen dev scenarios. Mechanism: a gauge 0–100. The yellow needle settles at **85.6** (our agent's dev return); the cyan tick marks **89.3** (B1, always max regen). It previews the leaderboard.
 
-#### Slide 23 · Q-values exploded
-![](stills/s23.jpg)
+#### Slide 24 · Q-values exploded
+![](stills/s24.jpg)
 - A red bar grows to **1,194** ("what the agent believed"), then a cyan **CQL** clamp crushes it to **true scale ≈ 7**.
 - **Why it happens:** offline data + a max over 11 actions. Actions that are rare in the logs get random over-estimates, the max picks them, the target inherits the error, and it compounds through bootstrapping (the "deadly triad": function approximation + bootstrapping + off-policy data).
 - **CQL:** loss += α·(logsumexp over a of Q(s,a) − Q(s, a_logged)), α = 1. It is the PRD's documented divergence fallback (decision D10), recorded as change C1 in `docs/PRD_CHANGELOG.md`.
-- **Side effect:** caution. CQL prefers actions seen in the data. This may explain part of the timid behaviour on slide 26.
+- **Side effect:** caution. CQL prefers actions seen in the data. This may explain part of the timid behaviour on slide 27.
 
-#### Slide 24 · The action gap (vernier caliper)
-![](stills/s24.jpg)
+#### Slide 25 · The action gap (vernier caliper)
+![](stills/s25.jpg)
 - A vernier caliper measures "value of one braking second ≈ 26". A magnifier shows the **0.1** difference between choices. Bottom: **71.5 → 85.6** ("advantage learning widens the gap").
 - **Meaning:** u = 1 vs u = 0.6 changes the Q-value by about 0.1, below the network's fitting error. Before the fix, Q-values in a typical braking state were jagged (u = 0.5: 27.1, u = 0.6: 25.6, u = 0.8: 27.2), so the pick was partly noise. After advantage learning (α = 0.9) they spread to 6.6–11.3 with u = 1 clearly on top.
 - **71.5 → 85.6** is the mean dev return of the k = 0 agent over 3 seeds (85.0 / 88.1 / 83.8 after the fix).
 
-#### Slide 25 · Leaderboard
-![](stills/s25.jpg)
+#### Slide 26 · Leaderboard
+![](stills/s26.jpg)
 - **Mean return on 20 unseen dev scenarios; agents averaged over 3 seeds.**
 
 | Controller | What it does | Return | η_rec (share of braking energy recovered) | Energy recovered (Wh, mean per scenario) |
@@ -281,13 +288,13 @@ target = r + γ · max over a′ of Q(s′, a′). Nudge Q(s, a) toward the targ
 - **Dev set ≠ test set:** dev scenarios (seeds 5001–5020) come from the same kind of driving as training but are episodes the agent never saw. The real exam, the held-out test cycles T1–T5, has **not** been run.
 - **Honest read:** the agent beats the production-style rule by a wide margin (+27 %) and is 4 % below max regen. On training-like driving (moderate temperatures, rarely a full battery) max regen is nearly optimal, so there's little room to beat it. The look-ahead advantage should show in hot and long-descent cases (T3, T4).
 
-#### Slide 26 · Replay: on a cold battery it backs off for nothing
-![](stills/s26.jpg)
+#### Slide 27 · Replay: on a cold battery it backs off for nothing
+![](stills/s27.jpg)
 - **Real Simulink log, dev scenario 5010, battery at 16.9 °C, 180 s.** Top: speed (white) with braking request (dark bars). Middle: **regen share u**, grey = B1 (1.0), yellow = our agent (holds **0.7**). Bottom: cumulative recovered energy. Counters: **B1 98 Wh, agent 65 Wh**.
 - **Diagnosis:** at 16.9 °C, f_T = 1 (full current allowed) and the charge rate never passes 0.5 C, so the stress penalty is zero. Backing off saves nothing and loses a third of the energy. Likely cause: the agent learned "cool battery → stress multiplier g is higher" (g(17 °C) ≈ 1.5) and over-generalised, plus CQL's caution. **This is the agent's main weakness, and we can point to exactly where it happens.**
 
-#### Slide 27 · K1–K7 applied to us
-![](stills/s27.jpg)
+#### Slide 28 · K1–K7 applied to us
+![](stills/s28.jpg)
 
 | K | How we meet it | Stamp |
 |---|---|---|
@@ -301,15 +308,17 @@ target = r + γ · max over a′ of Q(s′, a′). Nudge Q(s, a) toward the targ
 
 - "MET" means the *design* meets the criterion. Whether look-ahead (K3) actually *pays off* is H2, which isn't met yet on dev. Say this before the panel does.
 
-#### Slide 28 · Hypotheses: we report misses as misses
-![](stills/s28.jpg)
+#### Slide 29 · Hypotheses: we report misses as misses
+![](stills/s29.jpg)
 - **H1 · planning beats no planning by ≥ 10 %: NOT SUPPORTED YET.** k = 5: 81.9 vs k = 0: 85.6, but planning got 6× more updates, so it isn't a fair test yet.
 - **H2 · agent ≥ the one-step optimiser B3: NOT MET ON DEV.** 85.6 vs 88.8.
 - H3 (≥ 15 % less degradation than B1 with ≤ 5 pp less recovery) and H4 (deficit > 5 % in < 0.5 % of braking steps) are defined on the held-out test set.
 
-#### Slide 29 · Thank you
-![](stills/s29.jpg)
+#### Slide 30 · Thank you
+![](stills/s30.jpg)
 - The wheel coasts to a stop and its energy flows into the pack. "Every number in this deck is computed from our configs and logs."
+
+---
 
 ---
 
@@ -369,11 +378,11 @@ These slides were cut to keep the talk to about 10 minutes. The panel may still 
 | # | Failure | Symptom | Fix |
 |---|---|---|---|
 | 1 | Fake deficits | divide by ~0 at pedal onset (deficit as a ratio of a tiny request) | guard the ratio; count deficit only while T_req > 50 N·m |
-| 2 | Q-values explode | 1,194 vs a true scale of ~7 | CQL penalty (slide 23) |
+| 2 | Q-values explode | 1,194 vs a true scale of ~7 | CQL penalty (slide 24) |
 | 3 | CQL on dreams | with CQL also on imagined data, each seed locked onto one arbitrary u (returns 77.6 / 34.5 / 14.1) | CQL on real data only |
 | 4 | Broken B3 | the one-step baseline always picked u = 1 (it was B1 in disguise) | fixed its search (predicted deficit 0) |
 | 5 | Inputs differ | Simulink's state ≠ training state (T_req was a 1 s mean in the logs, instantaneous in Simulink); 94 % action agreement | log T_req at interval start, true previous-second current → 100 % |
-| 6 | Tiny action gap | 0.1 difference on a total of ~26 | advantage learning (slide 24) |
+| 6 | Tiny action gap | 0.1 difference on a total of ~26 | advantage learning (slide 25) |
 
 #### Does imagined practice help? Not yet
 - A number line 79–88 with three dots: **85.6** (k = 0, 100k updates, yellow), **82.9** (k = 0, 600k updates, white), **81.9** (k = 5: 100k real + 500k imagined, red). The hatched band = the spread of k = 5 seeds (80.1–83.8). Brackets: **−2.7 just from more updates**, **−1.0 from imagined data, inside seed noise**.
@@ -382,7 +391,7 @@ These slides were cut to keep the talk to about 10 minutes. The panel may still 
 
 ---
 
-## §5 · The literature review in one page (presentation Part 1 reads it fully; everyone else skims)
+## §5 · The literature review in one page (presentation Part I reads it fully; everyone else skims)
 
 ⚠️ **Name clash:** in the literature, **B1–B8 are papers** (B1 = MathWorks rule). In our results, **B0–B3 are our baselines** (B1 = max regen). If asked "B1", check which one is meant.
 
@@ -422,7 +431,7 @@ These slides were cut to keep the talk to about 10 minutes. The panel may still 
 
 ---
 
-## §6 · Training pipeline end to end (presentation Part 3)
+## §6 · Training pipeline end to end (presentation Parts III–IV)
 
 1. **Scenarios.** A sampler draws a drive cycle (UDDS, HWFET, US06, NEDC, WLTP; JC08 and MIDC were missing for Round 0), a grade profile, an ambient temperature and a starting SOC.
 2. **Round 0 data.** 120 Simulink episodes with the four behaviour policies (§2). Each episode → one `.parquet` (1 row per second) + `.json` metadata. Simulink runs in Normal mode, serially (one licence seat).
@@ -448,29 +457,29 @@ Frozen agent: `runs/r0_k0_cql_al0.9_s{0,1,2}`.
 
 ## §7 · Question bank
 
-**Motivation (Part 1)**
+**Motivation (Part I)**
 - *Why RL and not a lookup table?* The best u depends on future heat and SOC, which depend on today's u. That's a sequential decision problem, and RL optimises the long-term sum. B3 is exactly the "no look-ahead" alternative, and it's our main rival.
 - *Is 3.66 kWh realistic?* It's the potential energy m·g·Δh, the upper bound. Drag, rolling, losses and limits reduce what's recoverable.
 - *Why braking and not acceleration?* Braking is where energy is either recovered or wasted. The split is a pure energy decision once safety is guaranteed.
 
-**Literature (Part 1)**
+**Literature (Part I)**
 - *How did you pick the 26 sources?* Four families covering reviews, classical, learning-based and industry/physics; each controller paper scored on the same K1–K7.
 - *Isn't C1 already doing what you do?* C1 penalises ageing but has no battery-temperature input, doesn't report its data budget and isn't tested on unseen cycles.
 - *Why is K5 met by classical papers but not RL ones?* Classical rules usually keep a friction override; the RL papers let the network output the split directly. We keep a non-learned safety layer.
 
-**Physics (Part 2)**
+**Physics (Part II)**
 - *Why does the battery limit fall with speed?* Fixed max current → fixed power P = V·I. Torque = P/ω, and ω grows with speed.
 - *What's the base speed?* 440 rad/s motor = ~55 km/h vehicle. Below it torque-limited, above it power-limited.
 - *Why fade regen below 15 km/h?* The back-EMF is too low to push current into the battery efficiently, and the regen-to-friction hand-off near a stop must be smooth (D4).
 - *Where is eq. 6 implemented?* `python/regen/limits.py` and `simulink/regen_limit.m`, checked against each other by a parity test.
 
-**Battery (Part 2)**
+**Battery (Part II)**
 - *Why is cold charging bad?* Lithium plating: lithium deposits as metal instead of entering the graphite. Permanent capacity loss, dendrite risk.
 - *Where does the 41 K steady-state rise come from?* I²R0/hA = 1021.5 W / 25 W/K ≈ 41 K. In practice a pack has cooling; we use a simple lumped model.
 - *What is the deficit, physically?* The friction brake's 0.15 s lag when it has to take over from regen. Some deficit happens for every policy at braking onsets.
 
-**RL and training (Parts 2–3)**
-- *State, action, reward?* 11 numbers, 11 discrete u, 5-term reward (slide 18).
+**RL and training (Parts III–IV)**
+- *State, action, reward?* 11 numbers, 11 discrete u, 5-term reward (slide 19).
 - *Why DQN not SAC/PPO?* Discrete actions + offline learning from logs → DQN family. Simple, hand-written, and the Q-net is easy to port into Simulink.
 - *Why a world model only for the battery?* The speed and driver inputs don't depend on u (the safety layer guarantees identical motion), so we replay them from logs. The model only learns what u actually changes.
 - *Why 5 models?* Uncertainty: where they disagree, the imagined drive stops. Bootstrap resampling makes them different.
@@ -480,7 +489,7 @@ Frozen agent: `runs/r0_k0_cql_al0.9_s{0,1,2}`.
 - *How do you know Simulink runs the same policy as Python?* Q-net parity test (1e-5 on 1000 states) and action agreement on logged states: 100 % after the schema v2 fix.
 - *Is the agent overfitting?* Evaluation is on unseen dev scenarios. Over-training was seen (600k updates < 100k), so we keep 100k.
 
-**Results (Part 3)**
+**Results (Part IV)**
 - *So the agent loses to always-max-regen. What's the point?* On training-like driving, max regen is almost optimal (B3 ≈ B1 too). The advantage of looking ahead should show when heat or a full battery matter: the hot (T4) and ghat (T3) test cases. We'll report those whether they pass or fail.
 - *Why is planning worse?* Mostly extra gradient updates, not imagination (the appendix note "Does imagined practice help? Not yet"). A fair equal-budget comparison hasn't been run yet.
 - *What's η_rec?* Recovered energy ÷ available braking energy. B1 0.885, agent 0.857.
