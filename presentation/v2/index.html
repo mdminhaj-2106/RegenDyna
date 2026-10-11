@@ -19,15 +19,12 @@
     <p class="sr">Energy management for regenerative braking: a reinforcement-learning controller that decides every second how much braking the motor does.</p>
     <aside class="notes">One wheel, two ways to stop it: the caliper wastes motion as heat, the motor turns it into charge. We decide the split every second.</aside>
   </section>
-  <section data-plate="act" data-n="I" data-title="Hook" data-sub="Where braking energy goes · Anjney" data-mech="road" data-act="I · HOOK">
-    <p class="sr">Act I: Hook. Where braking energy goes · Anjney</p>
+  <section data-plate="act" data-n="I" data-title="The problem" data-sub="Where braking energy goes · what no one has solved" data-mech="road" data-act="I · THE PROBLEM">
+    <p class="sr">Part I: The problem. Where braking energy goes · what no one has solved</p>
   </section>
   <section data-plate="ghat" data-src="config/vehicle.json · Δh = 12 km × 7 %">
     <p class="sr">Coming down a 12 km ghat at 7 percent, gravity releases about 3.7 kWh, around 9 percent of a 40 kWh pack.</p>
     <aside class="notes">Let the counter run with the car.</aside>
-  </section>
-  <section data-plate="act" data-n="II" data-title="Literature" data-sub="What exists, what is missing · Krish" data-mech="fan" data-act="II · LITERATURE">
-    <p class="sr">Act II: Literature. What exists, what is missing · Krish</p>
   </section>
   <section data-plate="criteria" data-src="Literature review §1 · evaluation criteria">
     <p class="sr">Seven criteria K1 to K7.</p>
@@ -38,8 +35,8 @@
   <section data-plate="ps" data-src="Literature review §6 · draft problem statement">
     <p class="sr">Problem statement with requirement tags R1 to R4; R5 is the evaluation.</p>
   </section>
-  <section data-plate="act" data-n="III" data-title="Physics" data-sub="Regen limits: Sanskar · safety · battery heat: Saad" data-mech="planet" data-act="III · PHYSICS">
-    <p class="sr">Act III: Physics. Regen limits: Sanskar · safety · battery heat: Saad</p>
+  <section data-plate="act" data-n="II" data-title="How it works" data-sub="Regen limits · safety layer · reinforcement learning" data-mech="planet" data-act="II · HOW IT WORKS">
+    <p class="sr">Part II: How it works. Regen limits · safety layer · reinforcement learning</p>
   </section>
   <section data-plate="limits" data-src="eq. 6 · python/regen/limits.py · config/limits.json">
     <p class="sr">Regen limit versus speed: motor, battery current, SOC and temperature, low speed; the smallest wins.</p>
@@ -52,9 +49,6 @@
   </section>
   <section data-plate="heat" data-src="config/vehicle.json · C_th, hA, R0 at 25 °C · PRD D2">
     <p class="sr">Battery heat balance, time-lapsed at 1 C.</p>
-  </section>
-  <section data-plate="act" data-n="IV" data-title="Method" data-sub="Decision · reward · learning · Minhaj" data-mech="net" data-act="IV · METHOD">
-    <p class="sr">Act IV: Method. Decision · reward · learning · Minhaj</p>
   </section>
   <section data-plate="dial" data-src="PRD D4, D6">
     <p class="sr">The decision: u from 0 to 1 in steps of 0.1, once per second while braking.</p>
@@ -71,17 +65,14 @@
   <section data-plate="dyna" data-src="PRD D9, D10 · ensemble.py · dream_env.py · dyna_dqn.py">
     <p class="sr">Deep Dyna-Q: practise on imagined drives from five world models.</p>
   </section>
-  <section data-plate="act" data-n="V" data-title="Building it" data-sub="Six things that broke · Minhaj" data-mech="scope" data-act="V · BUILDING IT">
-    <p class="sr">Act V: Building it. Six things that broke · Minhaj</p>
+  <section data-plate="act" data-n="III" data-title="What we found" data-sub="What broke · results on 20 unseen dev scenarios" data-mech="gauge" data-act="III · WHAT WE FOUND">
+    <p class="sr">Part III: What we found. What broke · results on 20 unseen dev scenarios</p>
   </section>
   <section data-plate="qblow" data-src="docs/CLARIFICATION_NOTE.md">
     <p class="sr">Q-values reached 1,194 against a true scale of about 7; CQL fixed it.</p>
   </section>
   <section data-plate="caliper" data-src="docs/STATUS.md 6 Oct">
     <p class="sr">The action gap was about 0.1 on a total of 26; advantage learning took the return from 71.5 to 85.6.</p>
-  </section>
-  <section data-plate="act" data-n="VI" data-title="Results" data-sub="20 unseen dev scenarios · Ravi" data-mech="gauge" data-act="VI · RESULTS">
-    <p class="sr">Act VI: Results. 20 unseen dev scenarios · Ravi</p>
   </section>
   <section data-plate="board" data-src="reports/tables/dev_metrics.csv">
     <p class="sr">Leaderboard of mean dev return.</p>

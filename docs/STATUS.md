@@ -13,7 +13,8 @@ Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps
 - Then cut to **27 slides / ~9 min** (target 8–10 min): dropped fork, stops, sources, gap, reqs, fbd, gears,
   motor, blend, circuit, stress, worlds, hurdles, planning, score. Their explanations moved to the study
   guide's appendix as backup for questions.
-- Speakers: Anjney 1–4, Krish 5–8, Sanskar 9–11, Saad 12–13, Minhaj 14–22 (RL, training, fixes), Ravi 23–27.
+- Then regrouped into **3 parts / 24 slides** to cut handoffs (no speaker names; team decides who presents):
+  I The problem (1–7), II How it works (8–17), III What we found (18–24). Three act cards replace six.
 - `presentation/v2/SCRIPT.md` (spoken script, ~9 min) and `presentation/v2/STUDY_GUIDE.md` (every slide's
   picture explained with numbers and sources, RL + automotive crash courses, literature summary, training
   pipeline, question bank). Slide stills in `presentation/v2/stills/` (headless Chrome, `?t=13`).
