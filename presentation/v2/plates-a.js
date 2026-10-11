@@ -303,6 +303,28 @@ PLATES.sources = t => {
   });
 };
 
+// what each family says, with the papers that say it (Literature review §2, §5)
+const FAM = [
+  ['A', 'Reviews', [['A1 · A4', 'Deep RL is data-hungry and compute-heavy.'], ['A3', 'Safety and the sim-to-real gap are still open.'], ['A2 · A5', 'Battery stress is left out of the objective.']]],
+  ['B', 'Classical · MPC', [['B1', 'The industry rule: regen to the limit, friction does the rest.'], ['B2 · B4', 'Fuzzy and game-theory splits are tuned per braking event.'], ['B5', 'MPC looks only a short horizon ahead and needs heavy online compute.']]],
+  ['C', 'Learning-based', [['C1', 'SAC penalises battery ageing: the closest work to ours.'], ['C2 · C3', 'TD3 and DDPG see only speed and SOC.'], ['C1–C6', 'No battery temperature, no data cost, no unseen tests.']]],
+  ['D', 'Industry · battery', [['D1', 'Tesla limits regen when the battery is cold or full.'], ['D2', 'Bosch guarantees the driver’s braking first.'], ['D5 · D6', 'Regen pulses heat the pack and plate lithium.']]],
+];
+PLATES.families = t => {
+  head(t, 'What the 26 sources taught us.', 'Rules are safe but blind to the battery. Learning adapts, but is data-hungry and often drops the safety guarantee.');
+  FAM.forEach(([k, lab, items], j) => {
+    const cx = 120 + j * 440, col = k === 'C' ? C.volt : C.chalk, q = seg(t, 1 + j * .4, 1.6 + j * .4, E.io);
+    text(k, cx, 440, { f: 'h', size: 88, c: col, p: q });
+    text(lab, cx + 80, 432, { f: 'bm', size: 30, c: col, p: q });
+    line(cx, 466, cx + 390, 466, q, { c: k === 'C' ? C.volt : C.steel, w: 2.5, tip: false });
+    items.forEach(([ref, s], i) => {
+      const y = 520 + i * 150, iq = seg(t, 1.5 + j * .4 + i * .25, 2.6 + j * .4 + i * .25, E.lin);
+      text(ref, cx, y, { f: 'mb', size: 22, c: k === 'C' ? C.volt : C.cold, p: iq });
+      para(s, cx, y + 40, 380, { size: 28, c: C.steel, p: iq });
+    });
+  });
+};
+
 function icon(k, ix, iy, p, t) {   // K1–K7 pictograms in a 140 box
   const S = { c: C.chalk, w: 3.5 };
   switch (k) {

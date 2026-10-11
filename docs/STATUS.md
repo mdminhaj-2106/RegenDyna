@@ -15,6 +15,9 @@ Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps
   guide's appendix as backup for questions.
 - Then regrouped into **3 parts / 24 slides** to cut handoffs (no speaker names; team decides who presents):
   I The problem (1–7), II How it works (8–17), III What we found (18–24). Three act cards replace six.
+- Expanded to **29 slides / ~10 min** with a proper literature section: restored sources, gap, requirements and
+  the K1–K7 self-score, and added a new `families` plate (plates-a.js): what each source family found, with
+  paper tags. Part I is now slides 1–11, II 12–21, III 22–29.
 - `presentation/v2/SCRIPT.md` (spoken script, ~9 min) and `presentation/v2/STUDY_GUIDE.md` (every slide's
   picture explained with numbers and sources, RL + automotive crash courses, literature summary, training
   pipeline, question bank). Slide stills in `presentation/v2/stills/` (headless Chrome, `?t=13`).
