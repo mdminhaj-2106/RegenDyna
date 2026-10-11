@@ -4,6 +4,21 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-10-11: v2 chosen for mid-sem; trimmed deck, speaker script, study guide (session 12)
+
+**Done**
+- Team picked **v2** as the mid-sem deck. Trimmed 48 → 42 slides: removed the V9 Simulink-video placeholder,
+  all of Act VII (Replay demo slot, bench rig, T1–T5 test cards, "four runs before 17 Nov"). Act cards now
+  name speakers instead of P1–P6 and minutes. Hypotheses slide no longer promises next steps.
+- Speakers: Anjney 1–6 (hook), Krish 7–13 (literature), Sanskar 14–19 (forces, motor, limits),
+  Saad 20–24 (blending, safety, battery), Minhaj 25–35 (RL method, training, failures), Ravi 36–42 (results).
+- `presentation/v2/SCRIPT.md` (spoken script, ~19 min) and `presentation/v2/STUDY_GUIDE.md` (every slide's
+  picture explained with numbers and sources, RL + automotive crash courses, literature summary, training
+  pipeline, question bank). Slide stills in `presentation/v2/stills/` (headless Chrome, `?t=13`).
+
+**Next**
+- Rehearse with the script; swap speaker names in `index.html` act-card `data-sub` if the split changes.
+
 ## 2026-10-09: presentation deck v5, the transforming car (session 11)
 
 **Done**

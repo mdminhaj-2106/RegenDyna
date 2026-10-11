@@ -304,10 +304,10 @@ PLATES.hypo = t => {
   head(t, 'We report misses as misses.');
   stamp('NOT SUPPORTED YET', 420, 420, C.heat, seg(t, 1, 1.3), 34);
   text('H1 · planning beats no planning by ≥ 10 %', 140, 560, { f: 'h7', size: 38, p: seg(t, 1.4, 2) });
-  para(`k = 5 scores ${fmt(K5, 1)} against ${fmt(AG, 1)}. A fair test with an equal number of updates is next.`, 140, 620, 760, { size: 32, c: C.steel, p: seg(t, 1.8, 3, E.lin) });
+  para(`k = 5 scores ${fmt(K5, 1)} against ${fmt(AG, 1)}. Planning got six times more updates, so this is not yet a fair test.`, 140, 620, 760, { size: 32, c: C.steel, p: seg(t, 1.8, 3, E.lin) });
   stamp('NOT MET ON DEV', 1280, 420, C.heat, seg(t, 2.6, 2.9), 34);
   text('H2 · agent ≥ the one-step optimiser B3', 1000, 560, { f: 'h7', size: 38, p: seg(t, 3, 3.6) });
-  para(`${fmt(AG, 1)} against ${fmt(B3, 1)}. The ghat (T3) and hot US06 (T4) test cases decide it.`, 1000, 620, 760, { size: 32, c: C.steel, p: seg(t, 3.4, 4.6, E.lin) });
+  para(`${fmt(AG, 1)} against ${fmt(B3, 1)}. On the training-like dev set, max regen is close to optimal.`, 1000, 620, 760, { size: 32, c: C.steel, p: seg(t, 3.4, 4.6, E.lin) });
   text('H3 · H4 are measured on the held-out test set', 140, 900, { f: 'm', size: 26, c: C.mute, p: seg(t, 4.6, 5.2) });
 };
 
