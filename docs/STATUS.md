@@ -10,9 +10,11 @@ Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps
 - Team picked **v2** as the mid-sem deck. Trimmed 48 → 42 slides: removed the V9 Simulink-video placeholder,
   all of Act VII (Replay demo slot, bench rig, T1–T5 test cards, "four runs before 17 Nov"). Act cards now
   name speakers instead of P1–P6 and minutes. Hypotheses slide no longer promises next steps.
-- Speakers: Anjney 1–6 (hook), Krish 7–13 (literature), Sanskar 14–19 (forces, motor, limits),
-  Saad 20–24 (blending, safety, battery), Minhaj 25–35 (RL method, training, failures), Ravi 36–42 (results).
-- `presentation/v2/SCRIPT.md` (spoken script, ~19 min) and `presentation/v2/STUDY_GUIDE.md` (every slide's
+- Then cut to **27 slides / ~9 min** (target 8–10 min): dropped fork, stops, sources, gap, reqs, fbd, gears,
+  motor, blend, circuit, stress, worlds, hurdles, planning, score. Their explanations moved to the study
+  guide's appendix as backup for questions.
+- Speakers: Anjney 1–4, Krish 5–8, Sanskar 9–11, Saad 12–13, Minhaj 14–22 (RL, training, fixes), Ravi 23–27.
+- `presentation/v2/SCRIPT.md` (spoken script, ~9 min) and `presentation/v2/STUDY_GUIDE.md` (every slide's
   picture explained with numbers and sources, RL + automotive crash courses, literature summary, training
   pipeline, question bank). Slide stills in `presentation/v2/stills/` (headless Chrome, `?t=13`).
 
