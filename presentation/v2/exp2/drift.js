@@ -139,7 +139,7 @@ const T0 = .45, T1 = 3.4;
 function marks(t) {
   const t1 = Math.min(t, T1); if (t1 <= T0) return;
   x.lineCap = 'round'; x.lineJoin = 'round';
-  for (const [lz, lx, a] of [[-1.4, -.82, .5], [-1.4, .82, .5], [1.4, -.82, .2], [1.4, .82, .2]]) {
+  for (const [lz, lx, a] of [[-1.48, -.9, .5], [-1.48, .9, .5], [1.45, -.9, .2], [1.45, .9, .2]]) {
     const runs = []; let cur = null;
     for (let tb = T0; tb <= t1 + 1e-6; tb += 1 / 160) {
       const k = slide(tb); if (k < .15) { cur = null; continue; }
@@ -158,7 +158,7 @@ function smoke(t) {
     const tb = T0 + .1 + i * (T1 - T0) / NP + rnd(i, w) * .006, a = t - tb; if (a <= 0) break;
     const k = slide(tb); if (k <= 0) continue;
     const life = 1.3 + rnd(i, w + 3) * 1.1; if (a > life) continue;
-    const q = pose(tb), side = w ? 1 : -1, [wx, wy] = L2S(q, -1.5, side * .9);
+    const q = pose(tb), side = w ? 1 : -1, [wx, wy] = L2S(q, -1.55, side * .95);
     // thrown back and out by the spinning tyres, then drifting on the night breeze
     const vx = -q.c * 120 - q.s * side * 60 + (rnd(i, w + 5) - .5) * 160 + 25, vy = -q.s * 120 + q.c * side * 60 + (rnd(i, w + 6) - .5) * 160 - 18;
     const dd = (1 - Math.exp(-a * 2)) / 2, px = wx + vx * dd * 2 + 30 * a, py = wy + vy * dd * 2 - 14 * a;
@@ -167,37 +167,59 @@ function smoke(t) {
     x.drawImage(PUFF[(i + w) % 4], -r, -r, 2 * r, 2 * r); x.restore();
   }
 }
+// a low wedge supercar from above (after the Revuelto SV): wide hips, cab-forward canopy, louvred engine cover, wing
 function car(q, t, ghost = 1) {
   x.save(); x.translate(q.px, q.py); x.rotate(q.yaw); x.scale(S, S); x.globalAlpha = ghost;
+  const shape = pts => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); };
+  const mirror = pts => [...pts, ...pts.slice().reverse().map(([a, b]) => [a, -b])];
   if (ghost === 1) {
     x.save(); x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 26; x.shadowOffsetX = .18 * S; x.shadowOffsetY = .25 * S;
-    x.fillStyle = 'rgba(0,0,0,.5)'; rrect(-2.4, -1, 4.8, 2, .5); x.fill(); x.restore();
+    x.fillStyle = 'rgba(0,0,0,.5)'; rrect(-2.5, -1.08, 5, 2.16, .5); x.fill(); x.restore();
     const st = cl(-beta(t) * 1.1, -.6, .6);     // counter-steer
-    for (const [lz, lx, s] of [[-1.4, -.84, 0], [-1.4, .84, 0], [1.4, -.84, st], [1.4, .84, st]]) {
-      x.save(); x.translate(lz, lx); x.rotate(s); x.fillStyle = '#0c0c0e'; x.fillRect(-.34, -.14, .68, .28); x.fillStyle = '#2a2a2e'; x.fillRect(-.34, -.03, .68, .06); x.restore();
+    for (const [lz, lx, s, w] of [[-1.48, -.9, 0, .34], [-1.48, .9, 0, .34], [1.45, -.9, st, .28], [1.45, .9, st, .28]]) {
+      x.save(); x.translate(lz, lx); x.rotate(s); x.fillStyle = '#0c0c0e'; x.fillRect(-.36, -w / 2, .72, w); x.fillStyle = '#2a2a2e'; x.fillRect(-.36, -.03, .72, .06); x.restore();
     }
   }
-  // body
+  // body: narrow nose, pinched doors, wide rear hips
   x.beginPath();
-  x.moveTo(-2.3, -.78); x.quadraticCurveTo(-2.36, -.92, -2.1, -.93); x.lineTo(1.7, -.93); x.quadraticCurveTo(2.3, -.9, 2.33, -.55);
-  x.lineTo(2.33, .55); x.quadraticCurveTo(2.3, .9, 1.7, .93); x.lineTo(-2.1, .93); x.quadraticCurveTo(-2.36, .92, -2.3, .78); x.closePath();
-  let g = x.createLinearGradient(0, -.93, 0, .93);
-  g.addColorStop(0, '#5a1806'); g.addColorStop(.18, '#d8521a'); g.addColorStop(.5, '#ff8a3c'); g.addColorStop(.82, '#d8521a'); g.addColorStop(1, '#5a1806');
+  x.moveTo(2.47, 0); x.lineTo(2.45, -.5); x.quadraticCurveTo(2.42, -.86, 2.12, -.93); x.lineTo(1.5, -1.0); x.quadraticCurveTo(.7, -1.0, .15, -.92);
+  x.quadraticCurveTo(-.7, -.9, -1.25, -1.05); x.lineTo(-2.0, -1.04); x.quadraticCurveTo(-2.42, -1.0, -2.47, -.8); x.lineTo(-2.47, 0);
+  x.lineTo(-2.47, .8); x.quadraticCurveTo(-2.42, 1.0, -2.0, 1.04); x.lineTo(-1.25, 1.05); x.quadraticCurveTo(-.7, .9, .15, .92);
+  x.quadraticCurveTo(.7, 1.0, 1.5, 1.0); x.lineTo(2.12, .93); x.quadraticCurveTo(2.42, .86, 2.45, .5); x.closePath();
+  let g = x.createLinearGradient(0, -1.05, 0, 1.05);
+  g.addColorStop(0, '#300206'); g.addColorStop(.16, '#8a0a14'); g.addColorStop(.38, '#bc1422'); g.addColorStop(.5, '#d8343e'); g.addColorStop(.62, '#bc1422'); g.addColorStop(.84, '#8a0a14'); g.addColorStop(1, '#300206');
   x.fillStyle = g; x.fill();
   if (ghost < 1) { x.restore(); return; }
-  x.strokeStyle = 'rgba(0,0,0,.5)'; x.lineWidth = .03; x.stroke();
-  // twin stripes, hood and boot
-  x.fillStyle = 'rgba(14,14,16,.92)'; for (const y of [-.3, .12]) { x.fillRect(1.15, y, 1.15, .18); x.fillRect(-2.28, y, .85, .18); }
-  // glasshouse: windscreen, roof, rear glass
-  const glass = (pts) => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); };
-  glass([[.42, -.72], [1.12, -.82], [1.12, .82], [.42, .72]]);
-  g = x.createLinearGradient(.42, -.8, 1.12, .8); g.addColorStop(0, '#0a0d16'); g.addColorStop(.45, '#26324a'); g.addColorStop(.55, '#0c1018'); g.addColorStop(1, '#080a10'); x.fillStyle = g; x.fill();
-  rrect(-.92, -.7, 1.36, 1.4, .18); g = x.createLinearGradient(0, -.7, 0, .7); g.addColorStop(0, '#08080a'); g.addColorStop(.4, '#2a2a30'); g.addColorStop(1, '#0a0a0c'); x.fillStyle = g; x.fill();
-  glass([[-1.5, -.74], [-.92, -.7], [-.92, .7], [-1.5, .74]]); x.fillStyle = '#0b0e15'; x.fill();
-  x.fillStyle = '#1a1a1e'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(.62, s * 1.0, .1, .07, 0, 0, 7); x.fill(); }
-  // lamps
-  x.fillStyle = '#f4f9ff'; x.fillRect(2.2, -.82, .1, .32); x.fillRect(2.2, .5, .1, .32);
-  x.fillStyle = '#ff2a2a'; x.fillRect(-2.34, -.84, .07, 1.68);
+  x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = .03; x.stroke();
+  // sharp hood creases and a hexagonal vent
+  x.strokeStyle = 'rgba(40,0,4,.55)'; x.lineWidth = .025;
+  for (const s of [-1, 1]) { x.beginPath(); x.moveTo(2.42, s * .3); x.lineTo(1.25, s * .5); x.moveTo(2.1, s * .9); x.lineTo(1.3, s * .72); x.stroke(); }
+  shape(Array.from({ length: 6 }, (_, i) => [1.85 + .2 * Math.cos(i * PI / 3), .2 * Math.sin(i * PI / 3) * .8])); x.fillStyle = '#0b0b0d'; x.fill();
+  // side intakes behind the doors
+  x.fillStyle = '#0a0a0c'; for (const s of [-1, 1]) { shape([[-.15, s * .92], [-1.2, s * 1.04], [-1.05, s * .74]]); x.fill(); }
+  // canopy: windscreen, black roof, louvred engine cover with a spine
+  shape(mirror([[1.28, -.56], [.42, -.66]]));
+  g = x.createLinearGradient(.42, -.7, 1.28, .7); g.addColorStop(0, '#0a0d16'); g.addColorStop(.42, '#2a3650'); g.addColorStop(.52, '#0c1018'); g.addColorStop(1, '#080a10'); x.fillStyle = g; x.fill();
+  shape(mirror([[.42, -.66], [-.25, -.62], [-.62, -.56]]));
+  g = x.createLinearGradient(0, -.66, 0, .66); g.addColorStop(0, '#060608'); g.addColorStop(.45, '#2c2c33'); g.addColorStop(1, '#08080a'); x.fillStyle = g; x.fill();
+  shape(mirror([[-.62, -.56], [-1.4, -.6], [-2.05, -.48]])); x.fillStyle = '#0b0b0e'; x.fill();
+  x.save(); x.clip(); x.strokeStyle = 'rgba(120,120,135,.35)'; x.lineWidth = .02;
+  for (let a = -2.05; a < -.6; a += .19) for (let b = -.6; b < .6; b += .22) {
+    const cx = a + (Math.round((b + .6) / .22) % 2 ? .095 : 0); x.beginPath();
+    for (let k = 0; k <= 6; k++) { const th = k * PI / 3; x.lineTo(cx + .07 * Math.cos(th), b + .07 * Math.sin(th)); } x.stroke();
+  }
+  x.restore();
+  x.fillStyle = '#1c1c22'; x.fillRect(-2.05, -.035, 1.45, .07);
+  x.fillStyle = '#16161a'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(.55, s * 1.04, .11, .07, 0, 0, 7); x.fill(); }
+  // rear wing with end plates
+  g = x.createLinearGradient(-2.55, 0, -2.2, 0); g.addColorStop(0, '#0a0a0c'); g.addColorStop(.6, '#2e2e36'); g.addColorStop(1, '#0c0c0e');
+  x.fillStyle = g; x.fillRect(-2.55, -.98, .35, 1.96); x.fillStyle = '#050506'; x.fillRect(-2.58, -1.0, .42, .05); x.fillRect(-2.58, .95, .42, .05);
+  // Y lamps, front white, rear red
+  x.lineCap = 'round';
+  for (const s of [-1, 1]) {
+    x.strokeStyle = '#f4f9ff'; x.lineWidth = .05; x.beginPath(); x.moveTo(2.3, s * .62); x.lineTo(2.42, s * .48); x.moveTo(2.3, s * .62); x.lineTo(2.36, s * .82); x.moveTo(2.3, s * .62); x.lineTo(2.12, s * .66); x.stroke();
+    x.strokeStyle = '#ff2a2a'; x.beginPath(); x.moveTo(-2.4, s * .66); x.lineTo(-2.46, s * .5); x.moveTo(-2.4, s * .66); x.lineTo(-2.45, s * .84); x.moveTo(-2.4, s * .66); x.lineTo(-2.25, s * .7); x.stroke();
+  }
   x.restore();
 }
 function rrect(px, py, w, h, r) { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); }
@@ -210,8 +232,8 @@ function lights(q, t) {
     const a0 = sd * .06 - hw, a1 = sd * .06 + hw; x.beginPath(); x.moveTo(2.3 * S, sd * .66 * S);
     x.arc(2.3 * S, sd * .66 * S, 13 * S, a0, a1); x.closePath(); x.fill();
   }
-  for (const s of [-1, 1]) glow(x, 2.3 * S, s * .66 * S, 34, [220, 235, 255], .9);
-  glow(x, -2.4 * S, 0, 2.2 * S, [255, 30, 30], .4, .9); glow(x, -2.35 * S, 0, 1.1 * S, [255, 40, 40], .7, .5);
+  for (const s of [-1, 1]) glow(x, 2.35 * S, s * .62 * S, 34, [220, 235, 255], .9);
+  glow(x, -2.5 * S, 0, 2.2 * S, [255, 30, 30], .4, .9); for (const s of [-1, 1]) glow(x, -2.45 * S, s * .66 * S, .7 * S, [255, 40, 40], .7);
   x.restore();
 }
 

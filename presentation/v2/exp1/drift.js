@@ -201,39 +201,46 @@ const W2 = (q, lx, ly, lz, roll = true) => {
   return [q.X + ax * q.r[0] + lz * q.f[0], ay, q.Z + ax * q.r[1] + lz * q.f[1]];
 };
 
-// ------------------------------------------------------------------ the car: a lofted body, 12 stations rear to front
-// [lz, half width, sill y, belt y, top y, top half width]
+// ------------------------------------------------------------------ the car: a low wedge supercar (after the Revuelto SV), lofted from 11 stations
+// [lz, half width, sill y, belt y, top y, top half width, top material to the next station, side glass to the next station]
 const ST = [
-  [-2.32, .80, .26, .70, .74, .66], [-2.22, .90, .22, .80, .86, .76], [-1.90, .93, .20, .86, .92, .80], [-1.45, .93, .20, .88, 1.00, .70],
-  [-1.05, .93, .20, .89, 1.30, .64], [-.70, .93, .20, .90, 1.39, .64], [.30, .93, .20, .90, 1.39, .64], [.70, .93, .20, .90, 1.30, .66],
-  [1.25, .93, .20, .88, .95, .78], [1.80, .92, .21, .82, .84, .82], [2.15, .88, .23, .72, .74, .78], [2.32, .78, .28, .62, .64, .66],
+  [-2.45, .92, .30, .78, .82, .80, 'paint', 0], [-2.30, 1.00, .26, .88, .92, .86, 'louvre', 0], [-1.90, 1.03, .22, .92, .96, .80, 'louvre', 0],
+  [-1.30, 1.00, .20, .90, 1.00, .62, 'louvre', 0], [-.70, .96, .20, .86, 1.12, .56, 'roof', 1], [-.10, .95, .20, .84, 1.14, .56, 'roof', 1],
+  [.40, .96, .20, .82, 1.06, .60, 'glass', 1], [1.10, .98, .20, .78, .82, .76, 'paint', 0], [1.70, .97, .19, .70, .72, .84, 'paint', 0],
+  [2.20, .92, .19, .58, .60, .80, 'paint', 0], [2.45, .82, .20, .46, .48, .70],
 ];
-const sect = ([lz, hw, yb, ybl, yt, hwt]) => [[-hw * .95, yb], [-hw, yb + .2], [-hw, ybl], [-hwt, yt], [hwt, yt], [hw, ybl], [hw, yb + .2], [hw * .95, yb]].map(([a, b]) => [a, b, lz]);
+// sill, lower side (carbon blade), shoulder, glasshouse, top: 10 points per section
+const sect = ([lz, hw, yb, ybl, yt, hwt]) => { const ym = lerp(yb + .15, ybl, .45);
+  return [[-hw * .94, yb], [-hw * .95, yb + .15], [-hw * .97, ym], [-hw, ybl], [-hwt, yt], [hwt, yt], [hw, ybl], [hw * .97, ym], [hw * .95, yb + .15], [hw * .94, yb]].map(([a, b]) => [a, b, lz]); };
 const FACES = [];
 for (let i = 0; i < ST.length - 1; i++) {
-  const A = sect(ST[i]), B = sect(ST[i + 1]), gh = s => s[4] - s[3] > .2;
-  for (let j = 0; j < 7; j++) {
-    let m = 'paint';
-    if (j === 0 || j === 6) m = 'trim';
-    else if (j === 2 || j === 4) m = gh(ST[i]) && gh(ST[i + 1]) ? 'glass' : 'paint';
-    else if (j === 3) m = ST[i][4] > 1.2 && ST[i + 1][4] > 1.2 ? 'roof' : Math.abs(ST[i][4] - ST[i + 1][4]) > .15 && Math.max(ST[i][4], ST[i + 1][4]) > 1 ? 'glass' : 'paint';
+  const A = sect(ST[i]), B = sect(ST[i + 1]), blade = ST[i][0] >= -1.95 && ST[i + 1][0] <= 1.15;
+  for (let j = 0; j < 9; j++) {
+    const m = j === 0 || j === 8 ? 'trim' : j === 1 || j === 7 ? (blade ? 'carbon' : 'paint') : j === 2 || j === 6 ? 'paint' : j === 3 || j === 5 ? (ST[i][7] ? 'glass' : 'paint') : ST[i][6];
     FACES.push({ v: [A[j], A[j + 1], B[j + 1], B[j]], m });
   }
 }
 FACES.push({ v: sect(ST[0]).reverse(), m: 'paint', deco: 'rear' }, { v: sect(ST[ST.length - 1]), m: 'paint', deco: 'front' });
+// rear wing: a carbon plane on two struts with end plates; these faces are two-sided, their winding sets the normal
+const both = (v, m) => FACES.push({ v, m, fix: true }, { v: v.slice().reverse(), m, fix: true });
+both([[-.96, 1.12, -2.18], [-.96, 1.17, -2.52], [.96, 1.17, -2.52], [.96, 1.12, -2.18]], 'carbon');
+for (const s of [-1, 1]) {
+  both([[s * .97, 1.07, -2.17], [s * .97, 1.09, -2.53], [s * .97, 1.21, -2.53], [s * .97, 1.19, -2.17]], 'carbon');
+  both([[s * .3, .86, -2.24], [s * .3, .86, -2.38], [s * .3, 1.14, -2.4], [s * .3, 1.12, -2.26]], 'carbon');
+}
 
 const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const CAM = [0, CAM_H, 0], LKEY = norm([.25, 1, -.35]);
-const MAT = { paint: [255, 86, 18], roof: [12, 12, 14], glass: [5, 7, 11], trim: [18, 18, 20] };
+const MAT = { paint: [228, 18, 26], roof: [12, 12, 14], glass: [5, 7, 11], trim: [18, 18, 20], carbon: [17, 17, 19], louvre: [9, 9, 11] };
 function shade(m, n, c) {
   const V = norm(sub(CAM, c)), nv = Math.max(0, dot(n, V)), R = sub([n[0] * 2 * dot(n, V), n[1] * 2 * dot(n, V), n[2] * 2 * dot(n, V)], V);
   const fr = .04 + .96 * Math.pow(1 - nv, 5), diff = Math.max(0, dot(n, LKEY)), sp = Math.pow(Math.max(0, dot(R, LKEY)), 140) * 150;
   const env = R[1] > 0 ? [lerp(95, 18, R[1]), lerp(40, 12, R[1]), lerp(85, 28, R[1])] : [40, 30, 42];
   env[0] += 255 * Math.max(0, -R[0]) * .22; env[2] += 214 * Math.max(0, -R[0]) * .22; env[1] += 229 * Math.max(0, R[0]) * .18; env[2] += 255 * Math.max(0, R[0]) * .18;
-  const b = MAT[m], k = { paint: [.07 + .55 * diff, .12 + .9 * fr, 1], roof: [.3, .3 + fr, 1], glass: [0, .28 + .42 * fr, .6], trim: [.4, .08, .1] }[m];
+  const b = MAT[m], k = { paint: [.07 + .55 * diff, .12 + .9 * fr, 1], roof: [.3, .3 + fr, 1], glass: [0, .28 + .42 * fr, .6], trim: [.4, .08, .1], carbon: [.45, .26 + .6 * fr, .6], louvre: [.25, .1 + .45 * fr, .4] }[m];
   return [0, 1, 2].map(i => Math.min(255, b[i] * k[0] + env[i] * k[1] + sp * k[2]));
 }
 
@@ -268,55 +275,67 @@ function carItems(q, t, items) {
   for (const f of FACES) {
     const v = f.v.map(p => W2(q, p[0], p[1], p[2])), c = centroid(v);
     let n = norm(crs(sub(v[1], v[0]), sub(v[2], v[0])));
-    if (dot(n, sub(c, ctr)) < 0) n = n.map(a => -a);
+    if (!f.fix && dot(n, sub(c, ctr)) < 0) n = n.map(a => -a);
     if (dot(n, sub(CAM, c)) <= 0) continue;
-    items.push({ z: dist(c), draw: () => { fillW(v, grad(v, f.m, n, c)); if (f.deco) deco(q, f.deco); } });
+    items.push({ z: dist(c) - (f.fix ? .05 : 0), draw: () => { fillW(v, grad(v, f.m, n, c)); if (f.deco) deco(q, f.deco); } });
   }
   const [dRoll, dSpin] = spinAt(t), steer = cl(q.slip, -.6, .6);
-  for (const [lx, lz] of [[-.84, -1.4], [.84, -1.4], [-.84, 1.4], [.84, 1.4]]) {
-    const c = W2(q, lx, .34, lz, false);
-    items.push({ z: dist(c) - .12, draw: () => wheel(q, c, Math.sign(lx), lz > 0 ? steer : 0, -(dRoll + (lz < 0 ? dSpin : 0)) / .34) });
+  for (const [lx, lz, R, hw] of [[-.9, -1.48, .37, .16], [.9, -1.48, .37, .16], [-.9, 1.45, .35, .13], [.9, 1.45, .35, .13]]) {
+    const c = W2(q, lx, R, lz, false);
+    items.push({ z: dist(c) - .12, draw: () => wheel(q, c, Math.sign(lx), lz > 0 ? steer : 0, -(dRoll + (lz < 0 ? dSpin : 0)) / R, R, hw) });
   }
 }
-function wheel(q, c, side, steer, spin) {
-  const a = q.yaw + steer, fw = [Math.sin(a), 0, Math.cos(a)], ax = [Math.cos(a) * side, 0, -Math.sin(a) * side], R = .34;
-  const ring = (off, r, n = 22) => Array.from({ length: n }, (_, i) => { const th = i / n * 2 * PI; return [c[0] + ax[0] * off + (fw[0] * Math.cos(th)) * r, c[1] + Math.sin(th) * r, c[2] + ax[2] * off + (fw[2] * Math.cos(th)) * r]; });
-  const o = ring(.12, R), inn = ring(-.12, R);
+function wheel(q, c, side, steer, spin, R, hw) {
+  const a = q.yaw + steer, fw = [Math.sin(a), 0, Math.cos(a)], ax = [Math.cos(a) * side, 0, -Math.sin(a) * side];
+  const pt = (off, r, th) => [c[0] + ax[0] * off + fw[0] * Math.cos(th) * r, c[1] + Math.sin(th) * r, c[2] + ax[2] * off + fw[2] * Math.cos(th) * r];
+  const ring = (off, r, n = 24) => Array.from({ length: n }, (_, i) => pt(off, r, i / n * 2 * PI));
+  const o = ring(hw, R), inn = ring(-hw, R);
   for (let i = 0; i < o.length; i++) {
     const j = (i + 1) % o.length, quad = [o[i], o[j], inn[j], inn[i]], qc = centroid(quad);
-    if (dot(sub(qc, c), sub(CAM, qc)) > 0) fillW(quad, i % 2 ? '#0e0e10' : '#141416');
+    if (dot(sub(qc, c), sub(CAM, qc)) > 0) fillW(quad, i % 2 ? '#0e0e10' : '#151517');
   }
   const outer = dot(ax, sub(CAM, o[0])) > 0;
   fillW(outer ? o : inn, '#101012');
   if (!outer) return;
-  const rc = [c[0] + ax[0] * .125, c[1], c[2] + ax[2] * .125];
-  fillW(ring(.125, .25), '#3c3e44');
+  const ri = R * .74, rc = pt(hw + .005, 0, 0);
+  fillW(ring(hw + .005, ri), '#4a4e57'); fillW(ring(hw + .006, ri * .93), '#1b1c21');
+  // yellow caliper, fixed to the upright, behind the spokes
+  fillW([...Array.from({ length: 7 }, (_, i) => pt(hw + .007, ri * .88, .25 + i * .14)), ...Array.from({ length: 7 }, (_, i) => pt(hw + .007, ri * .55, 1.09 - i * .14))], '#ffc21a');
   const z = Math.max(NEAR, rc[2]); if (z < .3) return;
-  x.strokeStyle = '#8a8e98'; x.lineWidth = Math.max(1, F * .035 / z); x.beginPath();
-  for (let k = 0; k < 5; k++) {
-    const th = spin + k * 2 * PI / 5, e = [rc[0] + fw[0] * Math.cos(th) * .23, rc[1] + Math.sin(th) * .23, rc[2] + fw[2] * Math.cos(th) * .23];
-    if (e[2] < NEAR) continue; const [x1, y1] = P(rc[0], rc[1], z), [x2, y2] = P(e[0], e[1], e[2]); x.moveTo(x1, y1); x.lineTo(x2, y2);
+  x.strokeStyle = '#80858f'; x.lineWidth = Math.max(1, F * .02 / z); x.beginPath();
+  for (let k = 0; k < 10; k++) {
+    const th = spin + k * 2 * PI / 10, e = pt(hw + .01, ri * .9, th), b = pt(hw + .01, ri * .2, th + .12);
+    if (e[2] < NEAR || b[2] < NEAR) continue; const [x1, y1] = P(...b), [x2, y2] = P(...e); x.moveTo(x1, y1); x.lineTo(x2, y2);
   }
   x.stroke();
-  fillW(ring(.126, .07, 10), '#b9bcc4');
+  fillW(ring(hw + .012, .06, 6), '#b9bcc4');
 }
 function deco(q, which) {
   const quad = (lz, a, b, y0, y1, c) => fillW([W2(q, a, y0, lz), W2(q, b, y0, lz), W2(q, b, y1, lz), W2(q, a, y1, lz)], c);
+  const bar = (lz, a, b, w, c) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * w, ny = dx / l * w;
+    fillW([W2(q, a[0] + nx, a[1] + ny, lz), W2(q, b[0] + nx, b[1] + ny, lz), W2(q, b[0] - nx, b[1] - ny, lz), W2(q, a[0] - nx, a[1] - ny, lz)], c); };
+  const Y = (lz, cx, cy, s, w, c) => { bar(lz, [cx, cy], [cx - .16 * s, cy + .08], w, c); bar(lz, [cx, cy], [cx + .18 * s, cy + .08], w, c); bar(lz, [cx, cy], [cx, cy - .1], w, c); };
+  const hex = (lz, cx, cy, r) => Array.from({ length: 6 }, (_, i) => W2(q, cx + r * Math.cos(i * PI / 3), cy + r * Math.sin(i * PI / 3), lz));
   if (which === 'rear') {
-    quad(-2.33, -.66, .66, .26, .37, '#0a0a0b');                 // diffuser
-    quad(-2.33, -.74, .74, .60, .655, '#ff2626');                // full-width LED bar
-    quad(-2.33, -.78, -.5, .55, .66, '#ff3030'); quad(-2.33, .5, .78, .55, .66, '#ff3030');
-    // plate
-    const p0 = W2(q, -.27, .52, -2.335), p1 = W2(q, .27, .52, -2.335), p3 = W2(q, -.27, .40, -2.335);
+    const L = -2.46;
+    quad(L, -.8, .8, .30, .38, '#09090a');                          // diffuser and its fins
+    for (let k = -2; k <= 2; k++) quad(L - .005, k * .26 - .015, k * .26 + .015, .30, .38, '#2a2b30');
+    for (const s of [-1, 1]) {
+      Y(L, s * .66, .64, s, .018, '#ff2626');                       // Y tail lamps
+      fillW(hex(L, s * .13, .62, .075), '#060607'); fillW(hex(L - .005, s * .13, .62, .045), '#3a1608');   // hexagonal exhausts
+    }
+    quad(L, -.42, .42, .735, .75, '#c81c1c');                       // the thin light line across the tail
+    const p0 = W2(q, -.27, .5, L - .005), p1 = W2(q, .27, .5, L - .005), p3 = W2(q, -.27, .4, L - .005);
     if (Math.min(p0[2], p1[2], p3[2]) > .35) {
       const [a1, a2] = P(...p0), [b1, b2] = P(...p1), [c1, c2] = P(...p3);
       x.save(); x.setTransform(x.getTransform().multiply(new DOMMatrix([(b1 - a1) / 108, (b2 - a2) / 108, (c1 - a1) / 48, (c2 - a2) / 48, a1, a2])));
       x.fillStyle = '#d9dade'; x.fillRect(0, 0, 108, 48); x.fillStyle = '#16161a'; x.font = '700 30px "Ubuntu Mono"'; x.textAlign = 'center'; x.fillText('RD·3106', 54, 35); x.restore();
     }
   } else {
-    quad(2.33, -.55, .55, .30, .42, '#08080a');                  // intake
-    quad(2.33, .36, .72, .52, .585, '#f4f9ff'); quad(2.33, -.72, -.36, .52, .585, '#f4f9ff');
-    quad(2.33, .30, .74, .47, .49, '#9fd8ff'); quad(2.33, -.74, -.30, .47, .49, '#9fd8ff');
+    const L = 2.46;
+    quad(L, -.8, .8, .20, .25, '#08080a');                          // splitter
+    quad(L, -.66, -.18, .27, .37, '#0b0b0d'); quad(L, .18, .66, .27, .37, '#0b0b0d');
+    for (const s of [-1, 1]) { Y(L, s * .58, .38, -s, .012, '#f4f9ff'); quad(L, s > 0 ? .44 : -.72, s > 0 ? .72 : -.44, .425, .44, '#9fd8ff'); }
   }
 }
 
@@ -327,7 +346,7 @@ function smoke(t, items) {
     const tb = T0 + i * TS / NP + rnd(i, w + 7) * .008, a = t - tb; if (a <= 0) break;
     const q = pose(tb), k = cl(Math.abs(Math.sin(q.slip)) * 2.6 - .25); if (k <= 0) continue;
     const life = 1.7 + rnd(i, w + 9) * 1.3; if (a > life) continue;
-    const side = w ? 1 : -1, wp = W2(q, side * .9, 0, -1.45, false);
+    const side = w ? 1 : -1, wp = W2(q, side * .95, 0, -1.5, false);
     const vx = q.vx * .3 - q.f[0] * 2.6 + q.r[0] * side * 1.6 + (rnd(i, w + 11) - .5) * 3.2;
     const vz = q.vz * .3 - q.f[1] * 2.6 + q.r[1] * side * 1.6 + (rnd(i, w + 12) - .5) * 3.2;
     const d = (1 - Math.exp(-a * 1.8)) / 1.8, px = wp[0] + vx * d, pz = wp[2] + vz * d, py = .2 + a * (.35 + rnd(i, w + 13) * .5);
@@ -342,7 +361,7 @@ function smoke(t, items) {
 }
 function skids(t) {
   const t1 = Math.min(t, 3.8); if (t1 <= T0) return;
-  for (const [lx, lz, a] of [[-.86, -1.42, .55], [.86, -1.42, .55], [-.86, 1.42, .25], [.86, 1.42, .25]]) {
+  for (const [lx, lz, a] of [[-.92, -1.48, .55], [.92, -1.48, .55], [-.92, 1.45, .25], [.92, 1.45, .25]]) {
     x.beginPath(); let prev = null;
     for (let tb = T0; tb <= t1; tb += .012) {
       const q = pose(tb), k = Math.abs(Math.sin(q.slip)), p = W2(q, lx, 0, lz, false);
@@ -372,7 +391,7 @@ PLATES.thanks = (t, s) => {
   x.drawImage(CITY, 0, 0);
   skids(t);
   const fwd = q.f, lamp = (lx, ly, lz) => W2(q, lx, ly, lz), facing = L => dot(norm([fwd[0], 0, fwd[1]]), norm(sub(CAM, L)));
-  const HL = [lamp(-.54, .55, 2.34), lamp(.54, .55, 2.34)], TL = [lamp(-.64, .62, -2.34), lamp(.64, .62, -2.34)];
+  const HL = [lamp(-.58, .4, 2.47), lamp(.58, .4, 2.47)], TL = [lamp(-.66, .64, -2.47), lamp(.66, .64, -2.47)];
   // ground light: headlight beams, wet reflections of the lamps, the car's shadow
   x.globalCompositeOperation = 'lighter';
   const beam = cl(1 - seg(t, 2.3, 2.9));
@@ -387,7 +406,7 @@ PLATES.thanks = (t, s) => {
   for (const L of HL) { const I = cl(facing(L)) ** 2; if (L[2] > .5) { const [m1, m2] = P(L[0], -L[1], L[2]); glow(x, m1, m2, F * .4 / L[2], [190, 215, 255], .55 * I, 5); } }
   for (const L of TL) { const I = cl(-facing(L)); if (L[2] > .5) { const [m1, m2] = P(L[0], -L[1], L[2]); glow(x, m1, m2, F * .35 / L[2], [255, 30, 30], .5 * I, 5); } }
   x.globalCompositeOperation = 'source-over';
-  for (const [k, a] of [[1.18, .18], [1.07, .22], [.97, .3]]) fillW([[-1.02, 0, -2.45], [1.02, 0, -2.45], [1.02, 0, 2.45], [-1.02, 0, 2.45]].map(([a1, , c1]) => { const p = W2(q, a1 * k, 0, c1 * k, false); return [p[0], .004, p[2]]; }), `rgba(0,0,0,${a})`);
+  for (const [k, a] of [[1.18, .18], [1.07, .22], [.97, .3]]) fillW([[-1.1, 0, -2.6], [1.1, 0, -2.6], [1.1, 0, 2.6], [-1.1, 0, 2.6]].map(([a1, , c1]) => { const p = W2(q, a1 * k, 0, c1 * k, false); return [p[0], .004, p[2]]; }), `rgba(0,0,0,${a})`);
   // depth-sorted: car faces, wheels, smoke puffs
   const items = [];
   if (q.Z > -2 && t < 4.2) carItems(q, t, items);
