@@ -296,22 +296,27 @@ target = r + γ · max over a′ of Q(s′, a′). Nudge Q(s, a) toward the targ
 #### Slide 28 · K1–K7 applied to us
 ![](stills/s28.jpg)
 
-| K | How we meet it | Stamp |
-|---|---|---|
-| K1 | battery temperature is a state input | MET |
-| K2 | stress and heat are reward terms | MET |
-| K3 | γ = 0.99 values ~100 s ahead | MET |
-| K4 | fixed budget: 120 + 2 × 30 episodes | MET |
-| K5 | friction always fills the rest | MET |
-| K6 | test cycles T1–T5 untouched so far | PLANNED |
-| K7 | B3 optimises the same reward with no look-ahead | MET |
+| Group | K | On screen | Stamp |
+|---|---|---|---|
+| Method built and documented | K1 | Battery temperature informs each decision | BUILT |
+| | K2 | Reward penalises battery stress and heat | BUILT |
+| | K3 | Agent scores future reward, not just this second | BUILT |
+| | K4 | Training data cost is reported: 120 Round 0 drives | REPORTED |
+| | K5 | Safety layer assigns remaining braking to friction | BUILT |
+| Outcome checks | K6 | Evaluate on held-out drive cycles T1–T5 | PLANNED |
+| | K7 | Beat the same-reward, one-step controller B3 | NOT MET YET |
 
-- "MET" means the *design* meets the criterion. Whether look-ahead (K3) actually *pays off* is H2, which isn't met yet on dev. Say this before the panel does.
+Takeaway on screen: "The method is built; held-out validation and beating B3 remain open."
+
+- K3 in Q&A: γ = 0.99 weights reward roughly 100 s ahead. "BUILT" does not claim that looking ahead has paid off yet. That claim is H2.
+- K4 in Q&A: the frozen result uses the 120 Round 0 drives. The planned budget is 180 (two refresh rounds of 30), and those rounds haven't run.
+- K5 in Q&A: the controller assigns the remaining request to friction, but brake lag can still cause a brief deficit. H4 measures it.
 
 #### Slide 29 · Hypotheses: we report misses as misses
 ![](stills/s29.jpg)
-- **H1 · planning beats no planning by ≥ 10 %: NOT SUPPORTED YET.** k = 5: 81.9 vs k = 0: 85.6, but planning got 6× more updates, so it isn't a fair test yet.
-- **H2 · agent ≥ the one-step optimiser B3: NOT MET ON DEV.** 85.6 vs 88.8.
+- **H1 · Does imagined practice help? PLANNED.** Target: at 20 and 40 real drives, planning improves return by ≥ 10 %. On validation so far (120 drives) we got 85.6 with no imagined practice and 81.9 with five imagined updates per real update (k = 5). The control run had no imagination and 6× the updates, and scored 82.9, so most of the drop comes from extra updates. The equal-budget test is planned.
+- **H2 · Does look-ahead beat the one-step rival? NOT MET YET.** Target: agent ≥ B3 overall, and strictly better on the hot (T4) and descent (T3) tests. On validation: agent 85.6, B3 88.8. The held-out hot-battery and long-descent cases haven't been run.
+- Footer on screen: "All figures here are from 20 validation scenarios. Final T1–T5 results are planned."
 - H3 (≥ 15 % less degradation than B1 with ≤ 5 pp less recovery) and H4 (deficit > 5 % in < 0.5 % of braking steps) are defined on the held-out test set.
 
 #### Slide 30 · Thank you

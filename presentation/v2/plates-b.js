@@ -283,7 +283,8 @@ PLATES.replay = t => {
   para('The agent holds u = 0.7 where max regen uses 1.0. The charge rate never passes 0.5 C, so the caution saves no stress and costs energy.', 1480, 720, 380, { size: 26, c: C.steel, p: seg(t, 10, 12, E.lin) });
 };
 
-const SC = [['K1', 'battery temperature is a state input', 1], ['K2', 'stress and heat are reward terms', 1], ['K3', 'γ = 0.99 values ~100 s ahead', 1], ['K4', 'fixed budget: 120 + 2 × 30 episodes', 1], ['K5', 'friction always fills the rest', 1], ['K6', 'test cycles T1–T5 untouched so far', 0], ['K7', 'B3 optimises the same reward, no look-ahead', 1]];
+const ST = { BUILT: C.volt, REPORTED: C.cold, PLANNED: C.steel, 'NOT MET YET': C.heat };
+const SC = [['K1', 'Battery temperature informs each decision', 'BUILT'], ['K2', 'Reward penalises battery stress and heat', 'BUILT'], ['K3', 'Agent scores future reward, not just this second', 'BUILT'], ['K4', 'Training data cost is reported: 120 Round 0 drives', 'REPORTED'], ['K5', 'Safety layer assigns remaining braking to friction', 'BUILT'], ['K6', 'Evaluate on held-out drive cycles T1–T5', 'PLANNED'], ['K7', 'Beat the same-reward, one-step controller B3', 'NOT MET YET']];
 const stamp = (s, sx, sy, c, q, size = 28) => {
   if (q <= 0) return; const sc = lerp(2.2, 1, E.o5(q)); x.save(); x.translate(sx, sy); x.rotate(-.05); x.scale(sc, sc); x.globalAlpha = cl(q * 2);
   x.font = font('mb', size); const w = x.measureText(s).width + 40; sty({ c, w: 4, a: cl(q * 2) }); x.strokeRect(-w / 2, -size, w, size * 1.7);
@@ -291,24 +292,47 @@ const stamp = (s, sx, sy, c, q, size = 28) => {
 };
 PLATES.score = t => {
   head(t, 'K1–K7, applied to us.');
-  SC.forEach(([k, s, ok], i) => {
-    const y = 330 + i * 86;
-    text(k, 140, y + 40, { f: 'h', size: 44, p: seg(t, .4 + i * .15, .9 + i * .15) });
-    text(s, 280, y + 38, { f: 'b', size: 34, p: seg(t, .5 + i * .15, 1.2 + i * .15) });
-    line(140, y + 66, 1780, y + 66, seg(t, .5 + i * .15, 1.3 + i * .15), { c: C.dim, w: 1.5, tip: false });
-    stamp(ok ? 'MET' : 'PLANNED', 1620, y + 40, ok ? C.volt : C.steel, seg(t, 1.8 + i * .28, 2.1 + i * .28));
+  // two brackets: method (K1–K5) and outcome checks (K6–K7)
+  [['METHOD BUILT AND DOCUMENTED', 0, 5, 300, C.volt, .3], ['OUTCOME CHECKS', 5, 7, 730, C.heat, 1.1]].forEach(([lab, i0, i1, y0, c, d0]) => {
+    const y1 = y0 + (i1 - i0) * 74 - 16;
+    poly([[128, y0 - 26], [110, y0 - 26], [110, y1], [128, y1]], seg(t, d0, d0 + .6, E.io), { c, w: 3, tip: false });
+    text(lab, 140, y0 - 16, { f: 'mb', size: 22, c, p: seg(t, d0, d0 + .5) });
+    SC.slice(i0, i1).forEach(([k, s, st], j) => {
+      const i = i0 + j, y = y0 + j * 74, d = .4 + i * .15;
+      text(k, 140, y + 44, { f: 'h', size: 40, p: seg(t, d, d + .5) });
+      text(s, 270, y + 42, { f: 'b', size: 32, p: seg(t, d + .1, d + .8) });
+      line(140, y + 62, 1780, y + 62, seg(t, d + .1, d + .9), { c: C.dim, w: 1.5, tip: false });
+      stamp(st, 1620, y + 40, ST[st], seg(t, 1.8 + i * .28, 2.1 + i * .28), 24);
+    });
   });
+  text('The method is built; held-out validation and beating B3 remain open.', 140, 950, { f: 'h7', size: 34, c: C.chalk, p: seg(t, 4, 4.8) });
 };
 
+// target → observed → conclusion, one card per hypothesis
+const card = (t, cx, d0, title, target, rows, small, verdict, vc, why, def) => {
+  const y = 260, w = 810, q = k => seg(t, d0 + k, d0 + k + .6);
+  rect(cx, y, w, 670, seg(t, d0, d0 + .8, E.io), { c: C.dim, w: 2 });
+  text(title, cx + 40, y + 66, { f: 'h7', size: 32, p: q(.2) });
+  text('TARGET', cx + 40, y + 116, { f: 'mb', size: 20, c: C.mute, p: q(.3) });
+  para(target, cx + 40, y + 154, 750, { size: 28, c: C.steel, p: q(.4) });
+  rows.forEach(([lab, v, c], i) => {
+    text(lab, cx + 40, y + 268 + i * 78, { f: 'b', size: 30, p: q(.8 + i * .3) });
+    text(fmt(v, 1), cx + w - 40, y + 272 + i * 78, { f: 'h', size: 60, c, align: 'right', p: q(.9 + i * .3) });
+  });
+  text(small, cx + 40, y + 400, { f: 'm', size: 22, c: C.mute, p: q(1.5) });
+  stamp(verdict, cx + w / 2, y + 478, vc, seg(t, d0 + 1.8, d0 + 2.1), 24);
+  para(why, cx + 40, y + 556, 750, { size: 26, c: C.steel, p: q(2.2) });
+  if (def) text(def, cx + 40, y + 640, { f: 'm', size: 20, c: C.mute, p: q(2.5) });
+};
 PLATES.hypo = t => {
   head(t, 'We report misses as misses.');
-  stamp('NOT SUPPORTED YET', 420, 420, C.heat, seg(t, 1, 1.3), 34);
-  text('H1 · planning beats no planning by ≥ 10 %', 140, 560, { f: 'h7', size: 38, p: seg(t, 1.4, 2) });
-  para(`k = 5 scores ${fmt(K5, 1)} against ${fmt(AG, 1)}. Planning got six times more updates, so this is not yet a fair test.`, 140, 620, 760, { size: 32, c: C.steel, p: seg(t, 1.8, 3, E.lin) });
-  stamp('NOT MET ON DEV', 1280, 420, C.heat, seg(t, 2.6, 2.9), 34);
-  text('H2 · agent ≥ the one-step optimiser B3', 1000, 560, { f: 'h7', size: 38, p: seg(t, 3, 3.6) });
-  para(`${fmt(AG, 1)} against ${fmt(B3, 1)}. On the training-like dev set, max regen is close to optimal.`, 1000, 620, 760, { size: 32, c: C.steel, p: seg(t, 3.4, 4.6, E.lin) });
-  text('H3 · H4 are measured on the held-out test set', 140, 900, { f: 'm', size: 26, c: C.mute, p: seg(t, 4.6, 5.2) });
+  card(t, 120, .6, 'H1 · Does imagined practice help?', 'At 20 and 40 real drives: planning improves return by ≥10%.',
+    [['No imagined practice', AG, C.volt], ['Five imagined updates', K5, C.chalk]], `No imagination, 6× updates: ${fmt(STATUS.k0_600k, 1)}`,
+    'PLANNED', C.steel, 'The planning run also had 6× more training updates; the equal-budget test is planned.', 'k = 5 = five imagined updates per real update');
+  card(t, 990, 2.2, 'H2 · Does look-ahead beat the one-step rival?', 'Agent ≥ B3 overall; agent > B3 on hot and descent test cases.',
+    [['Our agent', AG, C.volt], ['One-step B3', B3, C.chalk]], 'B3 picks the best u for this second only',
+    'NOT MET YET', C.heat, 'Held-out hot-battery and long-descent cases have not been run.');
+  text('All figures here are from 20 validation scenarios. Final T1–T5 results are planned.', 120, 975, { f: 'b', size: 28, c: C.chalk, p: seg(t, 4.8, 5.4) });
 };
 
 // ================================================================== VII · PROTOTYPE

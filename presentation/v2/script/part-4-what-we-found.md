@@ -35,14 +35,14 @@ Always say **"dev set"**, never "test set": the held-out test drives haven't bee
 > This replay shows where we lose. On a 17-degree battery, our agent holds the knob at 0.7 where maximum regen uses 1. But the charge rate never even reaches the point where stress costs anything. The caution buys nothing: 65 watt-hours against 98.
 
 ### Slide 28 · K1–K7 applied to us
-*On screen: the seven criteria from the literature, each stamped MET except K6, PLANNED.*
+*On screen: K1–K5 bracketed "Method built and documented" (BUILT / REPORTED), K6–K7 bracketed "Outcome checks" (PLANNED, NOT MET YET). Takeaway: "The method is built; held-out validation and beating B3 remain open."*
 
-> Back to the seven criteria from the literature, applied to us. By design we meet six. The open one is testing on unseen drive cycles, which waits for the held-out test drives.
+> Back to the seven criteria from the literature, applied to us. The first five are about the method, and those are built: temperature is an input, stress and heat are in the reward, the agent values reward up to about a hundred seconds ahead, we report the data cost (120 drives in Round 0), and the safety layer hands whatever regen can't do to friction. The last two are outcomes. Testing on held-out drive cycles is planned. Beating the one-step rival B3 is not met yet: 85.6 against 88.8.
 
 ### Slide 29 · Hypotheses
-*On screen: two red stamps, "NOT SUPPORTED YET" and "NOT MET ON DEV".*
+*On screen: two cards, target → result → verdict. H1: 85.6 without imagined practice, 81.9 with five imagined updates per real update (82.9 with no imagination but 6× updates), "PLANNED". H2: our agent 85.6, one-step B3 88.8, "NOT MET YET". Footer: all figures from 20 validation scenarios; T1–T5 planned.*
 
-> And we report misses as misses. Imagined practice doesn't beat no practice yet, and our agent doesn't beat the one-step optimiser on the dev set. On ordinary driving, maximum regen is already close to optimal. Hot batteries and long descents are where looking ahead should pay off.
+> And we report misses as misses. H1 asks whether imagined practice helps. The target is a 10% gain at 20 and 40 real drives, and that test is planned. So far, on validation, imagined practice scored 81.9 against 85.6 without it. But that run also had six times more updates, and with the same extra updates and no imagination we get 82.9, so most of the drop is over-training. The equal-budget test is still to come. H2 asks whether looking ahead beats B3, which picks the best choice for this second only. On validation, B3 wins, 88.8 to 85.6. On ordinary driving, maximum regen is already close to optimal. Hot batteries and long descents are where looking ahead should pay off, and those held-out cases haven't been run. Everything here is from 20 validation scenarios, not the final test.
 
 ### Slide 30 · Thank you
 *On screen: the wheel coasts to a stop; its energy fills the pack.*
