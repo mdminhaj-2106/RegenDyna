@@ -339,16 +339,20 @@ function tick() {
   let flash = 0;
   if (cur) {
     const tc = FROZEN != null ? +FROZEN : T - enter;
-    const k = FROZEN != null ? 1 : cl((T - trans) / .75);
+    const k = FROZEN != null ? 1 : cl((T - trans) / .95);
     if (k < 1 && prevS) {
-      // blueprint scanner wipe: the new sheet is exposed behind a bright scan line
-      const e = E.io(k), sx = dir > 0 ? W * (1 - e) : W * e;
-      x.save(); x.beginPath(); dir > 0 ? x.rect(0, 0, sx, H) : x.rect(sx, 0, W - sx, H); x.clip(); drawPlate(prevS, T - prevEnter); x.restore();
-      x.save(); x.beginPath(); dir > 0 ? x.rect(sx, 0, W - sx, H) : x.rect(0, 0, sx, H); x.clip(); x.drawImage(bg, 0, 0); drawPlate(cur, tc); x.restore();
-      const gr = x.createLinearGradient(sx - 60, 0, sx + 60, 0);
-      gr.addColorStop(0, 'rgba(63,208,255,0)'); gr.addColorStop(.5, 'rgba(160,235,255,.9)'); gr.addColorStop(1, 'rgba(63,208,255,0)');
-      x.fillStyle = gr; x.fillRect(sx - 60, 0, 120, H); x.fillStyle = '#e8fbff'; x.fillRect(sx - 1.5, 0, 3, H);
-      flash = .02 * Math.sin(k * Math.PI);
+      // camera-iris shutter: the old sheet sinks back, six blades spin open on the new one
+      const e = E.io(k), cx = W / 2, cy = H / 2, R = Math.hypot(W, H) * .62 * e, rot = (1 - e) * 2.4 * dir, z = 1 - .08 * e;
+      x.save(); x.translate(cx, cy); x.scale(z, z); x.translate(-cx, -cy); drawPlate(prevS, T - prevEnter); x.restore();
+      x.fillStyle = `rgba(0,4,10,${.55 * e})`; x.fillRect(0, 0, W, H);
+      const v = [...Array(6)].map((_, i) => [cx + R * Math.cos(rot + i * Math.PI / 3), cy + R * Math.sin(rot + i * Math.PI / 3)]);
+      x.save(); x.beginPath(); v.forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py)); x.closePath(); x.clip();
+      const zi = 1.06 - .06 * e; x.translate(cx, cy); x.scale(zi, zi); x.translate(-cx, -cy); x.drawImage(bg, 0, 0); drawPlate(cur, tc); x.restore();
+      // blade edges run past each vertex, like a lens aperture
+      sty({ c: C.steel, w: 2, a: .8 * Math.sin(k * Math.PI) });
+      v.forEach(([px, py], i) => { const [qx, qy] = v[(i + 1) % 6], dx = qx - px, dy = qy - py, d = Math.hypot(dx, dy) || 1;
+        x.beginPath(); x.moveTo(px, py); x.lineTo(qx + dx / d * W, qy + dy / d * W); x.stroke(); });
+      x.globalAlpha = 1;
     } else drawPlate(cur, tc);
     frame(tc, info(cur));
   }
