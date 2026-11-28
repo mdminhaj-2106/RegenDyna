@@ -28,7 +28,8 @@ reports/*.aux
 reports/*.log
 reports/*.out
 
-# generated per session (eval logs, per-seed refresh data)
+# generated per session (eval logs, per-seed refresh data, demo videos)
 data/eval/
 data/raw_s*/
 presentation/final/stills/
+reports/*.mp4
