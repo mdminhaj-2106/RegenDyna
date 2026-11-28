@@ -115,7 +115,8 @@ def save_ensemble(ens, path):
 
 
 def run_round(round_ids, out_dir, seed=0, cfg=None, k=None, n_updates=None, init_q=None,
-              norm_stats=None, data_root=DATA_RAW, log=print, cql=False, al_alpha=0.0):
+              norm_stats=None, data_root=DATA_RAW, log=print, cql=False, al_alpha=0.0,
+              episode_ids=None):
     """Run one full round and write artefacts + run.json into out_dir.
 
     cfg: train.yaml dict (defaults to config/train.yaml). Passed explicitly by tests to shrink sizes.
@@ -133,6 +134,9 @@ def run_round(round_ids, out_dir, seed=0, cfg=None, k=None, n_updates=None, init
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     episodes = load_rounds(round_ids, data_root)
+    if episode_ids is not None:  # E2 data-budget subset (dataset.nested_budgets)
+        keep = set(episode_ids)
+        episodes = [e for e in episodes if e[1]["episode_id"] in keep]
     train_eps, val_eps = split(episodes, seed, val_frac)
     log(f"rounds {round_ids}: {len(train_eps)} train / {len(val_eps)} val episodes")
 
@@ -199,6 +203,7 @@ def run_round(round_ids, out_dir, seed=0, cfg=None, k=None, n_updates=None, init
         "cql": bool(cql),
         "al_alpha": float(al_alpha),
         "init_q": str(init_q) if init_q else None,
+        "episode_subset": len(episode_ids) if episode_ids is not None else None,
         "norm_stats_frozen_from": str(norm_stats) if norm_stats else "this round's train split",
         "git_commit": git_commit(),
         "config_sha256": config_hashes(),
