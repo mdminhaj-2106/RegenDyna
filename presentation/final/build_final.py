@@ -63,7 +63,7 @@ def summarise_e2(rows):
         if r.get("k_eff") not in (None, ""):
             keff[key].append(int(float(r["k_eff"])))
     return [{"budget": b, "k": k, "equal_budget": eq, "mean": round(st.fmean(v), 2),
-             "sd": round(st.pstdev(v), 2) if len(v) > 1 else 0.0, "seeds": [round(x, 2) for x in v],
+             "sd": round(st.stdev(v), 2) if len(v) > 1 else 0.0, "seeds": [round(x, 2) for x in v],
              "k_eff": keff.get((b, k, eq))}
             for (b, k, eq), v in sorted(acc.items())]
 

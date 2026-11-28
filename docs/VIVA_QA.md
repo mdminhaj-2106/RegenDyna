@@ -191,8 +191,8 @@ friction lag sets a floor that no split policy can remove.
 
 **Q37. H1: did imagined practice help at 20 and 40 real episodes?**
 No. Missed. On the test set (T1–T5, mean of 3 seeds, `e2_test_metrics.csv`):
-- **20 episodes:** planning ran (all gates passed, k_eff = 5) and *hurt*: 71.3 ± 2.3 vs 78.3 ± 0.3
-  for k = 0, i.e. −9.0 %. On dev it was a wash (53.5 ± 10.5 vs 52.9 ± 2.6), with a huge seed spread
+- **20 episodes:** planning ran (all gates passed, k_eff = 5) and *hurt*: 71.3 ± 2.8 vs 78.3 ± 0.4
+  for k = 0, i.e. −9.0 %. On dev it was a wash (53.5 ± 12.8 vs 52.9 ± 3.2; sample std over 3 seeds), with a huge seed spread
   (39.7 to 65.1).
 - **40 episodes:** all three k = 5 seeds failed the E_rec R² gate, so planning was switched off. The
   result equals k = 0 (84.95 vs 84.91, +0.05 %). That is the gate working as designed, not evidence
