@@ -4,6 +4,20 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-11-28: m1-cycles — T1–T5 test cycles, Simulink eval tooling, and test baselines
+
+**Done**
+- Uploaded Round-0/1 data, dev baselines, and frozen AL runs as GitHub Release `data-v2-2026-10-06` (`SHA256SUMS.txt` verified by `[saad-agent]`).
+- Authored `cycles/make_test_cycles.py` and generated `cycles/ghat_descent.mat` (1370 s, 17.00 km = 3.01 flat + 12.00 descent at −6.98% avg w/ 12 hairpins + 1.99 flat, bundled `grade_x_m`/`grade_frac`) and `cycles/midc.mat` (ARAI AIS-137 / UNECE R83 low-power MIDC: 4×ECE-15 + EUDC-90, 1180 s, 10.54 km, 90 km/h max; D-7 urban-prefix overlap documented). JC08 dropped per D-5.
+- Fixed `simulink/scenario_sampler.m` for `split='test'`: deterministic fixed grade seeding (`rng(9000+seed)`) for rolling/mixed profiles and wired `ghat` grade lookup from `ghat_descent.mat`.
+- Added `simulink/write_eval_json.m`, `simulink/run_eval_list.m`, and `simulink/run_test_eval.m` (all writing `eval.json` provenance with weights SHA-256 + git SHA), plus `--split test` in `scripts/make_figures.py` (`reports/tables/test_metrics.csv`) and `scripts/update_e2_metrics.py` (`reports/tables/e2_metrics.csv`, seeded with budget-120 rows).
+- Ran B0–B3 baselines on T1–T5 in Simulink Rapid Accelerator (`data/eval/test_baselines/`, 61.5 s total, 0 NaNs). Verified stress regimes: T1 peak 1.47 C; T3 SOC 0.85 → 0.905 (into `f_soc` derating); T4 `T_b` 44 → 45.67 °C (into >45 °C penalty); mean returns B1 98.3, B3 98.1, B2 78.6, B0 −1.79.
+- Full test suite: **30/30 passed** (including MATLAB `test_limits_parity` and `test_qnet_parity`).
+
+**Next**
+- Batch-evaluate `[saad-agent]`'s incoming E2 ablation drops (`run_eval_list.m`) and update `reports/tables/e2_metrics.csv`.
+- Once final policy is frozen, evaluate once on dev + T1–T5 (`run_test_eval.m`), regenerate `reports/` via `make_figures.py`, and tag `m4-evals` / `m5-figures`.
+
 ## 2026-10-11: v2 chosen for mid-sem; trimmed deck, speaker script, study guide (session 12)
 
 **Done**
