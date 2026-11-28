@@ -208,7 +208,8 @@ C.story = svg => {   // full held-out episode (T3 or T4): grade, SOC, u per poli
   if (!rp) return pend(svg, 'test_replay.js: full ' + key + ' episode at 1 Hz (agent seed 0, B1, B3)');
   svg.classList.add('draw');
   const W = svg.viewBox.baseVal.width, H = svg.viewBox.baseVal.height, t0 = rp.t[0], t1 = rp.t[rp.t.length - 1];
-  const pols = [['B1', COL.chalk, .5, 3], ['B3', COL.cold, .8, 3], ['agent', COL.volt, 1, 4.5]];
+  const pols = [['B1', COL.chalk, .5, 3], ['B3', COL.cold, .8, 3], ['agent', COL.volt, 1, 4.5]].concat(rp.E_agent_s1 ? [['agent_s1', COL.volt, .9, 3]] : []);
+  const dash = k => k === 'agent_s1' ? { 'stroke-dasharray': '8 6' } : {};
   const has = k => Array.isArray(rp[k]) && rp[k].length === rp.t.length;
   const bands = [];
   bands.push(['speed km/h · brake', 0, Math.max(...rp.v_kmh) * 1.1, (g, f) => {
@@ -220,17 +221,20 @@ C.story = svg => {   // full held-out episode (T3 or T4): grade, SOC, u per poli
   if (pols.every(p => has('soc_' + p[0]))) bands.push(['SOC', Math.min(...rp.soc_B1, ...rp.soc_agent) - .01, Math.max(...rp.soc_B1, ...rp.soc_agent, .91) + .01, (g, f) => {
     el('line', { x1: f.sx(t0), x2: f.sx(t1), y1: f.sy(.9), y2: f.sy(.9), stroke: COL.heat, 'stroke-dasharray': '6 6' }, g);
     label(g, f.sx(t0) + 8, f.sy(.9) - 8, 'f_SOC knee 0.90', COL.heat, { 'font-size': 18 });
-    pols.forEach(([k, c, a, w]) => line(g, rp.t.map((t, i) => [f.sx(t), f.sy(rp['soc_' + k][i])]), { stroke: c, 'stroke-width': w, opacity: a }));
+    pols.forEach(([k, c, a, w]) => line(g, rp.t.map((t, i) => [f.sx(t), f.sy(rp['soc_' + k][i])]), { stroke: c, 'stroke-width': w, opacity: a, ...dash(k) }));
   }]);
-  bands.push(['regen share u', 0, 1.1, (g, f) => pols.forEach(([k, c, a, w]) => has('u_' + k) && line(g, rp.t.map((t, i) => [f.sx(t), f.sy(rp['u_' + k][i])]), { stroke: c, 'stroke-width': w - 1, opacity: a }))]);
+  bands.push(['regen share u', 0, 1.1, (g, f) => pols.forEach(([k, c, a, w]) => has('u_' + k) && line(g, rp.t.map((t, i) => [f.sx(t), f.sy(rp['u_' + k][i])]), { stroke: c, 'stroke-width': w - 1, opacity: a, ...dash(k) }))]);
   bands.push(['recovered Wh', 0, Math.max(...rp.E_B1, ...rp.E_agent) * 1.08, (g, f) => pols.forEach(([k, c, a, w], j) => {
-    line(g, rp.t.map((t, i) => [f.sx(t), f.sy(rp['E_' + k][i])]), { stroke: c, 'stroke-width': w, opacity: a });
-    const e = rp['E_' + k][rp.t.length - 1]; label(g, f.sx(t1) - 8, f.sy(e) + (j === 2 ? 28 : j === 1 ? -30 : -8), `${k} ${fmt(e, 0)} Wh`, c, { 'text-anchor': 'end', 'font-size': 20 });
+    line(g, rp.t.map((t, i) => [f.sx(t), f.sy(rp['E_' + k][i])]), { stroke: c, 'stroke-width': w, opacity: a, ...dash(k) });
+    const e = rp['E_' + k][rp.t.length - 1], nm = { agent: 'agent s0', agent_s1: 'agent s1' }[k] || k;
+    label(g, f.sx(t0) + 10 + 230 * (j % 2), f.t + 26 + 24 * Math.floor(j / 2), `${nm} ${fmt(e, 0)} Wh`, c, { 'font-size': 19 });
   })]);
   const bh = H / bands.length;
   bands.forEach(([yl, y0, y1, build], i) => {
     const last = i === bands.length - 1, g = el('svg', { x: 0, y: i * bh, width: W, height: bh, viewBox: `0 0 ${W} ${bh}` }, svg);
-    const f = frame(g, { x0: t0, x1: t1, y0, y1, yt: [y0, (y0 + y1) / 2, y1].map(v => +v.toFixed(2)), yl, xt: last ? rng(t0, t1, 6).map(Math.round) : [], xf: v => Math.round((v - t0) / 60) + ' min', t: 30, b: last ? 56 : 12, l: 120 });
+    const span = y1 - y0, yf = v => span < 2 ? v.toFixed(2) : Math.round(v).toLocaleString();
+    const f = frame(g, { x0: t0, x1: t1, y0, y1, yt: [y0, (y0 + y1) / 2, y1], yf, xt: last ? rng(t0, t1, 6).map(Math.round) : [], xf: v => Math.round((v - t0) / 60) + ' min', t: 34, b: last ? 56 : 12, l: 120 });
+    txt(g, f.l + 6, 20, yl, { fill: COL.mute, 'font-size': 19, 'font-weight': 500 });
     build(g, f);
   });
 };
