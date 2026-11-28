@@ -56,7 +56,9 @@ def make_state(row, prev_row, norm_stats):
     row: current interval's log row (pandas Series, columns per PRD 7.10).
     prev_row: previous interval's row, or None for the first row of an episode.
     """
-    T_req = float(row["T_req"])
+    # T_req_obs = request at the START of the interval, i.e. what the 1 Hz policy block sees.
+    # (row["T_req"] is the mean over the coming second, which the policy cannot observe.)
+    T_req = float(row["T_req_obs"])
     raw = {
         "v": float(row["v"]),
         "T_req_norm": T_req / 5000.0,

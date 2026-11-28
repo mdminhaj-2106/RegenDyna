@@ -1,0 +1,123 @@
+@font-face{font-family:"Merriweather";font-weight:400;font-style:italic;src:url(../vendor/fonts/merriweather-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Merriweather";font-weight:700;src:url(../vendor/fonts/merriweather-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Merriweather";font-weight:900;src:url(../vendor/fonts/merriweather-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:300;src:url(../vendor/fonts/ubuntu-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:400;src:url(../vendor/fonts/ubuntu-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:500;src:url(../vendor/fonts/ubuntu-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:400;src:url(../vendor/fonts/ubuntu-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:"Ubuntu Mono";font-weight:400;src:url(../vendor/fonts/ubuntu-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu Mono";font-weight:700;src:url(../vendor/fonts/ubuntu-mono-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu Mono";font-weight:400;src:url(../vendor/fonts/ubuntu-mono-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+
+/* Film titles over a live car. Type is the only flat layer: big serif, quiet sans, mono for data.
+   Volt = energy recovered, heat = friction and losses, cold = battery. */
+:root{color-scheme:dark;--ink:#eef1f4;--ink2:#a7b0ba;--mute:#6c7681;--line:rgba(238,241,244,.18);
+  --volt:#ffd23f;--heat:#ff3d2e;--cold:#3fd0ff;--bg:#030405;
+  --head:"Merriweather",Georgia,serif;--body:"Ubuntu",sans-serif;--mono:"Ubuntu Mono",monospace;--ease:cubic-bezier(.2,.8,.15,1)}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--body)}
+canvas{display:block}
+#ui{position:fixed;inset:0;pointer-events:none}
+#black{position:fixed;inset:0;background:#000;opacity:1;pointer-events:none;z-index:5}
+body.bare #ui{display:none}
+
+/* overlays: lines rise out of a mask once the metal has settled */
+.ov{position:absolute;opacity:0;transition:opacity .9s ease}
+.ov.on{opacity:1}
+.mk{overflow:hidden;display:block;padding-bottom:.14em;margin-bottom:-.14em}
+.mk>span{display:block;transform:translateY(105%);transition:transform 1.3s var(--ease) var(--d,0s)}
+.ov.on .mk>span{transform:none}
+.ov li,.knob i{opacity:0;transform:translateY(1.2vh);transition:opacity 1s ease var(--d,0s),transform 1.2s var(--ease) var(--d,0s)}
+.ov.on li,.ov.on .knob i{opacity:1;transform:none}
+.ov::before{content:"";position:absolute;z-index:-1;inset:-20vh -30vw -20vh -12vw;background:radial-gradient(ellipse at 22% 50%,rgba(3,4,5,.78),rgba(3,4,5,0) 62%)}
+.left{left:6vw;bottom:13vh;width:44vw}
+.top{left:6vw;top:9vh;width:62vw}
+.center{left:0;right:0;top:34vh;text-align:center}
+.center::before{background:radial-gradient(ellipse at 50% 45%,rgba(3,4,5,.8),rgba(3,4,5,0) 60%)}
+.split{left:5vw;right:5vw;top:12vh;bottom:12vh;display:grid;grid-template-columns:30vw 1fr;gap:4vw;align-items:center}
+.split .col{min-width:0}
+.cover{left:6vw;bottom:10vh;width:54vw}
+
+h1,h2{font-family:var(--head);margin:0;letter-spacing:-.015em;text-wrap:balance}
+h1{font-weight:900;font-size:9vw;line-height:.95}
+h2{font-weight:700;font-size:3.4vw;line-height:1.12}
+h2.xl{font-size:4.6vw;font-weight:900}
+h2.num{font-size:7vw;font-weight:900}
+h2 .vs{font:300 2vw var(--body);color:var(--ink2);vertical-align:middle;margin:0 1vw}
+em{font-style:normal;color:var(--volt)} em.heat{color:var(--heat)}
+p{margin:1.6vh 0 0;font-weight:300;font-size:1.45vw;line-height:1.5;color:var(--ink2);max-width:38em}
+p b{color:var(--ink);font-weight:500}
+p.small{font:400 .9vw var(--mono);color:var(--mute);letter-spacing:.04em}
+p.mono{font:400 1.5vw var(--mono);color:var(--ink)} p.mono.big{font-size:2.1vw}
+p.course{font:500 1.6vw var(--body);color:var(--ink);letter-spacing:.02em}
+p.ps{font:400 2.1vw/1.6 var(--head);font-style:italic;color:var(--ink2);max-width:none}
+p.ps u{text-decoration:none;color:var(--ink);font-style:normal;font-weight:700;box-shadow:inset 0 -.3vw 0 var(--volt)}
+.left:has(.ps){width:70vw}
+.chap{display:flex;align-items:baseline;gap:1.2vw;margin-bottom:2.4vh;opacity:0;transition:opacity 1.2s ease}
+.ov.on .chap{opacity:1}
+.chap .n{font:900 5vw/1 var(--head);color:transparent;-webkit-text-stroke:1.5px var(--ink2)}
+.chap .t{font:400 1.7vw var(--head);font-style:italic;color:var(--ink2)}
+
+.crew{list-style:none;margin:4vh 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1.2vh 3vw;width:48vw;border-top:1px solid var(--line);padding-top:2.4vh}
+.crew li{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:1vh}
+.crew span{font:500 1.35vw var(--body)} .crew i{font:400 1.05vw var(--mono);font-style:normal;color:var(--ink2)}
+
+.stat,.klist,.hurdles,.tests{list-style:none;margin:3vh 0 0;padding:0}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:2vw}
+.stat li{border-top:1px solid var(--line);padding-top:1.4vh}
+.stat b{font:900 4vw/1 var(--head)} .stat span{font:700 1.8vw var(--head);margin-left:.6vw} .stat i{display:block;font:300 1.05vw var(--body);font-style:normal;color:var(--ink2);margin-top:.6vh}
+.stat li:nth-child(3) b,.stat li:nth-child(3) span{color:var(--volt)}
+.klist li,.hurdles li,.tests li{display:grid;grid-template-columns:7vw 1fr auto auto;gap:1.2vw;align-items:baseline;border-bottom:1px solid var(--line);padding:1.05vh 0}
+.klist b,.hurdles b,.tests b{font:700 1.5vw var(--head)} .klist span,.hurdles span,.tests span{font:300 1.25vw var(--body);color:var(--ink2)}
+.klist i,.tests i{font:700 .9vw var(--mono);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.hurdles{counter-reset:h} .hurdles li{grid-template-columns:16vw 1fr} .hurdles b{color:var(--heat);font-size:1.3vw}
+.reward b{font-family:var(--mono)} .volt{color:var(--volt)!important} .heat{color:var(--heat)!important} .cold{color:var(--cold)!important}
+.tests li{grid-template-columns:4vw 1fr 6vw 5vw}
+.knob{display:flex;gap:.6vw;margin-top:3vh}
+.knob i{font:700 1.1vw var(--mono);font-style:normal;color:var(--ink2);border:1px solid var(--line);padding:1.2vh .7vw}
+.knob i.on{color:#000;background:var(--volt);border-color:var(--volt)}
+
+.card{min-width:0;background:linear-gradient(180deg,rgba(14,17,21,.72),rgba(8,10,12,.82));border:1px solid var(--line);backdrop-filter:blur(10px);padding:2.4vw;opacity:0;transform:translateY(3vh);transition:opacity 1.1s ease .2s,transform 1.4s var(--ease) .2s}
+.ov.on .card{opacity:1;transform:none}
+.card svg{width:100%;height:auto;max-height:62vh;display:block;overflow:visible}
+
+/* the v1 chart vocabulary, re-inked for v5 */
+svg text{font-family:var(--mono);font-size:24px;fill:var(--ink2)}
+svg text.t-big,svg text.t-head{font-family:var(--head);font-weight:700;fill:var(--ink)} svg text.t-ink{fill:var(--ink)}
+svg text.t-brass{fill:var(--volt)} svg text.t-ember{fill:var(--heat)} svg text.t-volt{fill:var(--cold)}
+svg text.mid{text-anchor:middle} svg text.end{text-anchor:end}
+.ln-ink{fill:none;stroke:var(--ink);stroke-width:2.5}
+.ln,.ln-thin{fill:none;stroke:#7f8a96;stroke-width:2}
+.ln-dim{fill:none;stroke:rgba(238,241,244,.1);stroke-width:1.5} .ln-dash{fill:none;stroke:#7f8a96;stroke-width:1.5;stroke-dasharray:6 8}
+.ln-center{fill:none;stroke:#7f8a96;stroke-width:1;stroke-dasharray:24 6 4 6}
+.ln-brass{fill:none;stroke:var(--volt);stroke-width:4;stroke-linecap:round} .ln-ember{fill:none;stroke:var(--heat);stroke-width:3.5} .ln-volt{fill:none;stroke:var(--cold);stroke-width:3}
+.fill-brass{fill:var(--volt)} .fill-ember{fill:var(--heat)} .fill-ink{fill:var(--ink)} .fill-g2{fill:#14181d} .fill-g3{fill:#1c2128} .fill-ground{fill:#0a0c0e}
+.fill-hatch{fill:url(#hatch)} .fill-hatch-ember{fill:url(#hatch-ember)} .fill-hatch-brass{fill:url(#hatch-brass)} .fill-hatch-volt{fill:url(#hatch-volt)}
+.glow-brass{filter:none} .pulse{animation:pulse 2.4s ease-in-out infinite} @keyframes pulse{50%{opacity:.35}}
+.fx{opacity:0} .ov.on .fx{opacity:1;transition:opacity 1s ease 1.4s}
+.ov.on .cell{animation:pop .5s both} @keyframes pop{from{opacity:0}}
+
+/* labels in 3D space */
+.flabel,.tower{position:absolute;left:0;top:0;opacity:0;transition:opacity .8s ease;white-space:nowrap}
+.flabel b{display:block;font:400 .95vw var(--mono);color:var(--ink2);letter-spacing:.06em} .flabel span{font:700 1.6vw var(--head);color:var(--ink)}
+.tower{font:400 .9vw var(--mono);color:var(--ink2);text-align:center}
+.tower b{display:block;font:900 2.1vw var(--head);color:var(--ink)} .tower.ours,.tower.ours b{color:var(--volt)}
+
+/* circuit telemetry, broadcast style */
+#hud{position:absolute;right:3vw;top:50%;transform:translate(2vw,-50%);width:18vw;background:linear-gradient(90deg,rgba(3,4,5,.88),rgba(3,4,5,.74));padding:1.4vh 1.4vw;backdrop-filter:blur(8px);opacity:0;transition:opacity .9s ease,transform 1.2s var(--ease);border-left:2px solid var(--volt);padding-left:1.4vw}
+#hud.on{opacity:1;transform:translate(0,-50%)}
+#hud .row,#hud .meter{display:grid;grid-template-columns:1fr auto 2.4vw;gap:.6vw;align-items:baseline;padding:.75vh 0;border-bottom:1px solid var(--line)}
+#hud span{font:300 .95vw var(--body);color:var(--ink2)} #hud b{font:700 1.7vw var(--head);text-align:right;font-variant-numeric:tabular-nums} #hud i{font:400 .8vw var(--mono);font-style:normal;color:var(--mute)}
+#hud u{grid-column:1/-1;display:block;height:3px;background:rgba(238,241,244,.1)} #hud u em{display:block;height:100%;transform-origin:left;transform:scaleX(0)}
+#hud .volt u em{background:var(--volt)} #hud .heat u em{background:var(--heat)}
+
+/* chapter rail, counter, cinema bars during transformations */
+#rail{position:absolute;left:2vw;top:50%;transform:translateY(-50%);list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.6vh}
+#rail li{font:700 .75vw var(--mono);color:rgba(238,241,244,.22);letter-spacing:.1em;transition:color .8s}
+#rail li.on{color:var(--volt)}
+#count{position:absolute;right:2.4vw;bottom:2.6vh;font:400 .8vw var(--mono);color:var(--mute);letter-spacing:.2em}
+#mute{position:absolute;right:2.4vw;top:2.6vh;font:400 .8vw var(--mono);color:var(--mute)}
+#bars i{position:absolute;left:0;right:0;height:9vh;background:#000;transition:transform 1.4s var(--ease)}
+#bars i:first-child{top:0;transform:translateY(-100%)} #bars i:last-child{bottom:0;transform:translateY(100%)}
+body.cine #bars i{transform:none}
+body.still *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.mk>span,.ov li,.card{transition:none}}

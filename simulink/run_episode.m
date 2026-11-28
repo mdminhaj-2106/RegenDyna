@@ -5,8 +5,7 @@ function [parquetPath, jsonPath] = run_episode(S, policy_id, outDir, opts)
 %   outDir: e.g. data/raw/0 (created if missing).
 %   opts (optional struct): episode_id, seed (default S.seed), refresh_eps (default 0), qnet_W
 %       (default an empty placeholder, only actually needed for policy_id 20), sim_mode
-%       ('rapid'|'normal', default 'rapid'; forced to 'normal' for policy_id 3 -- B3 reads config
-%       files on its first call, see policy_block.m).
+%       ('rapid'|'normal', default 'rapid'; B3 is compiled into policy_1hz now).
 %
 % ponytail: written against the PRD and build_model.m's Out1 layout, but never run (no working
 % MATLAB here). The riskiest untested part is the Simulink.SimulationInput / sim() output plumbing
@@ -28,7 +27,6 @@ episode_id = local_getfield(opts, 'episode_id', sprintf('r%d_p%d_s%04d', round_,
 refresh_eps = local_getfield(opts, 'refresh_eps', 0);
 qnet_W = local_getfield(opts, 'qnet_W', local_placeholder_qnet());
 sim_mode_arg = local_getfield(opts, 'sim_mode', 'rapid');
-if policy_id == 3, sim_mode_arg = 'normal'; end
 sim_mode = 'normal';
 if strcmp(sim_mode_arg, 'rapid'), sim_mode = 'rapid-accelerator'; end
 
@@ -70,9 +68,9 @@ raw = struct('v', Y(:,1), 'x', Y(:,2), 'grade', Y(:,3), 'grade_ahead', Y(:,4), '
     'u_cmd', Y(:,11), 'T_rg_act', Y(:,12), 'T_fr_act', Y(:,13), 'I_batt', Y(:,14), 'Vt', Y(:,15), ...
     'V1', Y(:,16));
 
-Tt = local_aggregate_1hz(tt, raw, P.veh.vehicle.wheel_radius_m);
+Tt = local_aggregate_1hz(tt, raw, P.veh.vehicle.wheel_radius_m, P.lim.braking_threshold_Nm);
 Tt.T_amb = repmat(S.T_amb, height(Tt), 1);
-Tt = Tt(:, {'t', 'v', 'v_next', 'grade', 'grade_ahead', 'T_amb', 'T_req', 'P_trac', 'braking', ...
+Tt = Tt(:, {'t', 'v', 'v_next', 'grade', 'grade_ahead', 'T_amb', 'T_req', 'T_req_obs', 'P_trac', 'braking', ...
     'SOC', 'T_b', 'V1', 'T_rg_max', 'u_cmd', 'u_eff', 'E_rec', 'E_out', 'E_brake', 'I_mean', ...
     'I_peak', 'c_chg', 'deficit'});
 
@@ -81,7 +79,7 @@ jsonPath = fullfile(outDir, [episode_id '.json']);
 parquetwrite(parquetPath, Tt);
 
 scenario_meta = rmfield(S, intersect(fieldnames(S), {'theta'}));   % function handles don't jsonencode
-meta = struct('schema_version', 1, 'episode_id', episode_id, 'round', round_, ...
+meta = struct('schema_version', 2, 'episode_id', episode_id, 'round', round_, ...
     'scenario', scenario_meta, 'policy_id', policy_id, 'seed', seed, ...
     'model_git_hash', local_git_hash(root), 'limits_json_hash', P.limits_json_hash);
 fid = fopen(jsonPath, 'w');
@@ -104,7 +102,7 @@ d = load(fname, 't_s', 'v_ms');
 t_s = d.t_s(:); v_ms = d.v_ms(:);
 end
 
-function T = local_aggregate_1hz(tt, raw, wheel_radius_m)
+function T = local_aggregate_1hz(tt, raw, wheel_radius_m, brk_thr_Nm)
 %LOCAL_AGGREGATE_1HZ Resample the 10 ms raw log to 1 row/second per PRD 7.10. Energies are
 % integrated (trapz) over each interval, not sampled, so they're exact (PRD 7.9).
 dt = tt(2) - tt(1);
@@ -112,6 +110,7 @@ n_per_s = round(1 / dt);
 n_rows = floor(numel(tt) / n_per_s) - 1;   % row i needs sample i+1's v_next, so drop the partial tail
 cols = struct('t', zeros(n_rows,1), 'v', zeros(n_rows,1), 'v_next', zeros(n_rows,1), ...
     'grade', zeros(n_rows,1), 'grade_ahead', zeros(n_rows,1), 'T_req', zeros(n_rows,1), ...
+    'T_req_obs', zeros(n_rows,1), ...
     'P_trac', zeros(n_rows,1), 'braking', false(n_rows,1), 'SOC', zeros(n_rows,1), ...
     'T_b', zeros(n_rows,1), 'V1', zeros(n_rows,1), 'T_rg_max', zeros(n_rows,1), ...
     'u_cmd', zeros(n_rows,1), 'u_eff', zeros(n_rows,1), 'E_rec', zeros(n_rows,1), ...
@@ -126,7 +125,11 @@ for i = 0:n_rows-1
     P_batt_in = max(-raw.Vt(idx) .* raw.I_batt(idx), 0);
     P_brake = max((raw.T_rg_act(idx) + raw.T_fr_act(idx)) .* v_w, 0);
     c_inst = max(0, -raw.I_batt(idx)) / 113;
-    deficit_inst = max(0, raw.T_req(idx) - raw.T_rg_act(idx) - raw.T_fr_act(idx)) ./ max(raw.T_req(idx), 1);
+    % Deficit only counts on samples that are braking (T_req > threshold): delta = shortfall/T_req
+    % is undefined as T_req -> 0, and onset/release samples with a few N*m of request gave 50-220%
+    % artefacts (STATUS 2026-10-05, CLAUDE.md open question 5).
+    T_req_i = raw.T_req(idx);
+    deficit_inst = (T_req_i > brk_thr_Nm) .* max(0, T_req_i - raw.T_rg_act(idx) - raw.T_fr_act(idx)) ./ max(T_req_i, 1);
 
     r = i + 1;
     cols.t(r) = tt(idx(1));
@@ -135,6 +138,7 @@ for i = 0:n_rows-1
     cols.grade(r) = raw.grade(idx(1));
     cols.grade_ahead(r) = raw.grade_ahead(idx(1));
     cols.T_req(r) = mean(raw.T_req(idx));
+    cols.T_req_obs(r) = raw.T_req(idx(1));   % what policy_1hz sees at t (schema v2)
     cols.P_trac(r) = mean(raw.P_trac(idx));
     cols.braking(r) = raw.braking(idx(1));
     cols.SOC(r) = raw.SOC(idx(1));

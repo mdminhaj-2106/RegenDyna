@@ -179,7 +179,9 @@ class Ensemble:
         return sample[:3], sample[3:]   # dz=(dSOC,dT_b,dV1), y=(E_rec,I_mean,c_chg,deficit)
 
     def disagreement(self, x_raw):
-        """Std across members of predicted dSOC, dT_b (raw units) -- DreamEnv's truncation gate."""
+        """Std across members of predicted dSOC, dT_b (raw units) -- DreamEnv's truncation gate.
+        ponytail: raw std, so bold regen (bigger changes) is cut more often (59% vs 22-26% at
+        braking). A relative "normalised" std was tried and did worse (PRD_CHANGELOG C5, rejected)."""
         means, _ = self.predict(x_raw[None, :])   # (n_members, 1, 7)
         m = means[:, 0, :]
         return float(m[:, 0].std()), float(m[:, 1].std())

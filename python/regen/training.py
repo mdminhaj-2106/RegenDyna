@@ -115,13 +115,15 @@ def save_ensemble(ens, path):
 
 
 def run_round(round_ids, out_dir, seed=0, cfg=None, k=None, n_updates=None, init_q=None,
-              norm_stats=None, data_root=DATA_RAW, log=print):
+              norm_stats=None, data_root=DATA_RAW, log=print, cql=False, al_alpha=0.0,
+              episode_ids=None):
     """Run one full round and write artefacts + run.json into out_dir.
 
     cfg: train.yaml dict (defaults to config/train.yaml). Passed explicitly by tests to shrink sizes.
     k: planning ratio requested (default cfg); forced to 0 if any world-model gate fails.
     init_q: path to a previous round's qnet.pt to warm-start Q (PRD 11.2).
     norm_stats: path to a frozen norm_stats.json; if None, fit on this round's TRAIN split (Round 0).
+    cql: add the CQL(alpha) penalty -- the PRD 11 divergence fallback, logged as a PRD change.
     """
     t0 = time.time()
     cfg = copy.deepcopy(cfg if cfg is not None else load_yaml("train.yaml"))
@@ -132,6 +134,9 @@ def run_round(round_ids, out_dir, seed=0, cfg=None, k=None, n_updates=None, init
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     episodes = load_rounds(round_ids, data_root)
+    if episode_ids is not None:  # E2 data-budget subset (dataset.nested_budgets)
+        keep = set(episode_ids)
+        episodes = [e for e in episodes if e[1]["episode_id"] in keep]
     train_eps, val_eps = split(episodes, seed, val_frac)
     log(f"rounds {round_ids}: {len(train_eps)} train / {len(val_eps)} val episodes")
 
@@ -152,7 +157,7 @@ def run_round(round_ids, out_dir, seed=0, cfg=None, k=None, n_updates=None, init
     probe = trans["s"][rng.choice(len(trans["a"]), size=n_probe, replace=False)]
     return_scale = float(np.mean(np.abs(trans["r"])) / (1.0 - cfg["gamma"]))
 
-    agent = DynaDQN(cfg, seed=seed)
+    agent = DynaDQN(cfg, seed=seed, use_cql=cql, al_alpha=al_alpha)
     if init_q is not None:
         ckpt = torch.load(init_q)
         agent.q.load_state_dict(ckpt["q"])
@@ -195,7 +200,10 @@ def run_round(round_ids, out_dir, seed=0, cfg=None, k=None, n_updates=None, init
         "k_requested": k_req,
         "k_effective": k_eff,
         "n_updates": n_upd,
+        "cql": bool(cql),
+        "al_alpha": float(al_alpha),
         "init_q": str(init_q) if init_q else None,
+        "episode_subset": len(episode_ids) if episode_ids is not None else None,
         "norm_stats_frozen_from": str(norm_stats) if norm_stats else "this round's train split",
         "git_commit": git_commit(),
         "config_sha256": config_hashes(),

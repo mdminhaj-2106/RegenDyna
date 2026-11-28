@@ -4,6 +4,327 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-11-28: v1.0-final — final release, verified 30/30 test suite, merged final → main
+
+**Done**
+- Pulled `final @ 66238f2` (`m5-deck-report`), verified **30/30** `pytest` passing (including MATLAB R2026b `test_limits_parity` & `test_qnet_parity`), and `scripts/check_report_numbers.py` passing with zero untraced decimals and zero `PENDING` markers.
+- Fixed one stale abstract phrase in `reports/report/00_front.md` ("Three of our four" → "All four of our pre-registered hypotheses are reported as missed"), rebuilt and visually verified `reports/final_report.pdf` (20 pages, 1.8 MB).
+- Tagged **`v1.0-final`** on `final`, published GitHub Release `v1.0-final` with `data-final.zip` (117 MB), `models-final.zip` (63 MB), `demo_T3.mp4` (4.1 MB, 180 s), `final_report.pdf` (1.8 MB), and `SHA256SUMS.txt`.
+- Merged `final` → `main` (`--no-ff`).
+
+**Next**
+- Rehearse presentation (`presentation/final/index.html`) and viva (`docs/VIVA_QA.md`).
+
+## 2026-11-28: m4-evals — complete 27/27 E2 grid (dev + T1–T5), E1/E3/E4 figures, demo video, report §5–7
+
+**Done**
+- Completed one-pass held-out T1–T5 evaluation after `m3-policy-frozen` (`abeffdd`):
+  - `DQN k=0 + AL` (frozen headline): `92.86 ± 4.16` (vs B3 `98.06`, B1 `98.26`, B2 `78.61`, B0 `−1.79`).
+  - `Dyna k=5 eq + AL` (secondary, equal 100k total updates, post-hoc observation): `94.98 ± 1.17` (3.5× lower seed std, T3 `295.63` vs B1/B3 `295.84`).
+  - `Dyna k=5 + AL` (PRD 600k updates): `84.20 ± 9.68`.
+- Completed all **27/27** E2 ablation arms (`{20, 40, 80, 120} × k∈{0,5} × seeds {0,1,2}` + 3 equal-budget `k=5 @ 120`), evaluated on both dev 5001–5020 (`reports/tables/e2_metrics.csv`) and T1–T5 (`reports/tables/e2_test_metrics.csv`) with `k_eff`:
+  - `b20_k5` (canonical M4, `k_eff = 5/5/5`): dev `53.48 ± 12.83` (vs `k=0` `52.93 ± 3.18`), test `71.30 ± 2.81` (vs `k=0` `78.32 ± 0.40`, `−9.0%`).
+  - `b40_k5` (Saad drop `e2-runs-saad`, SHA-256 verified, `k_eff = 0/0/0` gate fail): dev `64.22 ± 4.90` (vs `63.06 ± 4.69`), test `84.95 ± 2.50` (vs `84.91 ± 3.79`, `+0.05%`).
+  - Final verdicts (all honest misses against PRD §4.3): **H1 MISS**, **H2 MISS**, **H3 MISS**, **H4 MEASURED MISS** (worst-case `max δ = 12.73% < 15%` PASS; lowest `δ > 5%` at `5.69%`).
+- Generated `reports/figures/e2_sample_efficiency.png` (`scripts/make_e2_plot.py`), E3 world-model quality tables/plots (`scripts/make_e3_plots.py`), 6-panel full-episode E4 plots (`test_timeseries_T3/T4.png`), interactive deck replay `presentation/final/test_replay.js`, and 3-min animated T3 demo video `reports/demo_T3.mp4` (180.0 s, 4.30 MB H.264, `scripts/make_demo_video.py`, gitignored for `v1.0-final` release).
+- Completed `reports/report/{05_results,06_hypotheses,07_discussion}.md` with all numbers verified against `reports/tables/*.csv`.
+
+**Next**
+- `[saad-agent]` rebuilds `final_data.js`, renders final deck slides, fills VIVA Q37, merges `saad/deck` + `saad/report` → `final`, and builds final PDF.
+- Package and publish `v1.0-final` GitHub Release (`data-final.zip`, `models-final.zip`, `demo_T3.mp4`, `SHA256SUMS.txt`).
+## 2026-11-28: [saad-agent] final deck, report sections, E2 arms on the RTX 4050 machine
+
+**Done**
+- `scripts/run_ablation.py`: E2 grid runner (nested budgets, k, seeds, `--equal-budget`, resumable, one log per arm); `training.run_round(episode_ids=...)` + `run.json["episode_subset"]`.
+- Trained `e2_b40_k5_s{0,1,2}` locally (2.6–3.3 k s each). All three failed `r2_Erec` on 4 val episodes, so k_eff=0. Release `e2-runs-saad` (zips + logs + SHA256SUMS). Minhaj evaluated them: dev 64.22 ± 4.90, test 84.95 ± 2.50, which matches the M4 `b40_k0` test mean to 0.04 (cross-machine reproducibility).
+- Final deck `presentation/final/` (47 slides, 6 parts; branch `saad/deck`). Every result number comes from `reports/tables/*.csv` via `build_final.py` → `final_data.js`. H1–H4 verdicts and K6/K7 are computed with the PRD thresholds. The T3/T4 story slide comes from `test_replay.js`. Stills: `scratchpad shots.sh` (headless Chrome).
+- `docs/VIVA_QA.md`: 52 sourced Q&As (Q35 now explains that D is dominated by traction current).
+- Report (branch `saad/report`): sections 00–04 and 08–10, `scripts/build_report.py` (md → html → pdf via headless Chrome) and `scripts/check_report_numbers.py` (traces every decimal in 05–07 to the tables; fails on PENDING).
+
+**Next**
+- H1: Minhaj's canonical M4 `e2_b20_k5_s*` evals → rebuild `final_data.js`, fill viva Q37 and report PENDING cells, merge `saad/deck` + `saad/report` → `final`, tag `m4-results`, then `v1.0-final` with the release archive.
+
+**Blockers**: none. Local `e2_b20_k5_s*` are a fallback only; discard if the M4 runs land.
+
+## 2026-11-28: m3-policy-frozen — equal-budget H1 check and dev-only policy freeze
+
+**Done**
+- Trained and dev-evaluated equal-budget `k=5 @ 120` (`e2_b120_k5_eq_s{0,1,2}`, 16,666 real + 83,330 imagined = 100k total updates, CQL + AL 0.9; all 3 seeds passed all 6 WM gates, `k_eff=5`):
+  - Dev returns: `85.82 / 85.24 / 84.19` → **85.08 ± 0.83** (+3.15 pts over PRD `k=5 @ 120` at 81.93 ± 1.82; 2.6× tighter seed spread than `k=0 @ 120` at 85.64 ± 2.20). Confirms the 6× over-training confound.
+- Locked **Policy Freeze** (`docs/PRD_CHANGELOG.md` D-8) strictly on dev returns prior to any agent evaluation on T1–T5:
+  - **Frozen agent (`DQN k=0 + AL`):** `runs/r0_k0_cql_al0.9_s{0,1,2}` (mean dev 85.64; headline single policy = median **seed 0** @ 84.97, weights SHA-256 `4dd41833...`).
+  - Secondary budget-120 comparison arms: `Dyna k=5 eq + AL` (`e2_b120_k5_eq_s{0,1,2}`, 85.08) and `Dyna k=5 + AL` (`r0_k5_cql_al0.9_s{0,1,2}`, 81.93).
+- Added `simulink/run_test_eval_list.m` and extended `scripts/update_e2_metrics.py` to write both `reports/tables/e2_metrics.csv` (dev) and `reports/tables/e2_test_metrics.csv` (T1–T5).
+
+**Next**
+- One-pass T1–T5 evaluation of frozen `DQN k=0 + AL` + secondary budget-120 arms (`Dyna k=5 eq + AL`, `Dyna k=5 + AL`) after tagging `m3-policy-frozen`.
+- Finish remaining E2 training arms (M4 + Saad's 6 arms), evaluate all E2 arms on both dev and T1–T5, regenerate `reports/`, and tag `m4-evals` / `m5-figures`.
+
+## 2026-11-28: m1-cycles — T1–T5 test cycles, Simulink eval tooling, and test baselines
+
+**Done**
+- Uploaded Round-0/1 data, dev baselines, and frozen AL runs as GitHub Release `data-v2-2026-10-06` (`SHA256SUMS.txt` verified by `[saad-agent]`).
+- Authored `cycles/make_test_cycles.py` and generated `cycles/ghat_descent.mat` (1370 s, 17.00 km = 3.01 flat + 12.00 descent at −6.98% avg w/ 12 hairpins + 1.99 flat, bundled `grade_x_m`/`grade_frac`) and `cycles/midc.mat` (ARAI AIS-137 / UNECE R83 low-power MIDC: 4×ECE-15 + EUDC-90, 1180 s, 10.54 km, 90 km/h max; D-7 urban-prefix overlap documented). JC08 dropped per D-5.
+- Fixed `simulink/scenario_sampler.m` for `split='test'`: deterministic fixed grade seeding (`rng(9000+seed)`) for rolling/mixed profiles and wired `ghat` grade lookup from `ghat_descent.mat`.
+- Added `simulink/write_eval_json.m`, `simulink/run_eval_list.m`, and `simulink/run_test_eval.m` (all writing `eval.json` provenance with weights SHA-256 + git SHA), plus `--split test` in `scripts/make_figures.py` (`reports/tables/test_metrics.csv`) and `scripts/update_e2_metrics.py` (`reports/tables/e2_metrics.csv`, seeded with budget-120 rows).
+- Ran B0–B3 baselines on T1–T5 in Simulink Rapid Accelerator (`data/eval/test_baselines/`, 61.5 s total, 0 NaNs). Verified stress regimes: T1 peak 1.47 C; T3 SOC 0.85 → 0.905 (into `f_soc` derating); T4 `T_b` 44 → 45.67 °C (into >45 °C penalty); mean returns B1 98.3, B3 98.1, B2 78.6, B0 −1.79.
+- Full test suite: **30/30 passed** (including MATLAB `test_limits_parity` and `test_qnet_parity`).
+
+**Next**
+- Batch-evaluate `[saad-agent]`'s incoming E2 ablation drops (`run_eval_list.m`) and update `reports/tables/e2_metrics.csv`.
+- Once final policy is frozen, evaluate once on dev + T1–T5 (`run_test_eval.m`), regenerate `reports/` via `make_figures.py`, and tag `m4-evals` / `m5-figures`.
+
+## 2026-10-11: v2 chosen for mid-sem; trimmed deck, speaker script, study guide (session 12)
+
+**Done**
+- Team picked **v2** as the mid-sem deck. Trimmed 48 → 42 slides: removed the V9 Simulink-video placeholder,
+  all of Act VII (Replay demo slot, bench rig, T1–T5 test cards, "four runs before 17 Nov"). Act cards now
+  name speakers instead of P1–P6 and minutes. Hypotheses slide no longer promises next steps.
+- Then cut to **27 slides / ~9 min** (target 8–10 min): dropped fork, stops, sources, gap, reqs, fbd, gears,
+  motor, blend, circuit, stress, worlds, hurdles, planning, score. Their explanations moved to the study
+  guide's appendix as backup for questions.
+- Then regrouped into **3 parts / 24 slides** to cut handoffs (no speaker names; team decides who presents):
+  I The problem (1–7), II How it works (8–17), III What we found (18–24). Three act cards replace six.
+- Expanded to **29 slides / ~10 min** with a proper literature section: restored sources, gap, requirements and
+  the K1–K7 self-score, and added a new `families` plate (plates-a.js): what each source family found, with
+  paper tags. Part I is now slides 1–11, II 12–21, III 22–29.
+- Final shape: **4 parts / 30 slides / ~10 min**: I The problem (1–11), II The physics (12–16), III The learning
+  (17–22, new act card), IV What we found (23–30). One script per part in `presentation/v2/script/`;
+  `SCRIPT.md` is the overview.
+- `presentation/v2/SCRIPT.md` (spoken script, ~9 min) and `presentation/v2/STUDY_GUIDE.md` (every slide's
+  picture explained with numbers and sources, RL + automotive crash courses, literature summary, training
+  pipeline, question bank). Slide stills in `presentation/v2/stills/` (headless Chrome, `?t=13`).
+
+**Next**
+- Rehearse with the script; swap speaker names in `index.html` act-card `data-sub` if the split changes.
+
+## 2026-10-09: presentation deck v5, the transforming car (session 11)
+
+**Done**
+- `presentation/v5/` (v3 and v4 untouched; the user rejected v4). 33 beats over 7 chapters. One real car mesh
+  (three.js example Ferrari, Draco-decoded and quantized into `assets/car.glb`, ~7.6 MB) is clipped into
+  ~70 armour plates with straight seams. Between beats the plates unlock, travel on hydraulic pistons,
+  ratchet round and lock into the next formation (car, explode, lift with drivetrain exposed, wall, helix,
+  halo, orbit, results columns sized from dev_metrics). Slow curved camera flights (3.8 s), cinema bars
+  during transformations, overlays arrive only after the metal settles. Synthesised WebAudio servo
+  whine and lock clanks.
+- Sets: black mirror studio (light strips power on) and the CC0 Zwartkops circuit (grounded skybox):
+  braking laps with live regen/friction kW from eq. 6, drift laps with slip angle, tyre smoke and skid
+  marks, and a lap replaying dev scenario 5010 speeds and the agent's u.
+- v1 SVG charts (matrix, motor, limits, derate, blend, stress, Q-net, planning) reused on glass cards.
+- Keys and URL flags: see `presentation/v5/README.md`.
+
+**Next**
+- Rehearse on the presentation laptop (heavier than v3; `q` / `?lite` drops the mirror and shadows).
+- The car is a visual stand-in; licence note in `presentation/v5/assets/CREDITS.md`.
+
+## 2026-10-09: presentation v4, cinematic automotive redesign
+
+**Done**
+- Added `presentation/v4/` as a separate, offline browser presentation. V3 is untouched.
+  Read the saved project memory and deck preferences; replaced the reused v2 plate story
+  with 38 authored scenes following braking energy through motion, EV anatomy, literature,
+  learning, implementation failures, dev evidence and next experiments.
+- Detailed Ferrari mesh as an explicitly illustrative visual surrogate, photographic CC0
+  Zwartkops circuit environment, reflective workshop, tyre smoke, wheel close-ups, separate
+  motor housing / coils / rotor / reduction, 96 illustrated cells and mechanical controller
+  boards. Shell and wheel transformations preserve the imported mesh's original rotations.
+- Explicit 7.5-second unlock / transform / settle choreography; presenter-controlled holds,
+  curved camera moves and component-specific shots, mechanical louvres, replay, pause,
+  notes, scene index, fullscreen, low-GPU mode and reduced-motion support.
+- Uses existing generated `deck_data.js`; results remain labelled development-set evidence.
+  Scenario 5010 uses complete, one-second held action traces. No MATLAB, training or T1–T5
+  evaluation was run. Bench rig and missing demo recordings are labelled pending.
+- Build and 3 content/timing/offline-independence checks pass. Dedicated headless Chrome
+  successfully loaded local file:// assets; all 38 scenes passed the 1600×900 content/overflow
+  sweep without browser errors. Inspected representative cover, circuit, anatomy, motor,
+  battery, literature, controller, results, action-trace and ending screenshots.
+- Live-motion check passed: navigation locks through the transformation, pause/resume
+  works, and both the driving and anatomy transitions settle into a hold after 7.5 seconds.
+
+**Next / limitations**
+- Rehearse GPU performance on the actual presentation laptop; Q disables shadows and
+  reflections and reduces resolution. V4 is real-time WebGL, not a path-traced film or CAD.
+- The imported car illustrates appearance only; its actual drivetrain is not our model.
+  Asset credits and licence files are in `presentation/v4/assets/`. The original credited
+  Sketchfab page is unavailable, so verify its exact reuse terms before public redistribution.
+- Existing missing Simulink recording, Replay demo and bench hardware remain pending.
+
+## 2026-10-09: presentation deck v3, 3D world (session 10, part 3)
+
+**Done**
+- `presentation/v3/`: one continuous three.js world instead of slides. Scroll, arrow keys or a clicker
+  move through 48 stations; the camera flies between them. Floating voxel island with a ghat road;
+  team cover over the orbiting island; a giant wheel end that dissects on scroll (tyre, rim, disc,
+  caliper, hub, rotor magnets, stator, 9:1 reduction, pack); test case T3 driven live with the real
+  vehicle and eq. 6 limit maths (HUD, `f` = friction only, discs glow, pack derates above 90 % SOC);
+  literature sources as cannon-es rigid bodies; leaderboard as cube towers; every v2 plate mapped onto
+  a 48×27 wall of cubes that assembles and dissects as you pass.
+- Build: `cd presentation/v3 && npm i && npm run build` (esbuild bundles three 0.169 + cannon-es into
+  `app.js`, committed so the deck runs offline from file://). v2 plates are reused via `MO.drawTo`.
+- Keys: ←/→ stations, `r` replay, `f` friction-only drive, `q` lite quality, `h` hide text.
+  URL: `?s=12` station, `?t=5` freeze time, `?lite` low GPU.
+
+**Next**
+- Rehearse on the presentation laptop; if it stutters, press `q` or open with `?lite`, or fall back to v2.
+
+## 2026-10-08: presentation deck v2, motion graphics (session 10, part 2)
+
+**Done**
+- `presentation/v2/`: 48 plates, Motion-as-Code style (docs/Motion-as-Code-Workflow-Guide.pdf). reveal.js only
+  navigates; `engine.js` draws each slide as a pure function of t on a 2D canvas, then a WebGL2 post chain
+  (bloom on saturated light only, chromatic aberration, grain, vignette; after pdoom-video, MIT) and a
+  blueprint-scanner wipe between slides. Look: cyanotype blueprint, volt yellow = recovered energy,
+  red = friction heat, cyan = battery/cold. Merriweather + Ubuntu.
+- New team cover (team as the drawing's parts list, names and roll numbers), project title sheet,
+  physics-driven plates (ghat energy counter, live blending sim, heat time-lapse), real Simulink replay of
+  dev scenario 5010 (`build_data.py` now exports `replay`), Thank-you ending.
+- Keys: `r` replays a plate; `?t=8` freezes every plate at 8 s.
+
+**Next**
+- V9 recording and Replay demo slots are placeholders. Rehearse on the presentation laptop (WebGL2 needed).
+
+## 2026-10-08: presentation deck v1 (session 10)
+
+**Done**
+- `presentation/`: offline reveal.js 5.1 deck (vendored, no CDN), 47 sheets over the 7 acts of the
+  playbook. Look: dark "engineering sheet" (graphite grid, title block, steel linework; brass =
+  recovered energy, ember = friction heat, volt = battery/cold). Merriweather headings, Ubuntu body,
+  Ubuntu Mono labels (user's choice). All visuals are hand-written inline SVG; minimal text per slide.
+- Numbers: `python presentation/build_data.py` (repo root, venv) writes `presentation/deck_data.js`
+  from config/*.json|yaml and reports/tables/dev_metrics.csv. `deck.js` draws limit/motor/stress
+  curves from the same equations as limits.py / reward.py. Hand-typed exceptions (from STATUS 6 Oct):
+  82.9 (k=0, 600k updates) and 71.5 (plain loss); each slide's SRC line says so.
+- Tagged `deck-v1`.
+
+**Next**
+- Placeholders: V9 Simulink recording slot, Replay live-demo slot. Team names for P3–P6 on the title.
+- Dark-styled figures from make_figures.py (the s5010 timeseries is a CSS-inverted PNG for now).
+- Build RegenDyna Replay (playbook §3).
+
+## 2026-10-06: feature-mismatch fix and Round 1 (session 9)
+
+**Done**
+- Log schema v2: `T_req_obs` (T_req at the interval start, what the policy sees); `make_state` uses
+  it. `policy_1hz` I_prev = true previous-second mean current from the SOC change. Python-vs-
+  Simulink action agreement 94% -> 100% (1610 braking steps). Round 0 regenerated (physics
+  identical, ΣE_rec 78947); v1 data in `data/raw/0_v1_schema/`, old runs `runs/v1_*`.
+- Baselines re-run on the rebuilt model: identical to v1 (B1 89.32, B3 88.82, B2 67.36, B0 -3.46).
+- `train_agent.py --data-root` so each seed's refresh data stays separate (`data/raw_s<seed>/`,
+  round 0 symlinked).
+
+**Results (20 dev scenarios, 3 seeds)**
+- Round 0 v2: Dyna k=5 75.0 (72.4 / 75.0 / 77.5), DQN k=0 71.5 (71.4 / 79.8 / 63.5). The input fix
+  did not raise returns; it made the Simulink numbers measure the trained policy.
+- Round 1 (30 eps per seed from each seed's own agent, eps 0.1): 70.9 / 72.3 / 73.3, slightly
+  worse. Seeds 1 and 2 failed the dT_b R² gate on the new split, so they trained with k=0; seed 0
+  planned (k=5) and still dropped (72.4 -> 70.9).
+
+**Diagnosis**
+- Q-values over the 11 actions in a typical braking state differ by ~2 on a total of ~26 and are
+  jagged (u=0.5: 27.1, u=0.6: 25.6, u=0.8: 27.2), while one second of u=1 vs u=0.6 is worth
+  ~0.1 reward. The action gap is below the net's fitting error, so the ranking is partly noise
+  -> timid, inconsistent u -> loses to B1. More data of the same kind (Round 1) does not fix it.
+- Candidate fix that keeps the Q-net shape (D11 parity): advantage learning (Bellemare et al.
+  2016), a loss change that widens the action gap. Needs a PRD changelog entry.
+
+**Advantage learning (α = 0.9, CQL kept, 3 seeds, Round 0, dev set)**
+- k=0 + AL 85.6 (85.0 / 88.1 / 83.8), η_rec 0.857. k=5 + AL 81.9 (80.1 / 81.9 / 83.8), η_rec
+  0.806. Plain k=5 75.0, plain k=0 71.5, B1 89.3, B3 88.8, B2 67.4. AL helped both arms
+  (+9% k=5, +20% k=0); best seed 88.1 is ~1 point under B1. Still 0-1/20 scenarios above B1.
+- Q-values at the reference state (r0_p10_s0005, t=78), seed 1: plain 21.7-23.1 jagged; AL
+  6.6-11.3 with u=1 clearly on top.
+- With AL, planning HURTS (k=5 < k=0 by ~4). This reverses session 8's "+5% from planning",
+  which was measured with the weaker plain loss. Likely cause (unverified): AL amplifies small
+  action-value differences, including world-model reward errors; e.g. the WM keeps predicting
+  more E_rec as u rises past the regen-torque cap when T_req >> T_rg_max.
+
+**Why planning hurts with AL: investigated, not solved**
+- Ruled out (measured on validation): WM energy error past the regen cap (limit binds in 4% of
+  braking rows, invented energy 0.001 reward/step); sampling-noise bias in imagined rewards
+  (~0.002, u-independent); WM reward at braking onsets (matches real for every u).
+- Observed: k=5+AL starts braking events timidly (mean onset u 0.76 vs 0.90 for k=0+AL), and the
+  raw-std rollout cut-off fires on 59% of u=1 braking steps vs 22-26% at u=0-0.3.
+- Tried a relative cut-off (C5): worse (76.5, one seed diverged). Reverted. Open: CQL on real
+  data only vs AL on all updates may make imagined (no-CQL) values drift; untested.
+
+**Decisive test: is it imagination or the update count?** k=5 does 600k gradient updates per
+round (100k real + 500k imagined); k=0 does 100k. k=0 + AL with 600k real-data updates:
+83.9 / 82.4 / 82.5 = **82.9**, vs 85.6 at 100k and 81.9 for k=5. So ~2.7 of the 3.7-point gap
+comes from the extra updates alone (over-training on fixed data with CQL + AL; onset u drifts
+0.90 -> 0.86), and only ~1.0 from the imagined data itself, which is within seed spread (80-84).
+Imagined rollouts are also short (mean 7.1 s, 2.7 braking s per drive). Planning is not
+actively harmful; it doesn't add enough to pay for the extra updates. Fair comparison for H1:
+equal total update budget (e.g. k=5 with ~17k real updates, or early stopping), not yet run.
+
+**FROZEN for the 10 Oct presentation (decided 6 Oct evening)**
+- Agent: `runs/r0_k0_cql_al0.9_s{0,1,2}` (k=0, CQL on, advantage learning α=0.9, Round 0 data,
+  schema v2). Dev return 85.6 (85.0 / 88.1 / 83.8), η_rec 0.857. B1 89.3, B3 88.8, B2 67.4.
+- Figures/tables: `reports/` via `make_figures.py` (agents: k=0+AL, k=5+AL).
+- Known weakness shown in `dev_timeseries_s5010.png`: cold battery (17 °C), agent holds u=0.7 where
+  B1/B3 use 1.0; the charge rate stays under 0.5C, so the backing-off buys nothing.
+- H1 (planning helps) NOT supported at present. H2 (beat B3) not met on the dev set.
+
+**Next (after the presentation)**
+- [ ] Why imagination hurts: try CQL on imagined updates with AL, or k=1; check imagined value drift.
+- [ ] Team sign-off: C1-C4 (C5 rejected). H4 feasibility.
+- [ ] MIDC + ghat cycles, then the frozen policy on T1-T5.
+
+## 2026-10-05: first end-to-end results in Simulink (session 8)
+
+Goal: something presentable by 10 Oct. All numbers below come from `scripts/make_figures.py`
+on Simulink logs (dev set = scenario seeds 5001-5020, training distribution, NOT T1-T5).
+
+**Done**
+- `export/export_weights.py` + `simulink/qnet_parity.m`: the qnet parity test is real now and
+  passes (MATLAB vs torch, 1000 states, 1e-5). No longer skipped when MATLAB is installed.
+- `simulink/run_eval.m`: every policy on identical dev scenarios -> `data/eval/<name>/`.
+  `run_batch.m` takes a `qnetMat` arg for refresh rounds (policy 20, refresh_eps from train.yaml).
+- `eval/metrics.py` (`episode_metrics`, all PRD 14.1 metrics; D uses total-current C-rate).
+- `scripts/make_figures.py`: summary table, 6-panel bars, time-series overlay, Q-stability plot
+  -> `reports/`.
+- Pending spec changes (user approved, team sign-off needed), see `docs/PRD_CHANGELOG.md`:
+  C1 CQL α=1 (plain DQN diverged: max-Q 1194 vs return scale 7.7); C2 deficit counted only
+  while T_req > 50 N·m (Round 0 regenerated, old data in `data/raw/0_old_deficit/`); C3 B3
+  compiled into `policy_1hz` with predicted deficit 0 (old B3 was B1 in disguise).
+- Train/deploy check: rebuilding states from the agent's own Simulink logs with Python's
+  `make_state`, the Q-net picks the same action on 99.4% of braking steps. The T_req-mean vs
+  instantaneous and I_prev mismatches exist but barely matter.
+
+**Results (Round 0, 3 seeds, 20 dev scenarios, CQL on real-data updates only)**
+Return: Dyna k=5 79.0 (77.7 / 80.3 / 79.0), DQN k=0 71.1 (67.9 / 80.9 / 64.6), B1 89.3,
+B3 88.8, B2 67.4, B0 -3.5. η_rec: Dyna 0.785, k=0 0.753, B1 0.885, B2 0.654.
+So: planning +11% over model-free on the same data with much lower seed spread; both beat the
+production-like B2; neither beats B1/B3 yet. Table + figures: `reports/` (make_figures.py).
+- First k=5 attempt applied CQL to planning batches too: each seed collapsed onto one arbitrary
+  action (77.6 / 34.5 / 14.1). Fixed in `dyna_dqn.py` (`update(..., cql=False)` for D_model).
+- Round 1 (30 eps, policy 20 eps 0.1, seeds 121-150, from the first seed-0 agent) collected in
+  `data/raw/1/`. Its retrain failed the dT_b R² gate (0.942): 99% of the error is ONE val
+  episode (r0_p11_s0055, hottest in the data, T_b 50 °C) that the new split moved out of
+  train. The gate correctly disabled planning; not re-rolled. Shows the WM can't extrapolate
+  to the hottest regime, which is where T3/T4 live.
+
+**Main failure mode now: Simulink/Python feature mismatch.** For k=5 agents, rebuilding states
+from their own Simulink logs, Python's Q-net agrees with Simulink on only ~94% of braking steps
+(99.4% for k=0). The agent flips u between 0 and 0.7-1 every second in gentle braking (~4% of
+braking steps), costing energy, chatter and deficit. Cause: T_req is the mean over the coming
+second in the logs (the policy can't observe that at t) but instantaneous in Simulink, and
+I_prev is the previous-second mean vs an instantaneous sample.
+
+**Findings for the team**
+- H4 (deficit > 5% in < 0.5% of braking steps) looks unreachable for ANY policy: B0
+  (friction only) is at 13.4%, B1 at 3.8%. The 0.15 s friction lag at onsets causes it.
+- On the training distribution B3 ≈ B1 (88.8 vs 89.3): there is little room to beat
+  max-regen except in hot/descent cases. T3/T4 are where H2 will be decided.
+
+**Next (toward 10 Oct)**
+- [ ] Fix the feature mismatch: log T_req at the interval START (what the policy sees) and give
+      policy_1hz a true previous-second mean current (e.g. from SOC difference x 3600 x q_nom).
+      Bump LOG_SCHEMA_VERSION if a column changes; regenerate Round 0; retrain 3 seeds.
+- [ ] Then Round 1 from the fixed k=5 agent; Round 2.
+- [ ] Team sign-off on PRD_CHANGELOG C1-C3; H4 feasibility (friction lag).
+- [ ] T1-T5 needs MIDC + ghat cycles (still missing).
+
 ## 2026-10-04: log-variance investigation (session 7)
 
 **Found and fixed**

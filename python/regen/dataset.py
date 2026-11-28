@@ -11,13 +11,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-LOG_SCHEMA_VERSION = 1
+LOG_SCHEMA_VERSION = 2   # v2: + T_req_obs (2026-10-06)
 
 # column -> unit, exactly PRD section 7.10. Order is not significant.
 LOG_COLUMNS = {
     "t": "s", "v": "m/s", "v_next": "m/s",
     "grade": "%", "grade_ahead": "%", "T_amb": "degC",
-    "T_req": "N*m", "P_trac": "W", "braking": "bool",
+    "T_req": "N*m", "T_req_obs": "N*m", "P_trac": "W", "braking": "bool",
     "SOC": "-", "T_b": "degC", "V1": "V",
     "T_rg_max": "N*m", "u_cmd": "-", "u_eff": "-",
     "E_rec": "Wh", "E_out": "Wh", "E_brake": "Wh",

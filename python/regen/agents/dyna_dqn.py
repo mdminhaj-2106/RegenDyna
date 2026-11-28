@@ -19,8 +19,10 @@ import numpy as np
 import torch
 from torch import nn
 
-from ..models.qnet import QNet, masked_q
-from ..normalize import N_ACTIONS, N_STATE
+from ..models.qnet import QNet, braking_mask, masked_q
+from ..normalize import N_ACTIONS, N_STATE, STATE_FEATURES
+
+BRAKING_IDX = STATE_FEATURES.index("braking")   # raw 0/1 flag, never z-scored
 
 
 class ReplayBuffer:
@@ -53,7 +55,8 @@ class ReplayBuffer:
 class DynaDQN:
     """Hand-written Deep Dyna-Q, Double DQN (D10). No RL framework (PRD 15.1)."""
 
-    def __init__(self, train_cfg: dict, seed: int = 0, device: str = "cpu", use_cql: bool = False):
+    def __init__(self, train_cfg: dict, seed: int = 0, device: str = "cpu", use_cql: bool = False,
+                 al_alpha: float = 0.0):
         torch.manual_seed(seed)
         self.device = device
         hidden = tuple(train_cfg["qnet_hidden"])
@@ -69,6 +72,10 @@ class DynaDQN:
         self.batch_size = train_cfg["batch"]
         self.use_cql = use_cql
         self.cql_alpha = train_cfg.get("cql_alpha_fallback", 1.0)
+        # Advantage learning (Bellemare et al. 2016): y -= al_alpha * (max_a Qbar(s,a) - Qbar(s,a)).
+        # Widens the action gap ~1/(1-al_alpha)x without changing the Q-net shape (D11 parity).
+        # PRD_CHANGELOG C4. 0 = plain Double DQN.
+        self.al_alpha = al_alpha
         self.rng = np.random.default_rng(seed)
         self.model_buffer = ReplayBuffer(train_cfg["model_buffer_capacity"])
 
@@ -77,15 +84,22 @@ class DynaDQN:
         t = lambda x, dt: torch.as_tensor(x, dtype=dt, device=self.device)  # noqa: E731
         return t(s, torch.float32), t(a, torch.int64), t(r, torch.float32), t(s2, torch.float32), t(mask2, torch.bool)
 
-    def update(self, batch) -> float:
+    def update(self, batch, cql: bool = True) -> float:
+        """cql=False for planning batches: D_model is the agent's own (eps-greedy) rollouts, so the CQL
+        penalty there would keep boosting whatever action is currently greedy (seen: each seed locked
+        onto a different arbitrary u). Conservatism belongs on the fixed real data only."""
         s, a, r, s2, mask2 = self._to_tensors(batch)
         with torch.no_grad():
             a_star = masked_q(self.q(s2), mask2).argmax(dim=1)                 # online net SELECTS
             y = r + self.gamma * masked_q(self.q_target(s2), mask2).gather(1, a_star.unsqueeze(1)).squeeze(1)
+            if self.al_alpha > 0:
+                qt_s = masked_q(self.q_target(s), braking_mask(s[:, BRAKING_IDX] > 0.5))
+                gap = qt_s.max(dim=1).values - qt_s.gather(1, a.unsqueeze(1)).squeeze(1)
+                y = y - self.al_alpha * gap
         q_all = self.q(s)
         q_sa = q_all.gather(1, a.unsqueeze(1)).squeeze(1)
         loss = nn.functional.huber_loss(q_sa, y, delta=self.huber_delta)
-        if self.use_cql:
+        if self.use_cql and cql:
             loss = loss + self.cql_alpha * (torch.logsumexp(q_all, dim=1) - q_sa).mean()
         self.opt.zero_grad()
         loss.backward()
@@ -141,7 +155,7 @@ class DynaDQN:
             self.update(real_sample_fn(self.batch_size, self.rng))
             for _ in range(self.k):
                 if len(self.model_buffer) >= self.batch_size:
-                    self.update(self.model_buffer.sample(self.batch_size, self.rng))
+                    self.update(self.model_buffer.sample(self.batch_size, self.rng), cql=False)
             if probe_states is not None and n % log_every == 0:
                 diverged, mean_max_q = self.check_divergence(probe_states, probe_return_scale or 1.0)
                 if on_probe is not None:
