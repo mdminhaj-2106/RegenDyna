@@ -57,3 +57,53 @@ awaiting team sign-off.
 - **Result:** worse. k=5 + AL with the relative cut-off: 73.9 / 86.3 / 69.3 (mean 76.5) vs 81.9 with
   raw std; seed 0's Q diverged downward (mean max-Q −372); braking onsets got more timid (mean
   onset u 0.61). Reverted to raw std. The cut-off skew is real but is not the main reason planning hurts.
+
+---
+
+## Sprint decisions (2026-11-28, coordinated in GitHub Issue #1)
+
+### D-1 (2026-11-28): C1–C4 approved as implemented. Approved
+- C1 (CQL α=1 on `D_real` only), C2 (braking-only deficit `T_req > 50 N·m`), C3 (B3 compiled with
+  predicted deficit 0), and C4 (advantage learning α=0.9) are approved for the final sprint.
+
+### D-2 (2026-11-28): H1 reported under both protocols. Approved
+- Report both (a) PRD as written (100k real updates + k planning) and (b) equal total gradient
+  budget (`k=5` with `100k / 6 = 16,666` real updates + `83,330` imagined updates = 100k total) to
+  isolate the 6× over-training confound. H1 verdict is evaluated on held-out T1–T5 (`e2_test_metrics.csv`)
+  with dev returns (`e2_metrics.csv`) as supporting evidence.
+
+### D-3 (2026-11-28): Calibration gate post-hoc width recalibration. Approved
+- Keep `fit_sigma_scale` (fit on the training split so validation stays honest) and report it
+  explicitly as a post-hoc recalibration alongside per-output z-spreads.
+
+### D-4 (2026-11-28): H4 reported as measured miss. Approved
+- Report H4 (`deficit > 5%` in `< 0.5%` of braking steps) honestly as a measured miss, citing B0
+  friction-only (13.4% on dev, 10.6% on test) as the physical floor caused by the 0.15 s friction-lag
+  actuator transient.
+
+### D-5 (2026-11-28): Drop JC08 from training sampler. Approved
+- `jc08_raw.pdf` was a test-procedure regulation rather than a speed trace; training uses the 4
+  sourced cycles (`WLTP_Class3`, `UDDS`, `HWFET`, `NEDC`).
+
+### D-6 (2026-11-28): Scope adjustments for final sprint. Approved
+- Round 2 is stretch only (PRD §16 minimum tier item 1); E2 covers full budgets `{20, 40, 80, 120}`
+  × `k ∈ {0, 5}` × seeds `{0, 1, 2}` plus the 3 equal-budget `k=5 @ 120` arms (`k=1` dropped per §16).
+
+### D-7 (2026-11-28): Exact AIS-137 MIDC kept for T2 and T5. Approved
+- `cycles/midc.mat` implements ARAI AIS-137 / UNECE Reg 83 low-power MIDC (4 × ECE-15 urban + 400 s
+  EUDC-90 capped at 90 km/h). Its 0–780 s urban prefix shares the ECE-15 speed profile with training
+  `nedc.mat`; T2 (38 °C, SOC 0.70) and T5 (8 °C, SOC 0.50 rolling) evaluate unseen thermal/SOC/grade
+  regimes on a partly seen speed trace, while T1, T3 (`ghat_descent`), and T4 are strictly unseen traces.
+
+### D-8 (2026-11-28): Policy freeze rule and locked choice (`m3-policy-frozen`). Locked
+- **Rule (dev-only, prior to any agent T1–T5 run):** pick the config with the highest mean dev
+  return over 3 seeds among `{k=0 @ 120, k=5 @ 120 PRD, k=5 @ 120 equal-budget}`; export median seed
+  as the single headline policy and evaluate all 3 seeds on T1–T5 for mean ± std.
+- **Dev results (20 dev scenarios 5001–5020, CQL + AL 0.9):**
+  - `k=0 @ 120` (`r0_k0_cql_al0.9_s{0,1,2}`): 84.97 / 88.10 / 83.85 → **85.64 ± 2.20** (**WINNER**; median = **seed 0**)
+  - `k=5 eq @ 120` (`e2_b120_k5_eq_s{0,1,2}`): 85.82 / 85.24 / 84.19 → **85.08 ± 0.83** (secondary arm)
+  - `k=5 PRD @ 120` (`r0_k5_cql_al0.9_s{0,1,2}`): 80.13 / 81.89 / 83.78 → **81.93 ± 1.82** (secondary arm)
+- **Frozen weights SHA-256 (committed before T1–T5 evaluation):**
+  - `r0_k0_cql_al0.9_s0/qnet_weights.mat` (headline median): `4dd418335ac12449cac4480d1d7db62686bf55b98751e63bd78ce6b647daa231`
+  - `r0_k0_cql_al0.9_s1/qnet_weights.mat`: `902af12460f63a1694806ed5adaa4ef63b3eff05cea86b6887fafd46d9224df9`
+  - `r0_k0_cql_al0.9_s2/qnet_weights.mat`: `3ffe5c6174c41b8eb8de504b535782d952a0538fd382bd4db2196b3774d83246`
