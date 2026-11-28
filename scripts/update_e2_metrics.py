@@ -1,8 +1,9 @@
 """Build reports/tables/e2_metrics.csv (dev) and e2_test_metrics.csv (T1-T5) from Simulink logs.
 
-Columns: budget,k,equal_budget,seed,return
+Columns: budget,k,k_eff,equal_budget,seed,return
   - e2_metrics.csv      : mean dev return over seeds 5001-5020 (from data/eval/dev_*)
   - e2_test_metrics.csv : mean test return over T1-T5 (from data/eval/test_*)
+  - k_eff               : effective planning ratio from run.json (0 when PRD 10.3 gates fail)
 
 Reads:
   - Frozen budget-120 runs: r0_k{0,5}_cql_al0.9_s{0,1,2}
@@ -62,10 +63,12 @@ def collect_rows(eval_root: Path, runs_root: Path, split: str) -> pd.DataFrame:
         else:
             continue
 
+        k_eff = k
         rj = runs_root / run_name / "run.json"
         if rj.is_file():
             meta = json.loads(rj.read_text())
             k = int(meta.get("k_requested", k))
+            k_eff = int(meta.get("k_effective", k))
             seed = int(meta.get("seed", seed))
 
         ret, n_eps = mean_return(eval_dir, pq_glob)
@@ -79,12 +82,13 @@ def collect_rows(eval_root: Path, runs_root: Path, split: str) -> pd.DataFrame:
         rows.append({
             "budget": budget,
             "k": k,
+            "k_eff": k_eff,
             "equal_budget": eq,
             "seed": seed,
             "return": round(ret, 4),
         })
 
-    df = pd.DataFrame(rows, columns=["budget", "k", "equal_budget", "seed", "return"])
+    df = pd.DataFrame(rows, columns=["budget", "k", "k_eff", "equal_budget", "seed", "return"])
     if len(df):
         df = df.sort_values(["budget", "k", "equal_budget", "seed"]).reset_index(drop=True)
     return df

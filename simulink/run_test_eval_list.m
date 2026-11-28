@@ -34,12 +34,14 @@ for i = 1:numel(items)
     it = char(items{i});
     if isfolder(it)
         matPath = fullfile(it, 'qnet_weights.mat');
-        [~, runName] = fileparts(strip(it, 'right', filesep));
+        [~, nm, ext] = fileparts(strip(it, 'right', filesep));
+        runName = [nm ext];
     else
         matPath = it;
         [parentDir, stem] = fileparts(it);
         if strcmp(stem, 'qnet_weights')
-            [~, runName] = fileparts(parentDir);
+            [~, nm, ext] = fileparts(strip(parentDir, 'right', filesep));
+            runName = [nm ext];
         else
             runName = stem;
         end
