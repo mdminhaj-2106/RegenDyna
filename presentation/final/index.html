@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RegenDyna · final presentation</title>
+<link rel="stylesheet" href="../vendor/reveal/reset.css">
+<link rel="stylesheet" href="../vendor/reveal/reveal.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Final (end-sem) deck. Numbers come from ../deck_data.js (configs, replay) and final_data.js
+     (build_final.py ← reports/tables from make_figures.py). Charts are computed in charts.js. -->
+<div class="reveal"><div class="slides">
+
+<!-- ============================================================ OPENING -->
+<section class="cover" data-part="">
+  <div>
+    <div class="kick"><b>ME3106</b> Automotive Technology · IIT Patna · final presentation · 2026</div>
+    <h1>Regen<span>Dyna</span></h1>
+    <p class="lead" style="margin-top:28px;max-width:1350px">A model-based reinforcement-learning controller that decides, every second of braking, how much of the stop the motor recovers and how much the friction pads burn as heat.</p>
+  </div>
+  <div class="team">
+    <div>Anjney Lawaniya<span>2402CS11</span></div><div>Sanskar Agrawal<span>2401CS11</span></div><div>Mohd Minhaj Uddin<span>2401CS39</span></div>
+    <div>Manda Saad<span>2401AI28</span></div><div>Krish Kumar<span>2401CS83</span></div><div>Ravi Kumar<span>2401AI51</span></div>
+  </div>
+  <aside class="notes">Introduce the team. One sentence: we learn the regen/friction split, once per second.</aside>
+</section>
+
+<section data-part="">
+  <div class="kick">In one slide</div>
+  <h2>Every braking second, one knob <span class="v">u</span>: the motor's share of the stop. Friction does the rest, so the car always stops the same way.</h2>
+  <div class="body"><div class="g g4" style="flex:0 0 auto">
+    <div class="card v"><span class="tag">DECISION</span><div class="stat"><div class="n">11<small>levels</small></div><div class="l">u ∈ {0, 0.1, …, 1.0}, chosen at 1 Hz while braking</div></div></div>
+    <div class="card c"><span class="tag">WHAT IT SEES</span><div class="stat c"><div class="n">11<small>inputs</small></div><div class="l">speed, brake request, grade ahead, SOC, battery temperature, regen headroom…</div></div></div>
+    <div class="card h"><span class="tag">WHAT IT TRADES</span><div class="stat h"><div class="n">1 + 4</div><div class="l">one gain (energy recovered) against four costs: C-rate stress, heat, chatter, deficit</div></div></div>
+    <div class="card"><span class="tag">HOW IT LEARNS</span><div class="stat w"><div class="n">Dyna-Q</div><div class="l">Double DQN + a 5-model battery world model for imagined practice</div></div></div>
+  </div>
+  <div class="g g3" style="margin-top:30px">
+    <div class="col"><h3>Why it's hard</h3><p class="small">Regen now heats and fills the pack, which <b class="h">lowers the limit later</b>. A one-second rule can't see that, so it's a sequential decision problem.</p></div>
+    <div class="col"><h3>Why model-based</h3><p class="small">Each Simulink episode is expensive. We learn the <b class="c">battery's response only</b> and replay real road data, so the model has little to get wrong.</p></div>
+    <div class="col"><h3>How we judge it</h3><p class="small">Against <b>four baselines</b>, including a one-step optimiser of the same reward (B3), on <b class="v">held-out drive cycles</b>: four hypotheses H1–H4, misses reported as misses.</p></div>
+  </div></div>
+</section>
+
+<section data-part="">
+  <div class="kick">Roadmap</div>
+  <h2>Six parts: from where braking energy goes to what the held-out tests say.</h2>
+  <div class="body"><div class="g g3">
+    <div class="card"><span class="tag">I · THE PROBLEM</span><h3>Braking energy, literature, the gap</h3><p class="small">Ghat descent energy, the heat-or-charge split, 26 sources scored on K1–K7, requirements R1–R5.</p></div>
+    <div class="card"><span class="tag">II · THE PHYSICS</span><h3>Vehicle, limits, battery, safety</h3><p class="small">Eq. 6 regen limit, SOC/temperature derating, 1-RC battery + thermal model, the safety layer, Simulink.</p></div>
+    <div class="card"><span class="tag">III · THE LEARNING</span><h3>MDP, reward, Dyna-Q</h3><p class="small">State and action, five-term reward, Double DQN with masking, the factored world model and its gates.</p></div>
+    <div class="card"><span class="tag">IV · WHAT BROKE</span><h3>Six failures, each found by measuring</h3><p class="small">Q-value blow-up → CQL, action gap → advantage learning, planning vs update count.</p></div>
+    <div class="card v"><span class="tag">V · RESULTS</span><h3>Dev set, data budget, held-out tests</h3><p class="small">Leaderboard, trade-offs, replay, E2 data-budget curve, T1–T5, H1–H4 verdicts.</p></div>
+    <div class="card"><span class="tag">VI · CLOSE</span><h3>Limits and next steps</h3><p class="small">What we'd change, what the numbers do and don't show, reproducibility.</p></div>
+  </div></div>
+</section>
+
+<!-- ============================================================ I · PROBLEM -->
+<section class="act" data-part="I · THE PROBLEM">
+  <div class="num">I</div><div class="kick"><b>Part I</b></div>
+  <h1>The problem</h1><p class="sub">Where braking energy goes, and what 26 published sources leave out.</p>
+  <ol><li>ghat energy</li><li>heat or charge</li><li>the chain</li><li>literature</li><li>K1–K7</li><li>gap → R1–R5</li></ol>
+</section>
+
+<section data-part="I · THE PROBLEM">
+  <div class="kick">Where the energy is</div>
+  <h2>One 12 km ghat descent releases as much energy as <span class="v">59 city stops</span>: hills are where the split matters.</h2>
+  <div class="body"><div class="g g-64">
+    <div class="col">
+      <div class="g g2" style="flex:0 0 auto">
+        <div class="card v"><span class="tag">GHAT · 12 km at −7 %</span><div class="stat"><div class="n">3.66<small>kWh</small></div><div class="l">m·g·Δh = 1600 × 9.81 × 840 m = 13.2 MJ: <b>9.1 %</b> of a 40 kWh pack</div></div></div>
+        <div class="card"><span class="tag">CITY STOP · from 60 km/h</span><div class="stat w"><div class="n">62<small>Wh</small></div><div class="l">½·m·v² = ½ × 1600 × 16.7² = 222 kJ</div></div></div>
+      </div>
+      <div class="card fill"><h3>Five forces on the 7 % slope at 60 km/h</h3>
+        <table class="t dense"><tr><th>force</th><th>expression</th><th class="n">value</th></tr>
+          <tr><td class="c">gravity along road</td><td class="mono">m·g·sin θ</td><td class="n">1 096 N</td></tr>
+          <tr><td>rolling</td><td class="mono">C<sub>rr</sub>·m·g</td><td class="n">157 N</td></tr>
+          <tr><td>aero drag</td><td class="mono">½ρC<sub>d</sub>A·v²</td><td class="n">115 N</td></tr>
+          <tr><td class="h">brake (regen + friction)</td><td class="mono">whatever holds speed</td><td class="n">≈ 824 N</td></tr></table>
+        <p class="tiny" style="margin-top:12px">Gravity is ~10× drag on the descent, so the brakes, not the air, must absorb it.</p></div>
+    </div>
+    <div class="col">
+      <div class="card c fill"><span class="tag">THE CATCH</span><h3>The battery can't always take it</h3>
+        <ul class="small"><li>Starting at SOC 0.85, a 3.66 kWh descent pushes the pack <b>past 90 %</b>, where f<sub>SOC</sub> starts closing the regen window.</li>
+        <li>Charging at 1 C makes ~1 kW of I²R heat and the pack sheds only 25 W/K, so it <b>stays hot for an hour</b>.</li>
+        <li>So spending all the regen at the top of the hill can leave none for the hairpins at the bottom.</li></ul>
+        <p class="small" style="margin-top:auto">Test case <b class="v">T3</b> is exactly this descent: −7 %, 12 km, 30 °C, SOC 0.85.</p></div>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">config/vehicle.json · scenarios.yaml T3</span><span class="pg"></span></div>
+</section>
+
+<section data-part="I · THE PROBLEM">
+  <div class="kick">Heat or charge</div>
+  <h2>Two ways to stop one wheel. A hard-coded safety layer makes them add up to the <span class="v">same total</span> every time.</h2>
+  <div class="body"><div class="g g-37">
+    <div class="col">
+      <div class="card h"><span class="tag">FRICTION</span><p class="small">Caliper squeezes the disc and kinetic energy becomes heat: <b class="h">lost</b>. 0.15 s hydraulic lag. Always available, up to 5 000 N·m.</p></div>
+      <div class="card v"><span class="tag">REGEN</span><p class="small">The PMSM runs as a generator through the 9:1 reduction and the energy charges the pack: <b class="v">kept</b>. 0.02 s lag. Limited by motor, battery, SOC, temperature and speed.</p></div>
+      <div class="card"><span class="tag">THE SPLIT</span><p class="small">The driver asks for <span class="mono">T_req</span>. The policy picks u. The motor gets <span class="mono">min(u·T_req, T_rg,max)</span> and friction gets the <b>measured</b> remainder.</p></div>
+    </div>
+    <div class="figbox card"><svg class="chart" viewBox="0 0 1060 640" id="splitfig">
+      <defs><linearGradient id="gv" x1="0" x2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffb000"/></linearGradient></defs>
+      <g font-family="Ubuntu" font-size="24" fill="#b9cbe2">
+        <rect x="30" y="250" width="200" height="110" rx="14" fill="#0d2b4d" stroke="#2b527f"/><text x="130" y="296" text-anchor="middle" fill="#eef4fb" font-weight="700">DRIVER</text><text x="130" y="330" text-anchor="middle" font-family="Ubuntu Mono">T_req</text>
+        <path d="M230 305 H330" stroke="#7f9cc0" stroke-width="3" marker-end="url(#ar)"/>
+        <circle cx="400" cy="305" r="66" fill="#0a2340" stroke="#ffd23f" stroke-width="3"/><text x="400" y="298" text-anchor="middle" fill="#ffd23f" font-weight="700" font-size="34">u</text><text x="400" y="330" text-anchor="middle" font-size="19">policy, 1 Hz</text>
+        <path d="M466 290 C560 290 560 170 640 170" stroke="#ffd23f" stroke-width="4" fill="none" marker-end="url(#ar)"/>
+        <path d="M466 320 C560 320 560 440 640 440" stroke="#ff5a47" stroke-width="4" fill="none" marker-end="url(#ar)"/>
+        <rect x="650" y="110" width="360" height="120" rx="14" fill="#0d2b4d" stroke="#8a6f12"/><text x="672" y="152" fill="#ffd23f" font-weight="700">MOTOR (regen)</text><text x="672" y="190" font-family="Ubuntu Mono" font-size="22">min(u·T_req, T_rg,max)</text>
+        <rect x="650" y="380" width="360" height="120" rx="14" fill="#0d2b4d" stroke="#7a2219"/><text x="672" y="422" fill="#ff5a47" font-weight="700">CALIPER (friction)</text><text x="672" y="460" font-family="Ubuntu Mono" font-size="22">T_req − T_regen,measured</text>
+        <path d="M830 230 V380" stroke="#45d3ff" stroke-width="2.5" stroke-dasharray="6 6" marker-end="url(#ar)"/><text x="846" y="312" fill="#45d3ff" font-size="20">measured regen</text>
+        <text x="30" y="590" font-size="22" fill="#7f9cc0">Total = T_req for every u, so speed traces are identical across policies and comparisons are fair (K5 / R3).</text>
+      </g>
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7f9cc0"/></marker></defs>
+    </svg></div>
+  </div></div>
+  <div class="foot"><span class="src">simulink/build_model.m · PRD D6 · vehicle.json lags</span><span class="pg"></span></div>
+</section>
+
+<section data-part="I · THE PROBLEM">
+  <div class="kick">Why this is a sequential problem</div>
+  <h2>Today's regen sets tomorrow's limit. Heat goes in fast and leaves over <span class="h">80 minutes</span>.</h2>
+  <div class="body"><div class="g g-64">
+    <div class="col">
+      <div class="flow" style="flex:0 0 auto">
+        <div class="st"><h3 class="v">Regen hard now</h3><p>high charge current → more Wh, more I²R</p></div><div class="ar">→</div>
+        <div class="st"><h3 class="h">Pack heats &amp; fills</h3><p>T<sub>b</sub> ↑ (τ = 80 min), SOC ↑</p></div><div class="ar">→</div>
+        <div class="st"><h3 class="c">Less regen later</h3><p>f<sub>T</sub>, f<sub>SOC</sub> ↓, stress weight g(T) ↑</p></div>
+      </div>
+      <div class="card fill figbox"><svg class="chart" data-chart="heat" viewBox="0 0 1000 470"></svg></div>
+    </div>
+    <div class="col">
+      <div class="card"><span class="tag">LUMPED THERMAL MODEL</span><div class="eq h" style="font-size:27px">C<sub>th</sub>·dT<sub>b</sub>/dt = I²R<sub>0</sub>(T) − hA·(T<sub>b</sub> − T<sub>amb</sub>)</div>
+        <p class="small" style="margin-top:14px">C<sub>th</sub> = 120 kJ/K, hA = 25 W/K, R<sub>0</sub> = 0.08 Ω at 25 °C. At 1 C (113 A): I²R<sub>0</sub> ≈ 1.0 kW in, 25 W/K out.</p></div>
+      <div class="card v fill"><span class="tag">SO WE NEED LOOK-AHEAD</span><p class="small">A one-second optimiser (our B3) maximises this second's reward. With γ = 0.99 the agent values about <b>100 s ahead</b>, long enough to see a descent or a heat build-up coming. Whether that pays off is hypothesis <b class="v">H2</b>.</p></div>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">config/vehicle.json battery · PRD D2, D4</span><span class="pg"></span></div>
+</section>
+
+<section data-part="I · THE PROBLEM">
+  <div class="kick">Literature · 26 sources, four families</div>
+  <h2>Rules are safe but blind to the battery. Learning adapts, but is data-hungry and drops the safety guarantee.</h2>
+  <div class="body"><div class="g g4">
+    <div class="card"><span class="tag">A · REVIEWS (5)</span><ul class="small tight"><li>A1, A4: deep RL is data- and compute-hungry</li><li>A3: safety and sim-to-real are open</li><li>A2, A5: battery stress is left out of the objective</li></ul><p class="tiny" style="margin-top:14px">→ world model (R4), stress in reward (R2)</p></div>
+    <div class="card"><span class="tag">B · CLASSICAL / MPC (8)</span><ul class="small tight"><li>B1: industry rule, regen to limit, friction rest</li><li>B2, B4: fuzzy and game-theory splits, per event, no look-ahead</li><li>B5: MPC, short horizon, heavy online compute</li></ul><p class="tiny" style="margin-top:14px">→ look-ahead (R1), keep a rule safety layer (R3)</p></div>
+    <div class="card v"><span class="tag">C · LEARNING (6)</span><ul class="small tight"><li>C1 (SAC) penalises ageing: closest to us</li><li>C2, C3 (TD3, DDPG) see only speed and SOC</li><li>None has battery temperature, data cost or unseen tests</li></ul><p class="tiny" style="margin-top:14px">→ what we add: K1, K4, K6</p></div>
+    <div class="card"><span class="tag">D · INDUSTRY / BATTERY (7)</span><ul class="small tight"><li>D1: Tesla limits regen when cold or full</li><li>D2: Bosch guarantees driver braking</li><li>D5, D6: regen pulses heat the pack and plate lithium</li></ul><p class="tiny" style="margin-top:14px">→ the controller must see T<sub>b</sub> and SOC</p></div>
+  </div></div>
+  <div class="foot"><span class="src">docs/Literature_review.pdf §2, §5</span><span class="pg"></span></div>
+</section>
+
+<section data-part="I · THE PROBLEM">
+  <div class="kick">Literature · scored on seven criteria</div>
+  <h2>Of 13 controller papers, <span class="h">none</span> meets K1, K3, K4 or K6: battery temperature, look-ahead, data cost, unseen tests.</h2>
+  <div class="body"><div class="g g-64">
+    <div class="card figbox" style="padding:18px 22px"><svg class="chart" id="matrix" viewBox="0 0 1000 620"></svg></div>
+    <div class="col">
+      <table class="t dense">
+        <tr><th>K</th><th>criterion: "yes" when the paper…</th></tr>
+        <tr><td class="v mono">K1</td><td>feeds battery temperature to the controller</td></tr>
+        <tr><td class="v mono">K2</td><td>penalises ageing / C-rate / heat in its objective</td></tr>
+        <tr><td class="v mono">K3</td><td>accounts for how regen now changes later limits</td></tr>
+        <tr><td class="v mono">K4</td><td>reports how much training data it needed</td></tr>
+        <tr><td class="v mono">K5</td><td>has a non-learned layer that guarantees braking</td></tr>
+        <tr><td class="v mono">K6</td><td>tests on drive cycles not used in training</td></tr>
+        <tr><td class="v mono">K7</td><td>beats a same-goal controller without look-ahead</td></tr>
+      </table>
+      <p class="tiny">Scored: B1–B7, C1–C6. Reviews, B8 and industry sources are not controllers. "None" means none in our review of 26.</p>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">Literature review §3 comparison matrix</span><span class="pg"></span></div>
+</section>
+
+<section data-part="I · THE PROBLEM">
+  <div class="kick">Gap → requirements → problem statement</div>
+  <h2>Four empty columns become five requirements. R1–R4 define the controller, R5 defines the exam.</h2>
+  <div class="body"><div class="g g-64">
+    <table class="t">
+      <tr><th>req</th><th>requirement</th><th>from</th><th>evidence</th></tr>
+      <tr><td class="v mono">R1</td><td>Use battery temperature and charge; plan for later limits</td><td class="mono">K1 K3</td><td class="mono m">B1 B2 B4 D1 D5</td></tr>
+      <tr><td class="v mono">R2</td><td>Trade recovered energy against battery stress</td><td class="mono">K2</td><td class="mono m">A2 A5 D6</td></tr>
+      <tr><td class="v mono">R3</td><td>Never under-deliver the requested braking</td><td class="mono">K5</td><td class="mono m">A3 B7 D2</td></tr>
+      <tr><td class="v mono">R4</td><td>Learn from a small simulation budget</td><td class="mono">K4</td><td class="mono m">A1 A3 A4 A5 C1</td></tr>
+      <tr><td class="v mono">R5</td><td>Prove it on unseen driving against a one-step rival</td><td class="mono">K6 K7</td><td class="mono m">A1 A2 A3 B3</td></tr>
+    </table>
+    <div class="card v"><span class="tag">PROBLEM STATEMENT</span>
+      <p style="font-family:var(--h);font-size:30px;line-height:1.5">Learn a regen-share policy that <u>uses battery temperature and SOC to plan for later limits</u> <sup class="v">R1</sup>, <u>trades recovered energy against battery stress</u> <sup class="v">R2</sup>, <u>never reduces the braking delivered</u> <sup class="v">R3</sup>, and <u>learns from a small simulation budget</u> <sup class="v">R4</sup>.</p>
+      <p class="small m">R5 → the evaluation: held-out cycles T1–T5 vs the one-step optimiser B3.</p></div>
+  </div></div>
+  <div class="foot"><span class="src">Literature review §5, §6</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ II · PHYSICS -->
+<section class="act" data-part="II · THE PHYSICS">
+  <div class="num">II</div><div class="kick"><b>Part II</b></div>
+  <h1>The physics</h1><p class="sub">What the car, motor and battery allow, and the simulator that enforces it.</p>
+  <ol><li>architecture</li><li>vehicle</li><li>regen limit</li><li>derating</li><li>battery model</li><li>blending &amp; deficit</li><li>Simulink &amp; checks</li></ol>
+</section>
+
+<section data-part="II · THE PHYSICS">
+  <div class="kick">System architecture · decision D1</div>
+  <h2>Two worlds that only share files. Simulink makes the physics, Python learns from the logs.</h2>
+  <div class="body"><div class="g g-73">
+    <div class="card figbox"><svg class="chart" viewBox="0 0 1100 620">
+      <g font-family="Ubuntu" font-size="23" fill="#b9cbe2">
+        <rect x="20" y="20" width="440" height="580" rx="18" fill="#0a2340" stroke="#2b527f"/><text x="44" y="64" fill="#45d3ff" font-weight="700" font-size="26">MATLAB · Simulink (R2026b)</text>
+        <rect x="50" y="96" width="380" height="96" rx="12" fill="#0d2b4d" stroke="#2b527f"/><text x="70" y="136" fill="#eef4fb" font-weight="500">ev_regen.slx</text><text x="70" y="170" font-size="20">car + motor + battery · 10 ms · ode3</text>
+        <rect x="50" y="216" width="380" height="96" rx="12" fill="#0d2b4d" stroke="#2b527f"/><text x="70" y="256" fill="#eef4fb" font-weight="500">run_batch.m · run_eval.m</text><text x="70" y="290" font-size="20">whole episodes, Rapid Accelerator</text>
+        <rect x="50" y="336" width="380" height="96" rx="12" fill="#0d2b4d" stroke="#8a6f12"/><text x="70" y="376" fill="#ffd23f" font-weight="500">policy_block.m (D11)</text><text x="70" y="410" font-size="20">hand-written MLP forward pass, 1 Hz</text>
+        <rect x="50" y="456" width="380" height="96" rx="12" fill="#0d2b4d" stroke="#2b527f"/><text x="70" y="496" fill="#eef4fb" font-weight="500">limits.json · vehicle.json</text><text x="70" y="530" font-size="20">one config read by both sides (D3)</text>
+        <rect x="640" y="20" width="440" height="580" rx="18" fill="#0a2340" stroke="#2b527f"/><text x="664" y="64" fill="#ffd23f" font-weight="700" font-size="26">Python · PyTorch</text>
+        <rect x="670" y="96" width="380" height="96" rx="12" fill="#0d2b4d" stroke="#2b527f"/><text x="690" y="136" fill="#eef4fb" font-weight="500">dataset.py · reward.py</text><text x="690" y="170" font-size="20">schema v2 · re-score logs any time (D5)</text>
+        <rect x="670" y="216" width="380" height="96" rx="12" fill="#0d2b4d" stroke="#2b527f"/><text x="690" y="256" fill="#eef4fb" font-weight="500">ensemble.py · dream_env.py</text><text x="690" y="290" font-size="20">battery world model, imagined drives</text>
+        <rect x="670" y="336" width="380" height="96" rx="12" fill="#0d2b4d" stroke="#2b527f"/><text x="690" y="376" fill="#eef4fb" font-weight="500">dyna_dqn.py</text><text x="690" y="410" font-size="20">Double DQN + k planning updates</text>
+        <rect x="670" y="456" width="380" height="96" rx="12" fill="#0d2b4d" stroke="#2b527f"/><text x="690" y="496" fill="#eef4fb" font-weight="500">export_weights.py</text><text x="690" y="530" font-size="20">qnet_weights.mat + norm_stats</text>
+        <path d="M430 264 H670" stroke="#45d3ff" stroke-width="4" marker-end="url(#ar2)"/><text x="550" y="250" text-anchor="middle" fill="#45d3ff" font-family="Ubuntu Mono">.parquet + .json</text>
+        <path d="M670 504 C560 504 560 384 434 384" stroke="#ffd23f" stroke-width="4" fill="none" marker-end="url(#ar2)"/><text x="550" y="470" text-anchor="middle" fill="#ffd23f" font-family="Ubuntu Mono">.mat weights</text>
+      </g>
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b9cbe2"/></marker></defs>
+    </svg></div>
+    <div class="col">
+      <div class="card"><span class="tag">WHY NO LIVE BRIDGE</span><ul class="small tight"><li>Reproducible: every episode is archived with its git hash</li><li>No MATLAB Engine, ONNX or Coder dependency</li><li>Data can be re-scored without re-simulating</li></ul></div>
+      <div class="card v"><span class="tag">PARITY TESTS</span><ul class="small tight"><li>Regen limit, MATLAB vs Python: <b>≤ 1e-9</b> on a 10k grid</li><li>Q-net forward pass in Simulink vs PyTorch: <b>≤ 1e-5</b> on 1000 states</li><li>State features: 94 % → <b>100 %</b> action agreement after fixing T_req timing</li></ul></div>
+      <div class="card"><span class="tag">REFRESH LOOP</span><p class="small">Train → export → the policy drives in Simulink → new episodes → retrain. Round 0 has 120 episodes and each refresh round adds 30.</p></div>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">CLAUDE.md architecture · tests/test_limits_parity.py · test_qnet_parity.py</span><span class="pg"></span></div>
+</section>
+
+<section data-part="II · THE PHYSICS">
+  <div class="kick">The vehicle we simulate</div>
+  <h2>A 1.6 t compact EV: 110 kW PMSM through a 9:1 reduction, 40 kWh pack at 355 V.</h2>
+  <div class="body"><div class="g g3">
+    <div class="card"><span class="tag">BODY &amp; ROAD</span><table class="t dense" id="tbl-body"></table></div>
+    <div class="card v"><span class="tag">MOTOR &amp; DRIVELINE</span><table class="t dense" id="tbl-motor"></table>
+      <div class="eq" style="font-size:22px;margin-top:16px">T<sub>max</sub>(ω) = min(250, 110 000/ω)</div>
+      <p class="tiny" style="margin-top:8px">Base speed 440 rad/s ≈ 55 km/h. Wheel torque = 250 × 9 × 0.97 = 2 183 N·m.</p></div>
+    <div class="card c"><span class="tag">BATTERY</span><table class="t dense" id="tbl-batt"></table></div>
+  </div></div>
+  <div class="foot"><span class="src">config/vehicle.json (LOCKED, PRD §7.3–7.5) · values read live</span><span class="pg"></span></div>
+</section>
+
+<section data-part="II · THE PHYSICS">
+  <div class="kick">Regen limit · eq. 6</div>
+  <h2>Four limits, the smallest wins. Above ~36 km/h it's the <span class="c">battery</span>, not the motor, that caps regen.</h2>
+  <div class="body"><div class="g g-73">
+    <div class="card figbox"><svg class="chart" data-chart="limits" viewBox="0 0 1100 650"></svg></div>
+    <div class="col">
+      <div class="eq" style="font-size:24px;white-space:normal;line-height:1.7">T<sub>rg,max</sub> = f<sub>v</sub>(v) · min(<br>&nbsp;&nbsp;T<sub>max</sub>(ω<sub>m</sub>)·G·η<sub>d</sub> ,<br>&nbsp;&nbsp;V<sub>nom</sub>·I<sub>chg,max</sub> / (ω<sub>w</sub>·η<sub>rg</sub>) )</div>
+      <div class="eq c" style="font-size:22px">I<sub>chg,max</sub> = 1.5 C · f<sub>SOC</sub> · f<sub>T</sub> = 170 A max</div>
+      <ul class="small"><li><b>①</b> motor envelope at the wheel: flat 2 183 N·m, then power-limited</li><li><b class="c">②</b> constant battery power → torque ∝ 1/speed</li><li><b>③</b> SOC and temperature shrink ② (next slide)</li><li><b>④</b> no regen below 5 km/h, full by 15 km/h</li></ul>
+      <p class="tiny">Drawn at 25 °C, SOC 0.5, computed live from limits.json, the same file Simulink reads.</p>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">python/regen/limits.py · config/limits.json</span><span class="pg"></span></div>
+</section>
+
+<section data-part="II · THE PHYSICS">
+  <div class="kick">Derating</div>
+  <h2>A full, cold or hot battery closes the regen window. This is why the agent must <span class="c">see</span> SOC and T<sub>b</sub>.</h2>
+  <div class="body"><div class="g" style="grid-template-rows:1fr auto">
+    <div class="card figbox"><svg class="chart" data-chart="derate" viewBox="0 0 1720 480"></svg></div>
+    <div class="g g3" style="flex:0 0 auto">
+      <p class="small"><b class="h">Full:</b> f<sub>SOC</sub> = 1 up to 90 %, 0 by 98 %. No room for charge.</p>
+      <p class="small"><b class="c">Cold:</b> 0 below 0 °C, full from 15 °C. Charging a cold cell plates lithium metal on the anode.</p>
+      <p class="small"><b class="h">Hot:</b> full to 40 °C, 0 at 50 °C. Side reactions speed up and the cell ages faster. (Tesla's manual, source D1, documents the same behaviour.)</p>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">config/limits.json f_soc, f_temp</span><span class="pg"></span></div>
+</section>
+
+<section data-part="II · THE PHYSICS">
+  <div class="kick">Battery model · decision D2</div>
+  <h2>Our own four-equation battery: 1-RC equivalent circuit plus a lumped thermal node. Three states the world model must learn.</h2>
+  <div class="body"><div class="g g-64">
+    <div class="col">
+      <div class="card figbox" style="flex:0 0 300px"><svg class="chart" viewBox="0 0 1000 280">
+        <g stroke="#b9cbe2" stroke-width="3" fill="none" font-family="Ubuntu" font-size="22">
+          <circle cx="90" cy="150" r="44" stroke="#45d3ff"/><text x="90" y="158" text-anchor="middle" fill="#45d3ff" stroke="none" font-weight="700">OCV</text><text x="90" y="232" text-anchor="middle" fill="#7f9cc0" stroke="none" font-size="19">f(SOC)</text>
+          <path d="M90 106 V60 H220"/><path d="M220 60 l12 -14 l24 28 l24 -28 l24 28 l24 -28 l12 14" stroke="#ff5a47"/><text x="280" y="36" text-anchor="middle" fill="#ff5a47" stroke="none">R₀(T)</text>
+          <path d="M344 60 H420"/><path d="M420 60 V20 H460"/><path d="M460 20 l10 -12 l20 24 l20 -24 l20 24 l10 -12" /><path d="M540 20 H580 V60"/><text x="500" y="8" text-anchor="middle" fill="#b9cbe2" stroke="none" font-size="19">R₁</text>
+          <path d="M420 60 V100 H486"/><path d="M486 80 V120 M514 80 V120"/><path d="M514 100 H580 V60"/><text x="500" y="150" text-anchor="middle" fill="#b9cbe2" stroke="none" font-size="19">C₁ · V₁</text>
+          <path d="M580 60 H760"/><circle cx="770" cy="60" r="9" fill="#eef4fb"/><text x="800" y="68" fill="#eef4fb" stroke="none">+  V</text>
+          <path d="M90 194 V250 H760"/><circle cx="770" cy="250" r="9" fill="#eef4fb"/><text x="800" y="258" fill="#eef4fb" stroke="none">−</text>
+        </g></svg></div>
+      <div class="g g2" style="flex:0 0 auto;gap:16px">
+        <div class="eq c" style="font-size:22px">V = OCV(SOC) − I·R₀(T) − V₁</div>
+        <div class="eq c" style="font-size:22px">dV₁/dt = I/C₁ − V₁/(R₁C₁)</div>
+        <div class="eq c" style="font-size:22px">dSOC/dt = −I / (3600·Q<sub>nom</sub>)</div>
+        <div class="eq h" style="font-size:22px">C<sub>th</sub>·dT<sub>b</sub>/dt = I²R₀ − hA(T<sub>b</sub>−T<sub>amb</sub>)</div>
+      </div>
+    </div>
+    <div class="col">
+      <table class="t dense"><tr><th>parameter</th><th class="n">value</th></tr>
+        <tr><td>cells in series · capacity</td><td class="n">96 · 113 Ah</td></tr><tr><td>nominal voltage · energy</td><td class="n">355 V · 40.1 kWh</td></tr>
+        <tr><td>cell OCV range</td><td class="n">3.00 – 4.18 V</td></tr><tr><td>R₀ at 25 °C (×2.0 at 0 °C, ×0.85 at 45 °C)</td><td class="n">0.08 Ω</td></tr>
+        <tr><td>R₁ · C₁ · τ = R₁C₁</td><td class="n">0.03 Ω · 700 F · 21 s</td></tr><tr><td>C<sub>th</sub> · hA · τ<sub>th</sub></td><td class="n">120 kJ/K · 25 W/K · 80 min</td></tr></table>
+      <div class="card v"><span class="tag">WHY THIS MODEL</span><p class="small">It's the simplest model that captures the voltage response, the losses and the heat source. It is transparent, and <b>V₁ and T<sub>b</sub> are logged</b>, so z = (SOC, T<sub>b</sub>, V₁) is fully observed for the world model.</p></div>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">config/vehicle.json battery · PRD D2 · current positive when discharging</span><span class="pg"></span></div>
+</section>
+
+<section data-part="II · THE PHYSICS">
+  <div class="kick">Blending, lag and deficit</div>
+  <h2>The motor responds in 20 ms, the hydraulics in 150 ms. That gap causes a brief braking <span class="h">deficit</span>, even with friction alone.</h2>
+  <div class="body"><div class="g g-64">
+    <div class="card figbox"><svg class="chart" id="blendfig" viewBox="0 0 1000 560"></svg></div>
+    <div class="col">
+      <div class="card h"><span class="tag">DEFICIT</span><div class="eq h" style="font-size:22px">δ = max(0, T<sub>req</sub> − T<sub>regen</sub> − T<sub>fric</sub>) / T<sub>req</sub></div>
+        <p class="small" style="margin-top:12px">Counted only while braking (T<sub>req</sub> > 50 N·m, change C2), so a near-zero pedal can't create a false 100 % deficit.</p></div>
+      <div class="card"><span class="tag">MEASURED ON DEV</span><p class="small">Friction-only braking (B0) is over 5 % deficit on <b class="h" data-bind="dev|B0 friction|deficit_gt5_share|1|100">–</b> % of braking steps. That's the physical floor from lag, and why H4's target (&lt; 0.5 %) looks out of reach for <i>any</i> policy.</p></div>
+      <div class="card"><span class="tag">REWARD</span><p class="small">Deficit carries the heaviest weight: <span class="mono">−2.0·δ̄²</span>.</p></div>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">vehicle.json lags · reports/tables/dev_metrics.csv · PRD_CHANGELOG C2</span><span class="pg"></span></div>
+</section>
+
+<section data-part="II · THE PHYSICS">
+  <div class="kick">Simulator &amp; verification</div>
+  <h2>A Simulink plant we can trust, measured against seven checks. One is still open and we say so.</h2>
+  <div class="body"><div class="g g-64">
+    <table class="t">
+      <tr><th>check</th><th>what it tests</th><th>status</th></tr>
+      <tr><td class="mono">V1</td><td>energy balance closes (&lt; 0.5 %)</td><td><span class="badge b-miss">0.77 %</span></td></tr>
+      <tr><td class="mono">V2–V6</td><td>limit binding, derating, thermal step, deficit, ZOH</td><td><span class="badge b-part">PARTIAL</span></td></tr>
+      <tr><td class="mono">V7</td><td>determinism: same seed → identical log</td><td><span class="badge b-pass">PASS</span></td></tr>
+      <tr><td class="mono">parity</td><td>limit map MATLAB ↔ Python (10k grid)</td><td><span class="badge b-pass">≤ 1e-9</span></td></tr>
+      <tr><td class="mono">parity</td><td>Q-net Simulink ↔ PyTorch (1000 states)</td><td><span class="badge b-pass">≤ 1e-5</span></td></tr>
+      <tr><td class="mono">coulomb</td><td>SOC from integrated current</td><td><span class="badge b-pass">0.01 %</span></td></tr>
+    </table>
+    <div class="col">
+      <div class="card"><span class="tag">MODEL FACTS</span><ul class="small tight"><li>10 ms fixed step, ode3; policy at 1 Hz with zero-order hold (D4)</li><li>Rapid Accelerator: ≈ 3 s per dev episode on an M4</li><li>Log schema v2, with Python refusing unknown versions</li></ul></div>
+      <div class="card h"><span class="tag">THE OPEN ONE</span><p class="small">V1 reads 0.77 % against a 0.5 % limit. Coulomb counting matches to 0.01 %, so we suspect the 1 Hz logging resolution. We haven't confirmed it, so it's reported as a miss.</p></div>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">simulink/verify_model.m · docs/HANDOFF.md</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ III · LEARNING -->
+<section class="act" data-part="III · THE LEARNING">
+  <div class="num">III</div><div class="kick"><b>Part III</b></div>
+  <h1>The learning</h1><p class="sub">What the agent sees, what it is paid for, and how it practises on imagined drives.</p>
+  <ol><li>MDP</li><li>reward</li><li>Double DQN</li><li>world model</li><li>gates</li><li>Dyna loop</li><li>data</li><li>deployment</li></ol>
+</section>
+
+<section data-part="III · THE LEARNING">
+  <div class="kick">The decision problem · D4, D6</div>
+  <h2>Eleven inputs, eleven actions, one decision per second, and only u = 0 is legal when not braking.</h2>
+  <div class="body"><div class="g g-64">
+    <table class="t dense">
+      <tr><th>#</th><th>state feature</th><th>scaling</th></tr>
+      <tr><td class="mono m">1</td><td>vehicle speed v</td><td class="mono">z-score</td></tr>
+      <tr><td class="mono m">2</td><td>brake request T<sub>req</sub></td><td class="mono">÷ 5000</td></tr>
+      <tr><td class="mono m">3</td><td>braking? (T<sub>req</sub> > 50 N·m)</td><td class="mono">0 / 1</td></tr>
+      <tr><td class="mono m">4–5</td><td>grade now · grade ahead</td><td class="mono">z-score</td></tr>
+      <tr><td class="mono m">6</td><td>SOC</td><td class="mono">raw</td></tr>
+      <tr><td class="mono m">7–8</td><td>battery T<sub>b</sub> · ambient T<sub>amb</sub></td><td class="mono">z-score</td></tr>
+      <tr><td class="mono m">9</td><td>regen headroom T<sub>rg,max</sub> / max(T<sub>req</sub>, 50)</td><td class="mono">clip [0, 2]</td></tr>
+      <tr><td class="mono m">10</td><td>last u (0 if the last step wasn't braking)</td><td class="mono">raw</td></tr>
+      <tr><td class="mono m">11</td><td>last mean current Ī</td><td class="mono">÷ (1.5·113)</td></tr>
+    </table>
+    <div class="col">
+      <div class="card v"><span class="tag">ACTION</span><div class="stat"><div class="n">u ∈ {0, 0.1, …, 1}</div><div class="l">11 discrete levels, which suits DQN and makes masking easy</div></div></div>
+      <div class="card"><span class="tag">MASKING</span><p class="small">Not braking ⇒ only action 0 is legal. The masked max is used in <b>every</b> Bellman target, so values never bootstrap from illegal actions.</p></div>
+      <div class="card"><span class="tag">TIME</span><p class="small">1 Hz decisions, γ = 0.99 (≈ 100 s horizon). Episodes end on a time limit, so we <b>bootstrap through the last step</b>: it isn't terminal.</p></div>
+      <p class="tiny">z-stats are fit on the Round-0 train split only and frozen in norm_stats.json.</p>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">python/regen/dataset.py · models/qnet.py masks</span><span class="pg"></span></div>
+</section>
+
+<section data-part="III · THE LEARNING">
+  <div class="kick">Reward · D5, D7</div>
+  <h2>One gain, four costs, fixed weights. Computed only in Python from logged physics, so the data can be re-scored without re-simulating.</h2>
+  <div class="body">
+    <div class="eq" style="font-size:27px;margin-bottom:24px">r = <span class="v">0.1·E<sub>rec</sub></span> − <span class="h">1.0·g(T<sub>b</sub>)·max(0, c̄−0.5)²</span> − 0.05·|u<sub>t</sub>−u<sub>t−1</sub>|·1[brk<sub>t−1</sub>] − 0.05·max(0, T<sub>b</sub>−45)² − <span class="h">2.0·δ̄²</span></div>
+    <div class="g g-64">
+      <div class="col">
+        <table class="t dense"><tr><th>term</th><th>pays / charges for</th><th class="n">weight</th></tr>
+          <tr><td class="v">energy</td><td>each Wh recovered this second</td><td class="n">+0.1</td></tr>
+          <tr><td class="h">stress</td><td>charge rate above 0.5 C, scaled by g(T)</td><td class="n">−1.0</td></tr>
+          <tr><td>chatter</td><td>jumping u between braking seconds</td><td class="n">−0.05</td></tr>
+          <tr><td>over-temp</td><td>battery above 45 °C</td><td class="n">−0.05</td></tr>
+          <tr><td class="h">deficit</td><td>braking shortfall (squared)</td><td class="n">−2.0</td></tr></table>
+        <div class="card v"><span class="tag">ONE-STEP OPTIMUM (tested)</span><p class="small">Balancing +0.1/Wh against stress gives c* ≈ <b>1.06 C at 25 °C</b> and ≈ <b>0.78 C at 45 °C</b>, so a hot pack should be charged gentler. There's no SOC term: the energy term already covers it.</p></div>
+      </div>
+      <div class="card figbox"><svg class="chart" data-chart="stress" viewBox="0 0 900 470"></svg>
+        <p class="tiny" style="position:absolute;bottom:14px;left:30px">g(T) = 1 + max(0, (25−T)/15) + max(0, (T−35)/10): cold and hot both cost more.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span class="src">config/reward.yaml · python/regen/reward.py · tests/test_reward.py</span><span class="pg"></span></div>
+</section>
+
+<section data-part="III · THE LEARNING">
+  <div class="kick">Agent · Double DQN</div>
+  <h2>A small Q-network scores all eleven actions at once. The online net picks the next action, the target net values it.</h2>
+  <div class="body"><div class="g g-64">
+    <div class="col">
+      <div class="card figbox" style="flex:0 0 330px"><svg class="chart" id="qnetfig" viewBox="0 0 1000 320"></svg></div>
+      <div class="eq" style="font-size:23px;white-space:normal">y = r + γ · Q<sub>target</sub>( s′, argmax<sub>a′∈legal(s′)</sub> Q<sub>online</sub>(s′, a′) )</div>
+      <div class="eq h" style="font-size:23px;white-space:normal">L = Huber(Q(s,a) − y) + α<sub>CQL</sub>·[ logΣ<sub>a</sub> e<sup>Q(s,a)</sup> − Q(s,a<sub>data</sub>) ]</div>
+    </div>
+    <div class="col">
+      <table class="t dense"><tr><th>setting</th><th class="n">value</th></tr>
+        <tr><td>network</td><td class="n">11–256–256–11 ReLU</td></tr><tr><td>optimiser · lr · batch</td><td class="n">Adam · 3e-4 · 256</td></tr>
+        <tr><td>loss · grad clip</td><td class="n">Huber · 10</td></tr><tr><td>target update</td><td class="n">soft τ = 0.005</td></tr>
+        <tr><td>updates per round</td><td class="n">100 000</td></tr><tr><td>CQL α (real data only)</td><td class="n">1.0 (C1)</td></tr>
+        <tr><td>advantage learning α</td><td class="n">0.9 (C4)</td></tr><tr><td>seeds</td><td class="n">0, 1, 2</td></tr></table>
+      <p class="small">Hand-written, about 400 lines, with no RL framework. The divergence probe tracks the mean max-Q on fixed states against 3× the return scale.</p>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">python/regen/agents/dyna_dqn.py · config/train.yaml</span><span class="pg"></span></div>
+</section>
+
+<section data-part="III · THE LEARNING">
+  <div class="kick">World model · D9</div>
+  <h2>A factored world model: learn <span class="c">only the battery</span>, replay the road. Five probabilistic networks, each a Gaussian.</h2>
+  <div class="body"><div class="g g-64">
+    <div class="col">
+      <div class="eq c" style="font-size:30px">p( Δz, y | z, x, u )</div>
+      <div class="g g3" style="flex:0 0 auto;gap:16px">
+        <div class="card c"><span class="tag">z · LEARNED</span><p class="small">SOC, T<sub>b</sub>, V₁: the battery state</p></div>
+        <div class="card"><span class="tag">x · REPLAYED</span><p class="small">speed, T<sub>req</sub>, grade, T<sub>amb</sub>… copied from real logs</p></div>
+        <div class="card v"><span class="tag">u · ACTION</span><p class="small">the regen share being imagined</p></div>
+      </div>
+      <div class="card fill"><span class="tag">OUTPUTS (7, each mean + variance)</span>
+        <p><span class="pill c">ΔSOC</span><span class="pill c">ΔT_b</span><span class="pill c">ΔV₁</span><span class="pill v">E_rec</span><span class="pill">Ī</span><span class="pill h">c̄</span><span class="pill h">δ̄</span></p>
+        <p class="small" style="margin-top:10px">Outputs 4–7 are exactly what reward.py needs, so imagined steps are scored with the same reward as real ones.</p></div>
+    </div>
+    <div class="col">
+      <table class="t dense"><tr><th>setting</th><th class="n">value</th></tr>
+        <tr><td>inputs → outputs</td><td class="n">13 → 7 Gaussians</td></tr><tr><td>members</td><td class="n">5, bootstrap resamples</td></tr>
+        <tr><td>layers</td><td class="n">3 × 200 SiLU</td></tr><tr><td>loss</td><td class="n">NLL + 0.01·logvar bound</td></tr>
+        <tr><td>retrain</td><td class="n">from scratch every round</td></tr></table>
+      <div class="card v"><span class="tag">WHY FACTORED</span><p class="small">The network never has to imagine the driver or the road, which are the hard, chaotic parts. It only predicts how a battery responds to a current, which is smooth, low-dimensional physics.</p></div>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">python/regen/models/ensemble.py · PRD §10</span><span class="pg"></span></div>
+</section>
+
+<section data-part="III · THE LEARNING">
+  <div class="kick">Quality gates · PRD §10.3</div>
+  <h2>Planning is only allowed if the model passes every gate. Otherwise k is forced to 0.</h2>
+  <div class="body"><div class="g g-64">
+    <table class="t" id="gates"></table>
+    <div class="col">
+      <div class="card h"><span class="tag">HONEST CAVEAT · CALIBRATION</span><p class="small">The raw predicted widths came out 2–4× too wide. We fit a <b>per-output σ scale on the training split</b> (<code>fit_sigma_scale</code>), so the validation gates stay an honest test. With it, coverage lands inside 90–98 %, but per-output z-spread is still ≈ 0.6–0.9 rather than 1. We report this as a post-hoc recalibration, not true calibration.</p></div>
+      <div class="card"><span class="tag">ROOT CAUSE FOUND</span><p class="small">The log-variance floor at −10 was pinning predictions. Moving it to −20 improved validation NLL to about −31…−33.</p></div>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">training.py fit_sigma_scale · run.json world_model.gates</span><span class="pg"></span></div>
+</section>
+
+<section data-part="III · THE LEARNING">
+  <div class="kick">Deep Dyna-Q · D10</div>
+  <h2>Each real update is followed by k = 5 updates on imagined 20-second drives. Real and imagined data never mix.</h2>
+  <div class="body"><div class="g g-64">
+<pre class="algo"><span class="c"># one round (Algorithm 1)</span>
+split episodes by ID → train / val          <span class="c"># never by row</span>
+fit ensemble from scratch; <span class="k">if</span> any gate fails: k ← 0
+<span class="k">for</span> n = 1 … 100 000:
+    <span class="k">if</span> n % 1000 == 0 <span class="k">and</span> k > 0:
+        roll out <span class="b">512</span> imagined drives, H = 20 s, ε = 0.1
+        → push into D_model (400k FIFO)
+    update Q on a batch from <span class="b">D_real</span>       <span class="c"># + CQL</span>
+    <span class="k">repeat</span> k times:
+        update Q on a batch from <span class="b">D_model</span>  <span class="c"># no CQL</span>
+    soft-update target (τ = 0.005)
+export qnet_weights.mat → Simulink</pre>
+    <div class="col">
+      <div class="card c"><span class="tag">DREAMENV ROLLOUTS</span><ul class="small tight"><li>80 % of starts in the 5 s before a braking onset</li><li>a random ensemble member predicts each step</li><li>truncate when member disagreement &gt; 2× its validation median</li><li>exogenous x replayed from the real episode</li></ul></div>
+      <div class="card"><span class="tag">WHY</span><p class="small">Simulink episodes are the expensive resource (R4). If imagined practice is good enough, it should matter most when real data is scarce, so H1 tests it at 20 and 40 episodes.</p></div>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">python/regen/envs/dream_env.py · training.py run_round</span><span class="pg"></span></div>
+</section>
+
+<section data-part="III · THE LEARNING">
+  <div class="kick">Data · D8</div>
+  <h2>Designed exploration: four behaviour policies cover the action space. The test set stays locked until the end.</h2>
+  <div class="body"><div class="g g-64">
+    <div class="col">
+      <table class="t dense"><tr><th>round</th><th>behaviour policy</th><th class="n">episodes</th></tr>
+        <tr><td rowspan="4" class="mono">0</td><td>uniform random u every step</td><td class="n">40</td></tr>
+        <tr><td>random constant u per braking event</td><td class="n">30</td></tr><tr><td>greedy (u = 1)</td><td class="n">20</td></tr><tr><td>ε-greedy 0.3</td><td class="n">30</td></tr>
+        <tr><td class="mono">1, 2</td><td>current policy, ε = 0.1 on braking steps</td><td class="n">30 + 30</td></tr>
+        <tr class="me"><td></td><td>planned total</td><td class="n">180</td></tr></table>
+      <p class="small">Dev set: scenarios 5001–5020, unseen episodes from the training distribution, used for every design decision.</p>
+    </div>
+    <div class="col">
+      <h3>Held-out test set: run once, at the end</h3>
+      <table class="t dense"><tr><th>test</th><th>cycle · terrain</th><th class="n">T<sub>amb</sub></th><th class="n">SOC₀</th></tr>
+        <tr><td class="v mono">T1</td><td>US06 · rolling</td><td class="n">30 °C</td><td class="n">0.60</td></tr>
+        <tr><td class="v mono">T2</td><td>MIDC · flat</td><td class="n">38 °C</td><td class="n">0.70</td></tr>
+        <tr><td class="v mono">T3</td><td>ghat descent −7 %, 12 km</td><td class="n">30 °C</td><td class="n">0.85</td></tr>
+        <tr><td class="v mono">T4</td><td>US06 · mixed</td><td class="n">44 °C</td><td class="n">0.50</td></tr>
+        <tr><td class="v mono">T5</td><td>MIDC · rolling</td><td class="n">8 °C</td><td class="n">0.50</td></tr></table>
+      <p class="tiny">T3 (full pack, long descent) and T4 (hot) are where look-ahead should pay off. MIDC shares the ECE-15 urban speed profile with training NEDC, so T2/T5 test unseen thermal, SOC and grade conditions (changelog D-7).</p>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">config/scenarios.yaml · CLAUDE.md data budget</span><span class="pg"></span></div>
+</section>
+
+<section data-part="III · THE LEARNING">
+  <div class="kick">Deployment · D11</div>
+  <h2>The trained policy drives the car inside Simulink as plain matrix maths. No ONNX, no code generation.</h2>
+  <div class="body"><div class="g g-64">
+<pre class="algo"><span class="c">% policy_block.m: MATLAB Function block, 1 Hz</span>
+s  = (s_raw - mu) ./ sd;              <span class="c">% frozen norm_stats</span>
+h1 = max(0, W1*s  + b1);              <span class="c">% 256 ReLU</span>
+h2 = max(0, W2*h1 + b2);              <span class="c">% 256 ReLU</span>
+q  = W3*h2 + b3;                      <span class="c">% 11 action values</span>
+<span class="k">if</span> ~braking, q(2:end) = -Inf; <span class="k">end</span>      <span class="c">% mask (D6)</span>
+[~, a] = max(q);  u = (a-1)/10;</pre>
+    <div class="col">
+      <div class="card v"><span class="tag">EXPORT</span><p class="small"><code>export_weights.py</code> writes qnet_weights.mat (W1…b3 + normalisation). The parity test checks Simulink vs PyTorch to 1e-5 on 1000 states.</p></div>
+      <div class="card"><span class="tag">LESSONS (hard-won)</span><ul class="small tight"><li>set sample time with <code>SystemSampleTime</code></li><li>no <code>persistent</code> inside a switch branch</li><li>inline policy cases, don't call external .m</li><li>log T<sub>req</sub> at interval start → 100 % action agreement</li></ul></div>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">simulink/policy_block.m · python/regen/export/export_weights.py</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ IV · WHAT BROKE -->
+<section class="act" data-part="IV · WHAT BROKE">
+  <div class="num">IV</div><div class="kick"><b>Part IV</b></div>
+  <h1>What broke</h1><p class="sub">Six failures. Each one was found by measuring, and each fix is documented as a spec change.</p>
+  <ol><li>six failures</li><li>Q blow-up → CQL</li><li>action gap → AL</li><li>imagination vs update count</li></ol>
+</section>
+
+<section data-part="IV · WHAT BROKE">
+  <div class="kick">Failure log</div>
+  <h2>Six failures, each with a symptom we measured and a fix we can point to.</h2>
+  <div class="body">
+    <table class="t">
+      <tr><th>#</th><th>failure</th><th>symptom (measured)</th><th>fix</th><th>change</th></tr>
+      <tr><td class="mono">1</td><td>fake deficits</td><td>÷ ~0 at pedal onset: deficit as a ratio of a tiny request</td><td>count deficit only while T<sub>req</sub> &gt; 50 N·m</td><td class="mono v">C2</td></tr>
+      <tr><td class="mono">2</td><td>Q-values explode</td><td>mean max-Q <b class="h">1 194</b> vs a true scale ≈ 7</td><td>CQL penalty on real data</td><td class="mono v">C1</td></tr>
+      <tr><td class="mono">3</td><td>CQL on dreams</td><td>each seed locked onto one arbitrary u: 77.6 / 34.5 / 14.1</td><td>CQL on D<sub>real</sub> only</td><td class="mono v">C1</td></tr>
+      <tr><td class="mono">4</td><td>broken B3</td><td>the one-step baseline always picked u = 1 (B1 in disguise)</td><td>fixed its search; predicted deficit = 0</td><td class="mono v">C3</td></tr>
+      <tr><td class="mono">5</td><td>inputs differ</td><td>Simulink state ≠ training state: 94 % action agreement</td><td>log T<sub>req</sub> at interval start, true previous current</td><td class="mono v">schema v2</td></tr>
+      <tr><td class="mono">6</td><td>action gap</td><td>u = 1 vs u = 0.6 differ by ≈ 0.1 in Q: below fitting noise</td><td>advantage learning α = 0.9</td><td class="mono v">C4</td></tr>
+    </table>
+    <p class="small" style="margin-top:22px">Rejected: <b>C5</b>, a relative rollout cut-off. It was worse (76.5, and one seed diverged), so we reverted it.</p>
+  </div>
+  <div class="foot"><span class="src">docs/PRD_CHANGELOG.md C1–C5 · docs/STATUS.md</span><span class="pg"></span></div>
+</section>
+
+<section data-part="IV · WHAT BROKE">
+  <div class="kick">Failure 2 · over-estimation</div>
+  <h2>Offline data plus a max over eleven actions: the agent believed a braking second was worth <span class="h">170×</span> its real value.</h2>
+  <div class="body"><div class="g g2">
+    <div class="card figbox"><svg class="chart" id="qblow" viewBox="0 0 860 520"></svg></div>
+    <div class="col">
+      <div class="card"><span class="tag">WHY IT HAPPENS</span><p class="small">Actions that are rare in the logs get random over-estimates. The max picks them, the target inherits the error, and bootstrapping compounds it. That's the "deadly triad": function approximation + bootstrapping + off-policy data.</p></div>
+      <div class="card c"><span class="tag">CQL · THE PRD'S DOCUMENTED FALLBACK</span><div class="eq c" style="font-size:22px">L += α·( logΣ<sub>a</sub> e<sup>Q(s,a)</sup> − Q(s, a<sub>data</sub>) )</div><p class="small" style="margin-top:10px">Pushes down unseen actions and keeps values near what the data supports. α = 1, on real data only.</p></div>
+      <div class="card h"><span class="tag">SIDE EFFECT</span><p class="small">CQL makes the agent cautious: it prefers actions seen in the data. That's part of why it sometimes holds u &lt; 1 when it shouldn't (replay, Part V).</p></div>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">docs/CLARIFICATION_NOTE.md · PRD D10</span><span class="pg"></span></div>
+</section>
+
+<section data-part="IV · WHAT BROKE">
+  <div class="kick">Failure 6 · the action gap</div>
+  <h2>The difference between good and bad choices was ≈ 0.1 on a value of 26. Advantage learning widened it, and dev return rose from 71.5 to <span class="v">85.6</span>.</h2>
+  <div class="body"><div class="g g2">
+    <div class="card figbox"><svg class="chart" id="gapfig" viewBox="0 0 860 520"></svg></div>
+    <div class="col">
+      <div class="eq" style="font-size:23px;white-space:normal">Q<sub>AL</sub>(s,a) ← y − α·( max<sub>a′</sub> Q(s,a′) − Q(s,a) ),  α = 0.9</div>
+      <div class="card"><span class="tag">WHAT CHANGED</span><p class="small">Before, a typical braking state's Q-values were jagged (u = 0.5: 27.1, 0.6: 25.6, 0.8: 27.2), so the arg-max was partly noise. After AL they spread to 6.6–11.3 with u = 1 clearly on top.</p></div>
+      <div class="card v"><span class="tag">RESULT · DEV, 3 SEEDS</span><div class="stat"><div class="n">71.5 → 85.6</div><div class="l">per seed: <span data-bind="dev|AGENT|return|1">–</span> mean · see the leaderboard</div></div></div>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">docs/STATUS.md 6 Oct · PRD_CHANGELOG C4</span><span class="pg"></span></div>
+</section>
+
+<section data-part="IV · WHAT BROKE">
+  <div class="kick">Does imagination hurt? · the decisive test</div>
+  <h2>k = 5 scored 3.7 below k = 0, but <span class="v">~2.7 of that</span> is just 6× more gradient updates, not imagination.</h2>
+  <div class="body"><div class="g g-64">
+    <div class="card figbox"><svg class="chart" id="decomp" viewBox="0 0 1000 520"></svg></div>
+    <div class="col">
+      <div class="card"><span class="tag">THE CONFOUND</span><p class="small">k = 5 does 600k updates per round (100k real + 500k imagined), and k = 0 does 100k. So we gave k = 0 600k real updates: it fell to <b>82.9</b>. Over-training on fixed data with CQL + AL pulls the onset u from 0.90 to 0.86.</p></div>
+      <div class="card v"><span class="tag">SO THE FAIR H1 TEST IS</span><p class="small">k = 5 with an <b>equal total update budget</b>: 16.7k real + 83.3k imagined = 100k. Results are in Part V, alongside the PRD-as-written protocol.</p></div>
+      <p class="tiny">Imagined rollouts are short (mean 7.1 s, 2.7 braking seconds per drive), and the raw-std cut-off fires on 59 % of u = 1 braking steps.</p>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">docs/STATUS.md session 9</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ V · RESULTS -->
+<section class="act" data-part="V · RESULTS">
+  <div class="num">V</div><div class="kick"><b>Part V</b></div>
+  <h1>Results</h1><p class="sub">Twenty dev scenarios for design, the data-budget ablation for H1, then the held-out tests, run once.</p>
+  <ol><li>dev leaderboard</li><li>trade-offs</li><li>per scenario</li><li>replay</li><li>data budget (H1)</li><li>T1–T5</li><li>verdicts</li></ol>
+</section>
+
+<section data-part="V · RESULTS">
+  <div class="kick">Dev set · 20 unseen scenarios · agents averaged over 3 seeds</div>
+  <h2>The agent beats the production rule by a wide margin, but on training-like driving it lands <span class="h">just below</span> max-regen and B3.</h2>
+  <div class="body"><div class="g g-73">
+    <div class="card figbox"><svg class="chart" data-chart="devbars" viewBox="0 0 1100 600"></svg></div>
+    <div class="col">
+      <div class="card v"><span class="tag">AGENT (k = 0 + CQL + AL)</span><div class="stat"><div class="n" data-bind="dev|AGENT|return|1">–</div><div class="l">mean return · η<sub>rec</sub> <span data-bind="dev|AGENT|eta_rec|1|100">–</span> %</div></div></div>
+      <div class="card"><span class="tag">HOW TO READ RETURN</span><p class="small">Mostly 0.1 × Wh recovered, minus penalties. B1 ≈ 0.1 × <span data-bind="dev|B1 max-regen|E_rec_Wh|0">–</span> Wh − ~7 ≈ <span data-bind="dev|B1 max-regen|return|1">–</span>.</p></div>
+      <div class="card"><span class="tag">WHY B1 IS HARD TO BEAT HERE</span><p class="small">Dev scenarios are moderate in temperature and rarely full, so u = 1 is nearly optimal. The look-ahead advantage should show where limits bind: T3 and T4.</p></div>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">reports/tables/dev_metrics.csv via build_final.py · built <span data-bind="built"></span></span><span class="pg"></span></div>
+</section>
+
+<section data-part="V · RESULTS">
+  <div class="kick">Dev set · every metric</div>
+  <h2>Energy, battery wear and braking quality side by side. Every controller pays roughly the same battery cost.</h2>
+  <div class="body"><div class="g g-64" style="grid-template-rows:auto">
+    <div class="col"><div data-table="dev"></div>
+      <p class="tiny">D = degradation proxy (eval/metrics.py). Deficit > 5 % = share of braking steps. Mean |Δu| = chatter. Agent rows average 3 training seeds × 20 scenarios.</p></div>
+    <div class="card figbox"><svg class="chart" data-chart="tradeoff" data-set="dev" viewBox="0 0 800 560"></svg></div>
+  </div></div>
+  <div class="foot"><span class="src">reports/tables/dev_metrics.csv</span><span class="pg"></span></div>
+</section>
+
+<section data-part="V · RESULTS">
+  <div class="kick">Dev set · per scenario</div>
+  <h2>Scenario by scenario against max-regen: B3 sits on the line, the agent mostly just below it, the rule far below.</h2>
+  <div class="body"><div class="card figbox fill"><svg class="chart" data-chart="perscen" viewBox="0 0 1720 620"></svg></div></div>
+  <div class="foot"><span class="src">reports/tables/dev_metrics.csv · return − B1 per dev seed</span><span class="pg"></span></div>
+</section>
+
+<section data-part="V · RESULTS">
+  <div class="kick">Replay · real Simulink log · dev scenario 5010, cold battery</div>
+  <h2>Where the agent goes wrong: on a 17 °C pack it holds u = 0.7 to avoid a stress cost that never comes.</h2>
+  <div class="body"><div class="g g-73">
+    <div class="card figbox"><svg class="chart" data-chart="replay" viewBox="0 0 1200 660"></svg></div>
+    <div class="col">
+      <div class="card h"><span class="tag">DIAGNOSIS</span><p class="small">At 17 °C, f<sub>T</sub> = 1 (full current allowed) and the charge rate stays under 0.5 C, so the stress penalty is <b>zero</b>. Backing off saves nothing and loses about a third of the energy.</p></div>
+      <div class="card"><span class="tag">LIKELY CAUSE</span><p class="small">The agent learned "cool pack → g(T) higher" (g(17 °C) ≈ 1.5) and over-generalised, made worse by CQL's caution toward actions seen in data.</p></div>
+      <p class="tiny">white = speed, red bars = brake request · grey B1, cyan B3, yellow agent</p>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">data/eval dev_r0_k0_cql_al0.9_s0 · dev_baselines · build_data.py replay</span><span class="pg"></span></div>
+</section>
+
+<section data-part="V · RESULTS">
+  <div class="kick">H1 · experiment E2 · data budget</div>
+  <h2>Does imagined practice help when real data is scarce? Return vs the number of real episodes, on dev and on the held-out tests.</h2>
+  <div class="body"><div class="g g-37" style="grid-template-columns:1fr 1fr .8fr">
+    <div class="card figbox"><span class="tag">DEV · 20 SCENARIOS</span><svg class="chart" data-chart="e2" data-set="dev" viewBox="0 0 760 600"></svg></div>
+    <div class="card figbox"><span class="tag">TEST · T1–T5 (H1 IS DEFINED HERE)</span><svg class="chart" data-chart="e2" data-set="test" viewBox="0 0 760 600"></svg></div>
+    <div class="col">
+      <div class="card"><span class="tag">DESIGN</span><ul class="small tight"><li>nested Round-0 subsets {20, 40, 80, 120}, stratified by behaviour policy</li><li>k ∈ {0, 5} × seeds {0, 1, 2}, CQL + AL 0.9</li><li>◆ equal budget: k = 5 with 16.7k real + 83.3k imagined updates</li></ul></div>
+      <div class="card v" data-verdict="H1"><span class="tag">H1 · k=5 ≥ +10 % over k=0 at 20 and 40 eps</span><p><span class="badge">…</span></p><p class="small why"></p></div>
+    </div>
+  </div></div>
+  <div class="foot"><span class="src">scripts/run_ablation.py → reports/tables/e2_metrics.csv, e2_test_metrics.csv</span><span class="pg"></span></div>
+</section>
+
+<section data-part="V · RESULTS">
+  <div class="kick">Held-out test set · T1–T5 · run once with the frozen policy</div>
+  <h2>The exam: five unseen conditions, including the hot pack (T4) and the full-pack descent (T3).</h2>
+  <div class="body"><div class="g g-64">
+    <div class="col"><div data-table="testgrid"></div><p class="tiny">Return per test case; the best in each row is highlighted.</p></div>
+    <div class="card figbox"><svg class="chart" data-chart="testbars" viewBox="0 0 900 560"></svg></div>
+  </div></div>
+  <div class="foot"><span class="src">reports/tables/test_metrics.csv · Simulink run_test_eval</span><span class="pg"></span></div>
+</section>
+
+<section data-part="V · RESULTS">
+  <div class="kick">Held-out test set · every metric</div>
+  <h2>Battery wear, recovery and braking quality on the held-out cycles.</h2>
+  <div class="body"><div class="g g-64">
+    <div data-table="test"></div>
+    <div class="card figbox"><svg class="chart" data-chart="tradeoff" data-set="test" viewBox="0 0 800 560"></svg></div>
+  </div></div>
+  <div class="foot"><span class="src">reports/tables/test_metrics.csv</span><span class="pg"></span></div>
+</section>
+
+<section data-part="V · RESULTS">
+  <div class="kick">Verdicts · computed from the tables with the PRD's thresholds</div>
+  <h2>Four hypotheses, fixed before we ran anything. A measured miss is reported as a miss.</h2>
+  <div class="body"><div class="g g2">
+    <div class="card" data-verdict="H1"><span class="tag">H1 · IMAGINED PRACTICE HELPS</span><h3>k = 5 ≥ 10 % higher test return than k = 0 at 20 and 40 real episodes</h3><p><span class="badge">…</span></p><p class="small why"></p></div>
+    <div class="card" data-verdict="H2"><span class="tag">H2 · LOOK-AHEAD BEATS ONE-STEP</span><h3>agent ≥ B3 overall, and strictly better on T3 and T4</h3><p><span class="badge">…</span></p><p class="small why"></p></div>
+    <div class="card" data-verdict="H3"><span class="tag">H3 · LESS WEAR, LITTLE ENERGY LOST</span><h3>vs B1: degradation D ≥ 15 % lower, η<sub>rec</sub> drops ≤ 5 pp</h3><p><span class="badge">…</span></p><p class="small why"></p></div>
+    <div class="card" data-verdict="H4"><span class="tag">H4 · BRAKING ALWAYS DELIVERED</span><h3>deficit > 5 % in &lt; 0.5 % of braking steps; worst case &lt; 15 %</h3><p><span class="badge">…</span></p><p class="small why"></p></div>
+  </div></div>
+  <div class="foot"><span class="src">charts.js verdicts() ← final_data.js · thresholds from CLAUDE.md H1–H4</span><span class="pg"></span></div>
+</section>
+
+<section data-part="V · RESULTS">
+  <div class="kick">Self-assessment · the same K1–K7 we scored the literature on</div>
+  <h2>The method meets K1–K5 by construction. K6 and K7 are outcomes, and the tables decide them.</h2>
+  <div class="body"><div class="g g-64">
+    <table class="t">
+      <tr><th>K</th><th>criterion</th><th>how we meet it</th><th>status</th></tr>
+      <tr><td class="v mono">K1</td><td>battery temperature as input</td><td>T<sub>b</sub>, T<sub>amb</sub> in state; f<sub>T</sub> in headroom</td><td><span class="badge b-pass">BUILT</span></td></tr>
+      <tr><td class="v mono">K2</td><td>battery stress in the goal</td><td>g(T)-weighted C-rate + over-temp terms</td><td><span class="badge b-pass">BUILT</span></td></tr>
+      <tr><td class="v mono">K3</td><td>looks ahead</td><td>γ = 0.99, grade-ahead input</td><td><span class="badge b-pass">BUILT</span></td></tr>
+      <tr><td class="v mono">K4</td><td>data cost reported</td><td>E2 curve: return vs 20–120 episodes</td><td><span class="badge b-pass">REPORTED</span></td></tr>
+      <tr><td class="v mono">K5</td><td>braking guaranteed</td><td>friction fills the measured remainder</td><td><span class="badge b-pass">BUILT</span></td></tr>
+      <tr><td class="v mono">K6</td><td>tested on unseen driving</td><td>T1–T5, run once</td><td data-verdict-k="K6"><span class="badge b-pend">PENDING</span></td></tr>
+      <tr><td class="v mono">K7</td><td>beats a one-step rival</td><td>= H2 vs B3</td><td data-verdict-k="K7"><span class="badge b-pend">PENDING</span></td></tr>
+    </table>
+    <div class="card v"><span class="tag">COMPARED WITH THE FIELD</span><p class="small">No source in our review met K1, K3, K4 or K6. RegenDyna meets K1, K3 and K4 by design, and K6 once T1–T5 are run. Beating the one-step rival (K7) is the open question, and the honest answer is in the verdicts.</p></div>
+  </div></div>
+  <div class="foot"><span class="src">Literature review §3 · this work</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ VI · CLOSE -->
+<section class="act" data-part="VI · CLOSE">
+  <div class="num">VI</div><div class="kick"><b>Part VI</b></div>
+  <h1>Close</h1><p class="sub">What the numbers do and don't show, and what we'd do next.</p>
+</section>
+
+<section data-part="VI · CLOSE">
+  <div class="kick">Limitations · stated plainly</div>
+  <h2>What this work does not show.</h2>
+  <div class="body bigtxt"><div class="g g2">
+    <div class="card h"><span class="tag">SIMULATION ONLY</span><p class="small">One vehicle, our own battery model and a degradation <i>proxy</i>, not a cell-ageing experiment. The energy balance check V1 is still at 0.77 % against 0.5 %.<span class="impl">→ results compare controllers on the same plant. They are not absolute battery-life claims.</span></p></div>
+    <div class="card h"><span class="tag">CALIBRATION IS A WORKAROUND</span><p class="small">The world model's gates pass with a post-hoc σ scale. The widths are not natively calibrated (z-spread 0.6–0.9).<span class="impl">→ the planning results depend on a recalibrated model.</span></p></div>
+    <div class="card h"><span class="tag">SMALL TEST SET</span><p class="small">Five held-out cases, one episode each. Per-case differences of a few return points are within seed spread (dev seeds range 80–88).<span class="impl">→ we report mean ± spread over three training seeds and never pick the best seed.</span></p></div>
+    <div class="card h"><span class="tag">SPEC CHANGES</span><p class="small">CQL, braking-only deficit, B3's deficit model, advantage learning and the MIDC overlap are all logged as changes (C1–C4, D-1…D-7), not hidden.<span class="impl">→ every change has a dated entry in docs/PRD_CHANGELOG.md.</span></p></div>
+  </div></div>
+</section>
+
+<section data-part="VI · CLOSE">
+  <div class="kick">Future work · kept out of the code on purpose (risk R8)</div>
+  <h2>Where we'd go next.</h2>
+  <div class="body bigtxt"><div class="g g3">
+    <div class="card"><span class="tag">FIX THE COLD-PACK TIMIDITY</span><p class="small">More exploration around cool, low-C-rate states, or a CQL weight that decays with data coverage.</p></div>
+    <div class="card"><span class="tag">BETTER IMAGINATION</span><p class="small">Natively calibrated widths, longer rollouts, CQL-aware planning targets, an adaptive k.</p></div>
+    <div class="card"><span class="tag">RICHER PHYSICS</span><p class="small">Electrochemical ageing model, cell-level thermal gradients, tyre slip and ABS interaction.</p></div>
+    <div class="card"><span class="tag">BROADER SCOPE</span><p class="small">Hybrids, one-pedal driving, route-preview from navigation (the grade ahead from a map).</p></div>
+    <div class="card"><span class="tag">CONTINUOUS ACTIONS</span><p class="small">SAC or TD3 on a continuous u, compared against our 11-level DQN.</p></div>
+    <div class="card"><span class="tag">HARDWARE</span><p class="small">The MLP is ~70k multiply-adds per second, small enough for a real brake ECU.</p></div>
+  </div></div>
+</section>
+
+<section class="cover" data-part="">
+  <div><div class="kick"><b>RegenDyna</b> · ME3106 · IIT Patna</div><h1 style="font-size:130px">Thank <span>you</span></h1>
+    <p class="lead" style="margin-top:26px">Every number in this deck is computed from our configs and logs. The tables come from <code>make_figures.py</code> and the charts are drawn from them.</p></div>
+  <div class="g g3" style="flex:0 0 auto">
+    <div class="card"><span class="tag">REPRODUCE</span><p class="small mono">git checkout v1.0-final<br>pytest · run_ablation.py · make_figures.py</p></div>
+    <div class="card"><span class="tag">TRACEABILITY</span><p class="small">Every run.json records the git SHA, config hashes, seeds and the episode manifest.</p></div>
+    <div class="card"><span class="tag">DATA BUILT</span><p class="small mono" data-bind="built">–</p></div>
+  </div>
+</section>
+
+</div></div>
+<script src="../vendor/reveal/reveal.js"></script>
+<script src="../vendor/reveal/plugin/notes/notes.js"></script>
+<script src="../deck_data.js"></script>
+<script src="final_data.js"></script>
+<script src="charts.js"></script>
+<script src="figures.js"></script>
+<script>
+Promise.all(['900 54px Merriweather', '700 30px Merriweather', '400 30px Ubuntu', '500 30px Ubuntu', '700 30px Ubuntu', '400 30px "Ubuntu Mono"'].map(f => document.fonts.load(f)))
+  .then(() => { RD.mount(); FIG.mount(); })
+  .then(() => Reveal.initialize({ width: 1920, height: 1080, margin: 0, center: false, controls: false, progress: true, hash: true, slideNumber: false,
+    transition: 'fade', transitionSpeed: 'fast', backgroundTransition: 'none', plugins: [RevealNotes] }))
+  .then(() => { const all = document.querySelectorAll('.slides>section'); all.forEach((s, i) => { const p = s.querySelector('.foot .pg'); if (p) p.textContent = `${s.dataset.part ? s.dataset.part + '  ·  ' : ''}${i + 1} / ${all.length}`; }); });
+</script>
+</body>
+</html>

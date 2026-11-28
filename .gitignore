@@ -31,3 +31,4 @@ reports/*.out
 # generated per session (eval logs, per-seed refresh data)
 data/eval/
 data/raw_s*/
+presentation/final/stills/
