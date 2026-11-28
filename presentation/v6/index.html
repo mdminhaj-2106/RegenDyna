@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RegenDyna · Final Submission Presentation (Clean Static Edition)</title>
+<link rel="stylesheet" href="../vendor/reveal/reveal.css">
+<link rel="stylesheet" href="style.css">
+<script>addEventListener("error", e => { document.documentElement.dataset.err = (e.message || e) + " @ " + (e.filename || "") + ":" + e.lineno; });</script>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- ============================================================ SLIDE 1 · COVER -->
+<section data-part="REGENDYNA · FINAL">
+  <div class="top">
+    <div class="kicker">ME3106 Automotive Technology · IIT Patna · Final Submission (v1.0-final)</div>
+    <h1 style="font-size:104px;line-height:1.05;margin-top:10px">RegenDyna</h1>
+    <p class="lead" style="font-size:34px;max-width:1400px;margin-top:18px">Smart braking for electric cars: learning how to split every stop between <span class="c-green">saving electricity in the battery</span> and <span class="c-red">using the mechanical brake pads</span>.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-4" style="margin-bottom:28px">
+      <div class="card green">
+        <div class="card-tag">Headline Result</div>
+        <div class="big-num green">+18.1%</div>
+        <div class="big-unit">Better score than a standard production car rule on unseen test drives</div>
+      </div>
+      <div class="card blue">
+        <div class="card-tag">Braking Energy Saved</div>
+        <div class="big-num blue">76.8%</div>
+        <div class="big-unit">Of all braking energy put back into the battery (79.1% with fair-budget practice)</div>
+      </div>
+      <div class="card green">
+        <div class="card-tag">Braking Smoothness</div>
+        <div class="big-num green">20×</div>
+        <div class="big-unit">Smoother transitions than the production rule, with the lowest braking lag</div>
+      </div>
+      <div class="card">
+        <div class="card-tag">Total Experiments</div>
+        <div class="big-num">180</div>
+        <div class="big-unit">Simulated drives + 27 trained models tested across 5 unseen road exams</div>
+      </div>
+    </div>
+
+    <table class="clean">
+      <tr><th>No.</th><th>Team Member</th><th class="num">Roll No.</th><th>No.</th><th>Team Member</th><th class="num">Roll No.</th></tr>
+      <tr><td class="mono">01</td><td><b>Anjney Lawaniya</b></td><td class="num">2402CS11</td><td class="mono">04</td><td><b>Manda Saad</b></td><td class="num">2401AI28</td></tr>
+      <tr><td class="mono">02</td><td><b>Sanskar Agrawal</b></td><td class="num">2401CS11</td><td class="mono">05</td><td><b>Krish Kumar</b></td><td class="num">2401CS83</td></tr>
+      <tr><td class="mono">03</td><td><b>Mohd Minhaj Uddin</b></td><td class="num">2401CS39</td><td class="mono">06</td><td><b>Ravi Kumar</b></td><td class="num">2401AI51</td></tr>
+    </table>
+  </div>
+
+  <div class="foot"><span>Department of Mechanical Engineering · Indian Institute of Technology Patna</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 2 · THE CORE IDEA -->
+<section data-part="OVERVIEW">
+  <div class="top">
+    <div class="kicker">The Core Idea in Plain English</div>
+    <h2>One wheel, two ways to stop it.</h2>
+    <p class="lead">Every time an electric car slows down, its moving energy has to go somewhere. We have two choices.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-2">
+      <div class="card red">
+        <div class="card-tag">Option 1 · Mechanical Brake Pads (Friction)</div>
+        <h3>Squeeze the disc → turn motion into heat</h3>
+        <p style="margin-bottom:22px">Just like a regular petrol car, metal pads clamp the spinning wheel disc. The car stops safely, but <b>100% of that energy burns up into hot air</b> and is lost forever.</p>
+        <div class="card soft-red" style="padding:22px 26px;margin-top:auto">
+          <div class="card-tag">What it costs</div>
+          <p><b>Wasted driving range</b> and worn-out brake pads—especially on hills and in stop-and-go traffic.</p>
+        </div>
+      </div>
+
+      <div class="card green">
+        <div class="card-tag">Option 2 · Electric Motor (Regenerative Braking)</div>
+        <h3>Run the motor in reverse → recharge the battery</h3>
+        <p style="margin-bottom:22px">The wheels spin the electric motor backwards so it acts like a generator. That resistance slows the car down and <b>pumps free electricity back into the battery</b>.</p>
+        <div class="card soft-green" style="padding:22px 26px;margin-top:auto">
+          <div class="card-tag">The catch</div>
+          <p>Pushing electricity into the battery too fast <b>heats and wears out the battery</b>—and a full or hot battery refuses to take more charge.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Our project: a smart controller that picks the ideal split between Option 1 and Option 2 every second.</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 3 · PART I ACT CARD -->
+<section class="act" data-part="I · THE PROBLEM">
+  <div class="act-kicker">Part I · Why This Problem Matters</div>
+  <div class="act-num">I</div>
+  <h1>The Problem &amp; What Today’s Cars Miss</h1>
+  <p class="act-sub">How much energy is at stake on a real mountain road, what 26 published studies do today, and the four things none of them solve.</p>
+  <div class="act-pills">
+    <span>12 km mountain descent = 60 city stops</span>
+    <span>26 research sources reviewed</span>
+    <span>4 empty columns in the literature</span>
+  </div>
+</section>
+
+<!-- ============================================================ SLIDE 4 · MOUNTAIN GHAT -->
+<section data-part="I · THE PROBLEM">
+  <div class="top">
+    <div class="kicker">Why Hills Change Everything</div>
+    <h2>One 12 km mountain descent releases as much energy as 60 city stops.</h2>
+    <p class="lead">In city traffic, a single stop from 60 km/h is small (62 Wh). Coming down a mountain ghat, gravity feeds huge energy into the car for 20 straight minutes.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-3">
+      <div class="card green">
+        <div class="card-tag">12 km Downhill at 7% Slope</div>
+        <div class="big-num green">3.66 kWh</div>
+        <div class="big-unit">Of gravity energy released as our 1,600 kg car drops 840 metres in height</div>
+      </div>
+      <div class="card blue">
+        <div class="card-tag">Share of the Whole Battery</div>
+        <div class="big-num blue">9.1%</div>
+        <div class="big-unit">Of our car’s entire 40.1 kWh battery pack—from a single downhill stretch</div>
+      </div>
+      <div class="card red">
+        <div class="card-tag">Why Simple Rules Fail Here</div>
+        <div class="big-num red">Halfway</div>
+        <div class="big-unit">Down the hill, the battery can overheat or hit 90% full and shut off electric braking</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:32px;padding:26px 34px">
+      <p><b>The core question:</b> If you brake too greedily with the motor at the top of the hill, you overheat or fill the battery early. If you are too timid, you waste free electricity as brake-pad heat. <b>How much should the motor take, and when?</b></p>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: config/vehicle.json (mass = 1,600 kg, height drop = 840 m, battery = 40.1 kWh)</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 5 · 26 SOURCES -->
+<section data-part="I · THE PROBLEM">
+  <div class="top">
+    <div class="kicker">Literature Review · 26 Sources Across 4 Families</div>
+    <h2>Rules are safe but blind to the battery. AI adapts, but often drops safety.</h2>
+    <p class="lead">We reviewed 26 papers and industry documents across four groups to see how electric braking is controlled today.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-4">
+      <div class="card">
+        <div class="card-tag">Group A · 5 Review Papers</div>
+        <h3>The Big Picture</h3>
+        <ul>
+          <li>AI controllers need too many expensive test drives to learn.</li>
+          <li>Most papers ignore battery wear from high charging currents.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-tag">Group B · 8 Fixed-Rule Controllers</div>
+        <h3>Safe, Short-Sighted</h3>
+        <ul>
+          <li>Mechanical pads always cover what the motor leaves (100% safe).</li>
+          <li>Decide one stop at a time—never plan for battery heat later.</li>
+        </ul>
+      </div>
+      <div class="card green">
+        <div class="card-tag">Group C · 6 Learning Controllers</div>
+        <h3>Our Starting Point</h3>
+        <ul>
+          <li>Learn from experience to balance energy and battery wear.</li>
+          <li><b>Gap:</b> None use battery temperature or test on unseen roads.</li>
+        </ul>
+      </div>
+      <div class="card blue">
+        <div class="card-tag">Group D · 7 Industry &amp; Battery Studies</div>
+        <h3>Real-World Physics</h3>
+        <ul>
+          <li>Tesla limits electric braking when the battery is cold or full.</li>
+          <li>Bosch requires driver braking demand to be met first, always.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: RegenDyna Literature Review §1–2 (26 sources: A1–A5, B1–B8, C1–C6, D1–D7)</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 6 · LITERATURE MATRIX -->
+<section data-part="I · THE PROBLEM">
+  <div class="top">
+    <div class="kicker">Scoring 13 Existing Controllers on 7 Practical Checks (K1–K7)</div>
+    <h2>Four columns in the research literature are completely empty.</h2>
+    <p class="lead">We checked all 13 published controllers (B1–B7 and C1–C6) against seven common-sense requirements.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-73">
+      <div class="chart-box">
+        <svg data-chart="matrix" viewBox="0 0 1050 610"></svg>
+      </div>
+      <div class="stack">
+        <div class="card red">
+          <div class="card-tag">The 4 Empty Columns (0 out of 13 Papers)</div>
+          <ul>
+            <li><b>K1 · Battery Temperature:</b> Nobody feeds battery temperature into the controller.</li>
+            <li><b>K3 · Whole-Drive Look-Ahead:</b> Nobody plans ~100 seconds ahead for later limits.</li>
+            <li><b>K4 · Training Cost Reported:</b> Nobody reports how many simulated drives training needed.</li>
+            <li><b>K6 · Unseen Road Exam:</b> Nobody tests on driving roads never seen during training.</li>
+          </ul>
+        </div>
+        <div class="card green" style="padding:24px 32px">
+          <div class="card-tag">Our Goal (Requirements R1–R5)</div>
+          <p>Build one controller that fills all four empty columns while keeping the hard safety guarantee (<b>K5</b>) of classical cars.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: Literature Review §3 · Comparison matrix across 13 controller papers</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 7 · PART II ACT CARD -->
+<section class="act" data-part="II · THE CAR &amp; BATTERY">
+  <div class="act-kicker">Part II · The Virtual Car &amp; Physical Limits</div>
+  <div class="act-num">II</div>
+  <h1>What the Car &amp; Battery Physically Allow</h1>
+  <p class="act-sub">Why the battery—not the motor—is the real bottleneck, why full or extreme-temperature batteries refuse charge, and why our controller can never cause an unsafe stop.</p>
+  <div class="act-pills">
+    <span>1,600 kg EV · 110 kW motor · 40 kWh battery</span>
+    <span>170 A battery charging cap</span>
+    <span>Hard-coded safety layer</span>
+  </div>
+</section>
+
+<!-- ============================================================ SLIDE 8 · FOUR PHYSICAL LIMITS -->
+<section data-part="II · THE CAR &amp; BATTERY">
+  <div class="top">
+    <div class="kicker">Physical Limit 1 · Speed vs Braking Force</div>
+    <h2>Four limits sit in the way, and the smallest one always wins.</h2>
+    <p class="lead">Above 36 km/h, the electric motor has plenty of strength—it is the <b>battery’s 170 Amp charging limit</b> that caps electric braking.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-73">
+      <div class="chart-box">
+        <svg data-chart="limits" viewBox="0 0 1120 620"></svg>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <div class="card-tag">① Motor Limit (Dashed Grey)</div>
+          <p>Delivers up to <b>2,183 N·m</b> at the wheel up to 55 km/h, then caps at 110 kW of power.</p>
+        </div>
+        <div class="card blue">
+          <div class="card-tag">② Battery Limit (Dashed Blue)</div>
+          <p>The battery can swallow at most <b>170 Amps</b> without damage, so allowed braking torque drops as speed rises.</p>
+        </div>
+        <div class="card green">
+          <div class="card-tag">What You Actually Get (Solid Green)</div>
+          <p>At 50 km/h, electric braking alone gives <b>0.32 g</b>—enough for gentle city stops. Any harder stop needs the friction pads too.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: config/limits.json &amp; vehicle.json · Exact parity between MATLAB and Python (≤ 10⁻⁹)</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 9 · DERATING & HEAT -->
+<section data-part="II · THE CAR &amp; BATTERY">
+  <div class="top">
+    <div class="kicker">Physical Limit 2 · Charge Level &amp; Temperature</div>
+    <h2>A full, cold, or hot battery shrinks the electric braking window.</h2>
+    <p class="lead">Charging heats the battery fast (1 kW of heat at full charge), and that heat takes <b>80 minutes</b> to cool off—so hard braking now limits the battery later.</p>
+  </div>
+
+  <div class="main">
+    <div class="chart-box" style="margin-bottom:18px;padding:12px 20px">
+      <svg data-chart="derate" viewBox="0 0 1640 330" style="max-height:330px"></svg>
+    </div>
+    <div class="grid-3">
+      <div class="card red" style="padding:22px 28px">
+        <div class="card-tag">When Full (&gt; 90% Charge)</div>
+        <p>No room left for electricity. Allowed charge drops to zero by 98% (tested in our <b>T3 Mountain Ghat</b> exam).</p>
+      </div>
+      <div class="card blue" style="padding:22px 28px">
+        <div class="card-tag">When Cold (&lt; 15 °C)</div>
+        <p>Fast charging deposits metallic lithium inside cold cells, permanently damaging them (tested in our <b>T5 Cold Road</b> exam).</p>
+      </div>
+      <div class="card red" style="padding:22px 28px">
+        <div class="card-tag">When Hot (&gt; 40 °C)</div>
+        <p>Heat speeds up chemical ageing, so the battery cuts back charge above 40 °C (tested in our <b>T4 Hot 44 °C</b> exam).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: config/limits.json (f_soc, f_temp) &amp; vehicle.json (80-minute thermal time constant)</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 10 · SAFETY LAYER -->
+<section data-part="II · THE CAR &amp; BATTERY">
+  <div class="top">
+    <div class="kicker">Physical Limit 3 · The Hard-Coded Safety Guarantee</div>
+    <h2>What if the AI makes a bad choice? The car still stops the exact same way.</h2>
+    <p class="lead">Our controller is completely locked out of how fast the car stops. It only turns a single dial that divides the work between the motor and the brake pads.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-tag">Step 1 · The Driver</div>
+        <h3>Asks for braking force</h3>
+        <p>The driver presses the brake pedal asking for a specific stopping force at the wheels. When the car is coasting or accelerating, our dial is locked at <b>0%</b>.</p>
+      </div>
+      <div class="card green">
+        <div class="card-tag">Step 2 · Our Smart Dial (0% to 100%)</div>
+        <h3>Picks the motor’s share once a second</h3>
+        <p>Once every second while braking, our controller picks one of <b>11 dial settings</b> (0%, 10%, 20% … up to 100%) for how much the electric motor should try to do.</p>
+      </div>
+      <div class="card blue">
+        <div class="card-tag">Step 3 · The Mechanical Safety Layer</div>
+        <h3>Brake pads automatically fill the rest</h3>
+        <p>A fixed safety circuit measures what the motor actually delivers and commands the mechanical pads to supply the <b>exact remainder</b>—so total stopping motion is identical under every controller.</p>
+      </div>
+    </div>
+
+    <div class="card amber" style="margin-top:28px;padding:24px 32px">
+      <div class="card-tag">The Only Physical Imperfection · Hydraulic Brake Lag (0.15 seconds)</div>
+      <p>The electric motor responds in <b>0.02 seconds</b>, while hydraulic brake pads need <b>0.15 seconds</b> to build pressure. If electric braking drops out suddenly, there is a brief fraction-of-a-second gap ("braking shortfall") while the pads catch up—so our controller is heavily rewarded for moving its dial smoothly.</p>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: PRD Decisions D4, D6 &amp; Requirement R3 · config/vehicle.json actuator lags</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 11 · PART III ACT CARD -->
+<section class="act" data-part="III · HOW IT LEARNS">
+  <div class="act-kicker">Part III · How the Controller Learns</div>
+  <div class="act-num">III</div>
+  <h1>Scoring Every Second &amp; Practising on Imagined Drives</h1>
+  <p class="act-sub">What the controller looks at, how we score its choices, and how five small battery models let it rehearse without running slow full-car simulations.</p>
+  <div class="act-pills">
+    <span>11 dashboard readings in → 11 dial scores out</span>
+    <span>1 reward gain vs 4 penalties</span>
+    <span>5-model battery simulator for practice</span>
+  </div>
+</section>
+
+<!-- ============================================================ SLIDE 12 · THE SCORE (REWARD) -->
+<section data-part="III · HOW IT LEARNS">
+  <div class="top">
+    <div class="kicker">How We Teach Good Habits · The 1-Second Score</div>
+    <h2>One gain for saving electricity, balanced against four penalties.</h2>
+    <p class="lead">Every second, the controller receives a score based on physical measurements—and looks roughly <b>100 seconds ahead</b> so it doesn’t trade future battery health for a quick win now.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-64">
+      <table class="clean">
+        <tr><th>Score Part</th><th>What It Measures Every Second</th><th class="num">Weight</th></tr>
+        <tr class="highlight"><td><b>+ Saved Electricity</b></td><td>Reward for every Watt-hour of braking energy put into the battery</td><td class="num c-green">+0.10</td></tr>
+        <tr><td><b>− Fast-Charging Stress</b></td><td>Penalty when charging faster than a gentle threshold (0.5 C), multiplied when cold or hot</td><td class="num c-red">−1.00</td></tr>
+        <tr><td><b>− Over-Temperature</b></td><td>Penalty whenever battery temperature climbs above 45 °C</td><td class="num c-red">−0.05</td></tr>
+        <tr><td><b>− Dial Jerking (Chatter)</b></td><td>Penalty for jumping the dial erratically from one second to the next</td><td class="num c-red">−0.05</td></tr>
+        <tr><td><b>− Braking Shortfall</b></td><td>Heavy penalty for any brief lag gap while mechanical brake pads catch up</td><td class="num c-red">−2.00</td></tr>
+      </table>
+
+      <div class="stack">
+        <div class="card green">
+          <div class="card-tag">Built-in Temperature Wisdom</div>
+          <h3>Hot batteries automatically get gentler charging</h3>
+          <p>Balancing the +0.10 energy gain against the −1.00 stress penalty makes the ideal one-second charging speed <b>1.06 C at a comfortable 25 °C</b>, automatically dropping to <b>0.78 C when hot at 45 °C</b>.</p>
+        </div>
+        <div class="card">
+          <div class="card-tag">Why Look 100 Seconds Ahead?</div>
+          <p>A controller that only looks at <i>this</i> second doesn’t care that charging hard now heats and fills the battery for the next hill. Looking 100 seconds ahead links today’s choice to tomorrow’s limit.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: config/reward.yaml &amp; python/regen/reward.py (verified by unit tests)</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 13 · BRAIN & IMAGINED PRACTICE -->
+<section data-part="III · HOW IT LEARNS">
+  <div class="top">
+    <div class="kicker">How It Learns Offline · Real Logs + Imagined Battery Practice</div>
+    <h2>Learn from 120 recorded drives—plus 20-second practice runs on a fast battery simulator.</h2>
+    <p class="lead">Running the full Simulink car simulator is accurate but slow. So we record 120 real drives once, and train a fast battery-only simulator alongside our controller.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-tag">1 · What the Controller Sees</div>
+        <h3>11 Dashboard Readings</h3>
+        <p>Every second it reads: car speed, brake pedal demand, whether braking is active, road slope now and ahead, battery charge %, battery &amp; air temperature, available electric braking room, last dial setting, and last battery current.</p>
+      </div>
+
+      <div class="card blue">
+        <div class="card-tag">2 · The Trick: Only Predict the Battery</div>
+        <h3>5 Small Battery Models</h3>
+        <p>Instead of trying to guess the driver or the road, 5 small networks learn <b>only how the battery reacts</b> (charge change, heat change, voltage, and saved energy) while replaying real road speed and braking from the recorded drives.</p>
+      </div>
+
+      <div class="card green">
+        <div class="card-tag">3 · Built-In Safety Switch (6 Gates)</div>
+        <h3>Practice only when accurate</h3>
+        <p>Before the controller is allowed to rehearse on imagined 20-second battery runs, the 5 battery models must pass <b>6 strict accuracy checks</b>. If any check fails—or if the 5 models disagree—imagined practice shuts off automatically.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:28px;padding:24px 32px">
+      <p><b>Tiny enough for a real car computer:</b> Once trained in Python, the controller is exported back into Simulink as <b>4 lines of simple multiplication</b> (~70,000 operations per second)—matching Python to 0.001% with no complex software bridge.</p>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: PRD Decisions D1, D9, D10, D11 · Verified by test_qnet_parity.py</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 14 · PART IV ACT CARD -->
+<section class="act" data-part="IV · AFTER MID-SEM">
+  <div class="act-kicker">Part IV · Continuation from Mid-Semester to Policy Freeze</div>
+  <div class="act-num">IV</div>
+  <h1>What We Solved After Mid-Sem</h1>
+  <p class="act-sub">Where we left off at mid-semester, how we solved the mystery of why imagined practice seemed to hurt, and how we locked our final controller before the unseen road exam.</p>
+  <div class="act-pills">
+    <span>Mid-sem bugs fixed (71.5 → 85.6 on validation)</span>
+    <span>Solved the 6× over-training mystery</span>
+    <span>Fair-budget practice cuts run-to-run spread by 2.6×</span>
+  </div>
+</section>
+
+<!-- ============================================================ SLIDE 15 · MID-SEM RECAP -->
+<section data-part="IV · AFTER MID-SEM">
+  <div class="top">
+    <div class="kicker">Recap · Where We Stood at Mid-Semester</div>
+    <h2>At mid-sem, two key fixes lifted our validation score from 71.5 to 85.6.</h2>
+    <p class="lead">Learning purely from recorded logs had two classic pitfalls, plus one open mystery that we promised to solve before the final submission.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-3">
+      <div class="card green">
+        <div class="card-tag">Fix 1 · Wildly Optimistic Guesses</div>
+        <h3>Keeping scores grounded in real data</h3>
+        <p>When learning only from recorded logs, the controller became wildly over-confident about dial settings it had rarely tried (guessing a score of <b>1,194</b> when the true value was <b>~7</b>). We added a caution rule that pushes untried guesses down.</p>
+      </div>
+
+      <div class="card green">
+        <div class="card-tag">Fix 2 · Choices Too Close to Tell Apart</div>
+        <h3>Widening the gap between dial settings</h3>
+        <p>A whole braking second is worth ~26 in future score, while picking 100% vs 60% differs by only <b>0.1</b>—smaller than estimation noise. Widening the gap between the best choice and the runner-up lifted our validation score from <b>71.5 to 85.6</b>.</p>
+      </div>
+
+      <div class="card amber">
+        <div class="card-tag">The Open Mystery at Mid-Sem</div>
+        <h3>Why did imagined practice score 81.9?</h3>
+        <p>At mid-sem, adding 5 imagined practice steps per real step scored <b>81.9</b> vs <b>85.6</b> without practice. Why did extra practice hurt? And how would the controller do on the locked final road exam <b>T1–T5</b>?</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: Mid-Semester Deck (presentation/v2) &amp; docs/CLARIFICATION_NOTE.md</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 16 · SOLVING THE PLANNING MYSTERY -->
+<section data-part="IV · AFTER MID-SEM">
+  <div class="top">
+    <div class="kicker">Post-Mid-Sem Discovery 1 · Solving the Imagined-Practice Mystery</div>
+    <h2>Imagined practice didn’t hurt—studying 6× longer on the same fixed notes did.</h2>
+    <p class="lead">In our original recipe, the controller with imagined practice ran <b>600,000 learning steps</b> (100k real + 500k imagined), while the no-practice controller ran only <b>100,000 steps</b>.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-64">
+      <table class="clean">
+        <tr><th>Controller Setup (120 Training Drives, 3 Runs Each)</th><th class="num">Total Learning Steps</th><th class="num">Validation Score</th><th class="num">Run-to-Run Spread</th></tr>
+        <tr class="highlight"><td><b>1. Real Drives Only (Our Frozen Controller)</b></td><td class="num">100,000 (all real)</td><td class="num c-green">85.64</td><td class="num">± 2.20</td></tr>
+        <tr class="highlight-blue"><td><b>2. Fair-Budget Imagined Practice (Equal Steps)</b></td><td class="num">100,000 (17k real + 83k imagined)</td><td class="num c-blue">85.08</td><td class="num c-blue">± 0.83 (2.6× tighter!)</td></tr>
+        <tr><td><b>3. Real Drives Only — Over-Trained Control Test</b></td><td class="num">600,000 (all real)</td><td class="num">82.90</td><td class="num">—</td></tr>
+        <tr><td><b>4. Original Recipe Imagined Practice (Over-Trained)</b></td><td class="num">600,000 (100k real + 500k imagined)</td><td class="num c-red">81.93</td><td class="num">± 1.82</td></tr>
+      </table>
+
+      <div class="stack">
+        <div class="card red">
+          <div class="card-tag">The Proof</div>
+          <p>When we gave the <b>real-drives-only</b> controller 600,000 steps (#3), its score dropped from <b>85.64 to 82.90</b> on its own! So <b>2.7 of the 3.7-point drop</b> had nothing to do with imagined drives—it was over-training.</p>
+        </div>
+        <div class="card blue">
+          <div class="card-tag">The Fix · Equal 100k Budget (#2)</div>
+          <p>When both controllers get the exact same <b>100,000 total learning steps</b>, imagined practice jumps to <b>85.08</b> on validation, cuts run-to-run spread by <b>2.6×</b>, and later achieves the <b>highest score on the final test exam (94.98)</b>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: reports/tables/e2_metrics.csv &amp; docs/STATUS.md (m3-policy-frozen)</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 17 · DEV LEADERBOARD & FREEZE -->
+<section data-part="IV · AFTER MID-SEM">
+  <div class="top">
+    <div class="kicker">Locking Our Controller Before the Final Exam (Tag: m3-policy-frozen)</div>
+    <h2>On 20 validation drives, our controller beats the production rule by +18 points.</h2>
+    <p class="lead">Following strict scientific rules, we picked and froze our single best validation controller (<b>85.64</b>) <i>before</i> running a single drive on the held-out final test roads.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-73">
+      <div class="chart-box">
+        <svg data-chart="devbars" viewBox="0 0 1120 560"></svg>
+      </div>
+      <div class="stack">
+        <div class="card green">
+          <div class="card-tag">Why We Froze "Real Drives Only" (85.6)</div>
+          <p>On the 20 validation drives, <b>Real-Drives-Only (85.64)</b> edged out <b>Fair-Budget Practice (85.08)</b> by half a point. We locked it as our official headline entrant, and carried both into the final exam for comparison.</p>
+        </div>
+        <div class="card amber">
+          <div class="card-tag">Why It Sits 3 Points Below B3 Here</div>
+          <p>On a cool 17 °C validation drive, our caution rule holds the dial at <b>70% instead of 100%</b> to avoid cold-battery stress—even when the charging current is gentle enough that stress is zero.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: reports/tables/dev_metrics.csv · 20 unseen validation scenarios (5001–5020) × 3 training seeds</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 18 · PART V ACT CARD -->
+<section class="act" data-part="V · THE FINAL EXAM (T1–T5)">
+  <div class="act-kicker">Part V · The Held-Out Final Exam (Run Once)</div>
+  <div class="act-num">V</div>
+  <h1>The Final Exam: Five Unseen Road Tests</h1>
+  <p class="act-sub">We built the official Indian city/highway drive cycle and a 12-hairpin mountain ghat descent, then ran our frozen controller once across five tough conditions.</p>
+  <div class="act-pills">
+    <span>T1–T5 unseen road &amp; weather exams</span>
+    <span>Frozen AI: 92.86 (+18.1% over production rule)</span>
+    <span>Fair-Budget Imagined Practice: 94.98</span>
+  </div>
+</section>
+
+<!-- ============================================================ SLIDE 19 · FIVE TEST ROADS -->
+<section data-part="V · THE FINAL EXAM (T1–T5)">
+  <div class="top">
+    <div class="kicker">The 5 Unseen Exam Roads (Never Used During Training or Tuning)</div>
+    <h2>From Indian city traffic and 44 °C summer heat to a 12 km mountain descent.</h2>
+    <p class="lead">To test the controller fairly, we built two brand-new road profiles in MATLAB—the official <b>Indian MIDC cycle</b> and a <b>12-hairpin Mountain Ghat</b>—creating five test exams.</p>
+  </div>
+
+  <div class="main">
+    <table class="clean">
+      <tr><th>Exam</th><th>Road Profile &amp; Terrain</th><th class="num">Air Temp</th><th class="num">Start Battery</th><th>What This Exam Tests</th></tr>
+      <tr><td class="mono"><b>T1</b></td><td><b>US06 Highway &amp; Urban</b> · Rolling hills</td><td class="num">30 °C</td><td class="num">60 %</td><td>Hard high-speed stops near the 170 A current cap</td></tr>
+      <tr><td class="mono"><b>T2</b></td><td><b>Indian MIDC Cycle</b> · Flat city + 90 km/h road</td><td class="num">38 °C</td><td class="num">70 %</td><td>Everyday Indian urban braking in warm weather</td></tr>
+      <tr class="highlight"><td class="mono"><b>T3 ★</b></td><td><b>12 km Mountain Ghat Descent</b> · −7% slope, 12 hairpins</td><td class="num">30 °C</td><td class="num">85 %</td><td><b>Full-battery test:</b> starts at 85% and crosses the 90% cut-back limit mid-mountain</td></tr>
+      <tr class="highlight"><td class="mono"><b>T4 ★</b></td><td><b>Hot US06 Aggressive</b> · Mixed hills</td><td class="num">44 °C</td><td class="num">50 %</td><td><b>Hot-battery test:</b> starts at 44 °C and crosses the 45 °C heat penalty line</td></tr>
+      <tr><td class="mono"><b>T5</b></td><td><b>Cold Indian MIDC Cycle</b> · Rolling hills</td><td class="num">8 °C</td><td class="num">50 %</td><td><b>Cold-battery test:</b> cold 8 °C battery cuts allowed charging current in half</td></tr>
+    </table>
+    <div class="card soft-green" style="margin-top:24px;padding:22px 32px">
+      <p><b>★ T3 and T4 are our two main stress tests:</b> T3 forces the battery past its 90% charge limit over a 23-minute mountain descent, and T4 pushes the battery across the 45 °C heat threshold.</p>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: config/scenarios.yaml &amp; cycles/make_test_cycles.py (ghat_descent.mat, midc.mat)</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 20 · FINAL TEST LEADERBOARD -->
+<section data-part="V · THE FINAL EXAM (T1–T5)">
+  <div class="top">
+    <div class="kicker">Headline Final Exam Results · Average Across T1–T5 (3 Training Runs Each)</div>
+    <h2>Our frozen controller beats the production rule by +18.1%. Equal-budget hits 95.0.</h2>
+    <p class="lead">Run once on the locked T1–T5 test suite with identical car motion for every controller.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-73">
+      <div class="chart-box">
+        <svg data-chart="testbars" viewBox="0 0 1120 560"></svg>
+      </div>
+      <div class="stack">
+        <div class="card green">
+          <div class="card-tag">1 · Frozen AI vs Production Rule (B2)</div>
+          <p>Scores <b>92.86 vs 78.61 (+18.1%)</b>, saving <b>76.8%</b> of all braking energy (vs 60.8% for B2)—while moving the dial <b>20× more smoothly</b> and delivering the <b>lowest braking shortfall (5.69%)</b> of all controllers.</p>
+        </div>
+        <div class="card blue">
+          <div class="card-tag">2 · Fair-Budget Imagined Practice</div>
+          <p>Scores <b>94.98 ± 1.17</b>, saving <b>79.1%</b> of all braking energy and closing more than two-thirds of the remaining gap to the ideal one-second reference B3 (98.06).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: reports/tables/test_metrics.csv · One-pass Simulink evaluation on T1–T5</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 21 · PER-SCENARIO BREAKDOWN -->
+<section data-part="V · THE FINAL EXAM (T1–T5)">
+  <div class="top">
+    <div class="kicker">Exam by Exam Breakdown · T1 Through T5</div>
+    <h2>Tied with the ideal reference on T2, and nearly identical on the T3 mountain descent.</h2>
+    <p class="lead">Comparing every controller’s score on each of the five unseen road exams.</p>
+  </div>
+
+  <div class="main">
+    <table class="clean">
+      <tr>
+        <th>Unseen Road Exam</th>
+        <th class="num">B1 · Always 100%</th>
+        <th class="num">B3 · 1-Sec Ideal</th>
+        <th class="num c-blue">Fair-Budget Practice</th>
+        <th class="num c-green">Our Frozen AI</th>
+        <th class="num">Over-Trained 600k</th>
+        <th class="num c-red">B2 · Car Rule</th>
+      </tr>
+      <tr>
+        <td><b>T1 · US06 Rolling (30 °C)</b></td>
+        <td class="num">50.37</td><td class="num">50.31</td>
+        <td class="num c-blue"><b>48.29</b></td><td class="num c-green"><b>43.95</b></td>
+        <td class="num">47.53</td><td class="num c-red">35.58</td>
+      </tr>
+      <tr class="highlight">
+        <td><b>T2 · Indian MIDC Flat (38 °C)</b></td>
+        <td class="num">26.21</td><td class="num">26.21</td>
+        <td class="num c-blue"><b>26.21 (Tied!)</b></td><td class="num c-green"><b>26.21 (Tied!)</b></td>
+        <td class="num">26.21</td><td class="num c-red">16.28</td>
+      </tr>
+      <tr class="highlight-blue">
+        <td><b>T3 · 12 km Mountain Ghat (−7%, 85% Full)</b></td>
+        <td class="num">295.84</td><td class="num">295.84</td>
+        <td class="num c-blue"><b>295.63 (Run 0: 295.80)</b></td><td class="num c-green"><b>283.20 (Run 0: 295.80)</b></td>
+        <td class="num">255.08</td><td class="num c-red">258.85</td>
+      </tr>
+      <tr class="highlight">
+        <td><b>T4 · Hot US06 Mixed (44 °C)</b></td>
+        <td class="num">91.50</td><td class="num">91.49</td>
+        <td class="num c-blue"><b>81.15</b></td><td class="num c-green"><b>90.22 (vs 91.49!)</b></td>
+        <td class="num">76.85</td><td class="num c-red">62.67</td>
+      </tr>
+      <tr>
+        <td><b>T5 · Cold Indian MIDC (8 °C)</b></td>
+        <td class="num">27.41</td><td class="num">26.45</td>
+        <td class="num c-blue"><b>23.63</b></td><td class="num c-green"><b>20.70</b></td>
+        <td class="num">15.35</td><td class="num c-red">19.64</td>
+      </tr>
+      <tr style="border-top:3px solid var(--ink)">
+        <td><b>AVERAGE ACROSS ALL 5 EXAMS</b></td>
+        <td class="num"><b>98.26</b></td><td class="num"><b>98.06</b></td>
+        <td class="num c-blue"><b>94.98 ± 1.17</b></td><td class="num c-green"><b>92.86 ± 4.16</b></td>
+        <td class="num"><b>84.20 ± 9.68</b></td><td class="num c-red"><b>78.61</b></td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="foot"><span>Source: reports/tables/test_metrics.csv · Every number traced directly to Simulink logs</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 22 · T3 GHAT DESCENT STORY -->
+<section data-part="V · THE FINAL EXAM (T1–T5)">
+  <div class="top">
+    <div class="kicker">Deep Dive 1 · Exam T3 (12 km Mountain Ghat Descent, Starting at 85% Battery)</div>
+    <h2>Down the mountain: crossing the 90% full-battery limit at minute 12.</h2>
+    <p class="lead">Every 90 seconds the car brakes into a sharp hairpin curve. Our main run (green) and Fair-Budget Practice (blue) save over <b>3,150 Wh</b>—400 Wh more than the production rule.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-73">
+      <div class="chart-box">
+        <svg data-chart="t3" viewBox="0 0 1120 600"></svg>
+      </div>
+      <div class="stack">
+        <div class="card green">
+          <div class="card-tag">Green &amp; Blue Lines (295.8 &amp; 295.6)</div>
+          <p>Our frozen controller (Run 0, solid green) and Fair-Budget Practice (solid blue) hold the motor dial at <b>100%</b> through all 12 hairpins, saving <b>3,152–3,154 Wh</b> and matching B3 (295.84).</p>
+        </div>
+        <div class="card amber">
+          <div class="card-tag">Why Run 1 (Dashed Amber) Scored 264.6</div>
+          <p>Once the battery climbed above 88% full, Run 1 became overly cautious and stepped its dial down to <b>~72%</b>, saving 2,825 Wh. Fair-Budget Practice completely eliminated this cautious outlier across all 3 runs.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: presentation/final/test_replay.js (T3 1,370-second Simulink log) &amp; reports/demo_T3.mp4</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 23 · T4 HOT PACK STORY -->
+<section data-part="V · THE FINAL EXAM (T1–T5)">
+  <div class="top">
+    <div class="kicker">Deep Dive 2 · Exam T4 (Hot 44 °C Aggressive Highway &amp; Urban Driving)</div>
+    <h2>Hot 44 °C battery: why a single 10-minute drive only warms the pack by 1.7 °C.</h2>
+    <p class="lead">Three minutes into the drive, battery temperature crosses the <b>45 °C heat-penalty line</b>. Our frozen controller scores <b>90.22</b> (within 1.3 points of B3’s 91.49, and +27.5 points ahead of B2).</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-73">
+      <div class="chart-box">
+        <svg data-chart="t4" viewBox="0 0 1120 600"></svg>
+      </div>
+      <div class="stack">
+        <div class="card red">
+          <div class="card-tag">Why B1 and B3 Are Almost Tied Here</div>
+          <p>A real 40 kWh battery pack has huge thermal mass (<b>120 kJ per °C</b>)—like a large pot of water. A single 10-minute drive only raises temperature from <b>44.0 °C to 45.67 °C</b>, and <b>85% of that heat comes from driving forward</b> rather than braking.</p>
+        </div>
+        <div class="card green">
+          <div class="card-tag">Our Controller on T4 (90.22)</div>
+          <p>Holds a smooth 90–100% motor share, saving <b>1,106 Wh</b> of electricity (vs <b>768 Wh</b> for the production rule B2) with 20× less dial movement.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: presentation/final/test_replay.js (T4 600-second Simulink log)</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 24 · E2 DATA BUDGET CURVE -->
+<section data-part="V · THE FINAL EXAM (T1–T5)">
+  <div class="top">
+    <div class="kicker">How Many Recorded Drives Do We Need? · 27-Model Study (Experiment E2)</div>
+    <h2>80 real drives are enough to reach peak score—and at 40 drives our safety gate caught a bad model.</h2>
+    <p class="lead">We trained 27 separate controllers using <b>20, 40, 80, and 120 recorded drives</b> and tested every one of them on the unseen T1–T5 road exams.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-73">
+      <div class="chart-box">
+        <svg data-chart="e2" viewBox="0 0 1120 600"></svg>
+      </div>
+      <div class="stack">
+        <div class="card green">
+          <div class="card-tag">1 · 80 Real Drives Is Enough (Green Curve)</div>
+          <p>With real drives alone, test score climbs from <b>78.3</b> (at 20 drives) to <b>84.9</b> (at 40 drives) and plateaus at <b>92.9</b> by 80 drives.</p>
+        </div>
+        <div class="card red">
+          <div class="card-tag">2 · The Safety Gate Worked at 40 Drives (Hollow Circle)</div>
+          <p>At 40 drives, only 4 drives were held back to check the battery simulator. One rare braking spike caused the energy check to dip below 95%, so <b>our safety gate automatically shut off imagined practice</b>—preventing bad practice from hurting the controller.</p>
+        </div>
+        <div class="card blue">
+          <div class="card-tag">3 · Fair-Budget Practice Wins at 120 Drives (Blue Diamond)</div>
+          <p>With a matched 100k learning budget, imagined practice reaches <b>94.98 ± 1.17</b>—the highest learned score in the entire project.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: reports/tables/e2_test_metrics.csv · 27 trained models evaluated on T1–T5</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 25 · BATTERY SIMULATOR ACCURACY (E3) -->
+<section data-part="V · THE FINAL EXAM (T1–T5)">
+  <div class="top">
+    <div class="kicker">How Accurate Is the Battery Simulator? · Experiment E3</div>
+    <h2>Because we only predict the battery and replay the road, 20-second drift is tiny.</h2>
+    <p class="lead">Before imagined practice is allowed, the 5 battery networks must pass all 6 accuracy checks below.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-64">
+      <table class="clean">
+        <tr><th>Accuracy Check on Unseen Validation Drives</th><th class="num">Required Target</th><th class="num">At 40 Drives</th><th class="num">At 120 Drives</th></tr>
+        <tr><td><b>1. One-Second Charge Change Accuracy</b></td><td class="num">≥ 95.0 %</td><td class="num c-red">94.6 – 98.1 % (1 failed)</td><td class="num c-green"><b>99.4 – 99.99 % ✓</b></td></tr>
+        <tr><td><b>2. One-Second Temperature Change Accuracy</b></td><td class="num">≥ 95.0 %</td><td class="num c-red">91.2 – 97.0 % (2 failed)</td><td class="num c-green"><b>98.0 – 99.89 % ✓</b></td></tr>
+        <tr><td><b>3. One-Second Saved Energy Accuracy</b></td><td class="num">≥ 95.0 %</td><td class="num c-red">87.4 – 95.2 % (2 failed)</td><td class="num c-green"><b>96.8 – 99.91 % ✓</b></td></tr>
+        <tr class="highlight"><td><b>4. 20-Second Charge Drift (Error after 20 s)</b></td><td class="num">&lt; 0.50 %</td><td class="num">0.008 – 0.010 % ✓</td><td class="num c-green"><b>0.005 – 0.007 % (70× better!) ✓</b></td></tr>
+        <tr class="highlight"><td><b>5. 20-Second Temperature Drift (Error after 20 s)</b></td><td class="num">&lt; 0.50 °C</td><td class="num">0.002 – 0.007 °C ✓</td><td class="num c-green"><b>0.001 – 0.002 °C (200× better!) ✓</b></td></tr>
+        <tr><td><b>6. Uncertainty Confidence Band Coverage</b></td><td class="num">90 – 98 %</td><td class="num">92.0 – 96.5 % ✓</td><td class="num c-green"><b>93.8 – 96.9 % ✓</b></td></tr>
+        <tr style="border-top:3px solid var(--ink)"><td><b>SAFETY GATE DECISION</b></td><td class="num"><b>All 6 Pass</b></td><td class="num c-red"><b>0 / 3 Pass → Practice OFF</b></td><td class="num c-green"><b>3 / 3 Pass → Practice ON</b></td></tr>
+      </table>
+
+      <div class="stack">
+        <div class="card green">
+          <div class="card-tag">Why Drift Is 70× to 200× Better Than Required</div>
+          <p>Traditional AI world models try to imagine the road and driver, so their errors snowball after a few seconds. Because we <b>replay the real road</b> and only predict 3 smooth battery numbers, 20-second temperature drift is just <b>0.001 °C</b>.</p>
+        </div>
+        <div class="card">
+          <div class="card-tag">Why the 40-Drive Gate Fired</div>
+          <p>With only 40 drives, just 4 drives sit in the validation check. One sudden high-speed braking spike pulled 1-second energy accuracy to 87–94%, triggering our safety switch as designed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: reports/tables/e3_wm_gates.csv &amp; e3_compounding_error.csv</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 26 · PART VI ACT CARD -->
+<section class="act" data-part="VI · VERDICTS &amp; TAKEAWAYS">
+  <div class="act-kicker">Part VI · Honest Verdicts &amp; Final Takeaways</div>
+  <div class="act-num">VI</div>
+  <h1>Reporting Every Target Honestly</h1>
+  <p class="act-sub">Before running the final test, we locked four strict numerical goals (H1–H4). Here is what passed, what missed, the physical reason behind every number, and our final scorecard.</p>
+  <div class="act-pills">
+    <span>4 pre-registered goals tested honestly</span>
+    <span>6 out of 7 literature criteria met (K1–K6)</span>
+    <span>100% reproducible release v1.0-final</span>
+  </div>
+</section>
+
+<!-- ============================================================ SLIDE 27 · HONEST VERDICTS H1 & H2 -->
+<section data-part="VI · VERDICTS &amp; TAKEAWAYS">
+  <div class="top">
+    <div class="kicker">Pre-Registered Goals 1 &amp; 2 · Checked on the Unseen T1–T5 Exam</div>
+    <h2>We report misses as misses—and explain the exact physics behind each one.</h2>
+    <p class="lead">In engineering, a pre-set target that misses tells you something important about the physical system.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-2">
+      <div class="card red">
+        <div class="card-tag">Goal H1 · Does Imagined Practice Beat No-Practice by +10% at 20 &amp; 40 Drives?</div>
+        <p style="margin-bottom:14px"><span class="badge red">Missed Under 600k Recipe</span> &nbsp; <span class="badge blue">Solved at Equal 100k Budget (94.98)</span></p>
+        <ul>
+          <li><b>What we measured:</b> At 20 drives, the original 600k-step practice recipe scored <b>71.3 vs 78.3 (−9.0%)</b>. At 40 drives, our safety gate shut practice off, so both scored <b>85.0 vs 84.9 (+0.05%)</b>.</li>
+          <li><b>Why it happened:</b> The original recipe forced 6× more learning updates (600k vs 100k), which over-trained the controller.</li>
+          <li><b>What we proved:</b> Once total learning updates are matched at <b>100k</b>, imagined practice reaches <b>94.98 ± 1.17</b>—beating no-practice (92.86) and cutting run-to-run spread by <b>3.5×</b>.</li>
+        </ul>
+      </div>
+
+      <div class="card red">
+        <div class="card-tag">Goal H2 · Does Looking 100 s Ahead Beat the 1-Second Ideal (B3) on T3 &amp; T4?</div>
+        <p style="margin-bottom:14px"><span class="badge red">Missed on 3-Run Average (92.9 vs 98.1)</span> &nbsp; <span class="badge green">Tied on T2 &amp; T3 Run 0 (295.8)</span></p>
+        <ul>
+          <li><b>What we measured:</b> Across all 5 exams, our frozen controller averaged <b>92.86</b> (and Fair-Budget Practice <b>94.98</b>) vs B3’s <b>98.06</b>. On T3, Run 0 (<b>295.80</b>) and Fair-Budget Practice (<b>295.63</b>) tied B3 (<b>295.84</b>).</li>
+          <li><b>Why it happened:</b> Because a 40 kWh battery has huge thermal mass, a single 10–20 minute drive only warms it by <b>&lt; 1.7 °C</b>. That means braking hard right now barely shrinks later limits within a single drive—making the 1-second oracle B3 nearly unbeatable, while our caution rule held back slightly on cool batteries.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: reports/tables/test_metrics.csv &amp; e2_test_metrics.csv · Report §6</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 28 · HONEST VERDICTS H3 & H4 -->
+<section data-part="VI · VERDICTS &amp; TAKEAWAYS">
+  <div class="top">
+    <div class="kicker">Pre-Registered Goals 3 &amp; 4 · Battery Wear &amp; Braking Lag Floor</div>
+    <h2>Our controller has the lowest braking lag of all—and passes the worst-case safety check.</h2>
+    <p class="lead">Why forward driving dominates total battery heating, and why hydraulic brake lag sets a 10.6% physical floor.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-2">
+      <div class="card red">
+        <div class="card-tag">Goal H3 · Cut Total Battery Wear by ≥ 15% vs Always-Max-Regen (B1)</div>
+        <p style="margin-bottom:14px"><span class="badge red">Missed (−1.6% Total Wear Reduction)</span> &nbsp; <span class="badge blue">Energy Drop ≤ 5% Met by Equal-Budget (−4.5%)</span></p>
+        <ul>
+          <li><b>What we measured:</b> Total whole-drive battery wear score dropped from <b>11.75 (B1) to 11.56 (−1.6%)</b>, while energy recovery was <b>76.8%</b> (and <b>79.1%</b> for Fair-Budget Practice, meeting the ≤ 5% drop target vs B1’s 83.6%).</li>
+          <li><b>Why it happened:</b> A car spends most of a drive accelerating and cruising forward. <b>Forward driving current creates ~85% of total battery heating</b> (and is identical for every braking policy), so even completely turning off electric braking (B0) only lowers total drive wear by 14.3%.</li>
+        </ul>
+      </div>
+
+      <div class="card green">
+        <div class="card-tag">Goal H4 · Worst-Case Braking Shortfall &lt; 15%, and &gt;5% Shortfall in &lt; 0.5% of Steps</div>
+        <p style="margin-bottom:14px"><span class="badge green">Worst-Case &lt; 15% PASSED (12.73%)</span> &nbsp; <span class="badge green">Lowest Shortfall of ANY Controller (5.69%)</span></p>
+        <ul>
+          <li><b>What we measured:</b> Our worst-case braking shortfall was <b>12.73%</b> (well inside the <b>&lt; 15% safety limit ✓</b>). Steps with &gt;5% shortfall were <b>5.69%</b>—lower than B1 (6.14%), B3 (6.46%), and even <b>mechanical brakes alone B0 (10.60%)</b>.</li>
+          <li><b>Why 0.5% was physically unreachable:</b> Hydraulic brake pads take <b>0.15 s</b> to build pressure when the driver first presses the pedal. Because our electric motor responds 7× faster (<b>0.02 s</b>), our smooth electric braking actually <b>cuts pedal-onset lag nearly in half</b> compared to mechanical brakes alone!</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Source: reports/tables/test_metrics.csv · Report §6 &amp; §7</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 29 · FINAL K1-K7 SCORECARD -->
+<section data-part="VI · VERDICTS &amp; TAKEAWAYS">
+  <div class="top">
+    <div class="kicker">Closing the Loop · Our Final K1–K7 Scorecard</div>
+    <h2>At mid-sem two checks were still pending. Today, 6 out of 7 criteria are met.</h2>
+    <p class="lead">Comparing RegenDyna v1.0-final against the exact same 7 criteria we used to score the 13 literature papers.</p>
+  </div>
+
+  <div class="main">
+    <table class="clean">
+      <tr><th>Code</th><th>Practical Requirement</th><th>How RegenDyna Meets It</th><th class="num">Mid-Sem Status</th><th class="num">Final Status</th></tr>
+      <tr><td class="mono"><b>K1</b></td><td><b>Battery temperature as input</b></td><td>Battery &amp; air temperature fed into the controller every second</td><td class="num"><span class="badge green">Built</span></td><td class="num"><span class="badge green">Met · Built</span></td></tr>
+      <tr><td class="mono"><b>K2</b></td><td><b>Battery stress in the goal</b></td><td>Penalises fast charging (&gt; 0.5 C) and overheating (&gt; 45 °C)</td><td class="num"><span class="badge green">Built</span></td><td class="num"><span class="badge green">Met · Built</span></td></tr>
+      <tr><td class="mono"><b>K3</b></td><td><b>Looks ahead over the drive</b></td><td>Values ~100 seconds of future score + road slope ahead</td><td class="num"><span class="badge green">Built</span></td><td class="num"><span class="badge green">Met · Built</span></td></tr>
+      <tr class="highlight"><td class="mono"><b>K4</b></td><td><b>Training data cost reported</b></td><td>Full 27-model curve across 20, 40, 80, and 120 drives (Slide 24)</td><td class="num"><span class="badge amber">120 Only</span></td><td class="num"><span class="badge green">Met · 27-Run Grid</span></td></tr>
+      <tr><td class="mono"><b>K5</b></td><td><b>Braking always guaranteed</b></td><td>Mechanical pads fill the gap; lowest lag of any policy (5.69%)</td><td class="num"><span class="badge green">Built</span></td><td class="num"><span class="badge green">Met · Built</span></td></tr>
+      <tr class="highlight"><td class="mono"><b>K6</b></td><td><b>Tested on unseen driving</b></td><td>Locked policy tested once on T1–T5 (Indian MIDC, Ghat, US06)</td><td class="num"><span class="badge amber">Planned</span></td><td class="num"><span class="badge green">Met · Run Once</span></td></tr>
+      <tr><td class="mono"><b>K7</b></td><td><b>Beats a 1-second rival (B3)</b></td><td>Tied on T2 &amp; T3 Run 0; 92.9 (frozen) / 95.0 (fair-budget) vs 98.1 B3</td><td class="num"><span class="badge red">Not Met</span></td><td class="num"><span class="badge red">Not Met Overall</span></td></tr>
+    </table>
+  </div>
+
+  <div class="foot"><span>Source: Literature Review §3 &amp; reports/tables/test_metrics.csv</span><span class="pg"></span></div>
+</section>
+
+<!-- ============================================================ SLIDE 30 · THANK YOU & SUMMARY -->
+<section data-part="THANK YOU · Q&amp;A">
+  <div class="top">
+    <div class="kicker">Final Summary &amp; Questions · Release Tag v1.0-final</div>
+    <h2>Thank you. Every number here is reproducible from our simulation logs.</h2>
+    <p class="lead">What we built, what we proved after mid-semester, and where this work goes next.</p>
+  </div>
+
+  <div class="main">
+    <div class="grid-3">
+      <div class="card green">
+        <div class="card-tag">1 · Beats the Production Rule</div>
+        <h3>+18.1% higher score, 20× smoother</h3>
+        <p>On five unseen test roads (T1–T5), our frozen controller scores <b>92.86 vs 78.61</b> for the standard production rule B2, saving <b>76.8%</b> of braking energy with the lowest braking lag of any controller.</p>
+      </div>
+
+      <div class="card blue">
+        <div class="card-tag">2 · Solved the Practice Paradox</div>
+        <h3>94.98 with fair-budget practice</h3>
+        <p>We proved that mid-semester’s drop with imagined practice came from 6× over-training. Matching the learning budget at 100k steps lifts imagined practice to <b>94.98 ± 1.17</b> (79.1% energy saved) and cuts run-to-run spread by <b>3.5×</b>.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-tag">3 · Ready for Next Steps</div>
+        <h3>Multi-hour drives &amp; real hardware</h3>
+        <p>Next steps: test back-to-back multi-hour drives where battery heat builds up across trips, relax cold-battery caution once data coverage is high, and run our 4-line network on a physical bench flywheel.</p>
+      </div>
+    </div>
+
+    <div class="card soft-green" style="margin-top:28px;padding:24px 34px;flex-direction:row;justify-content:space-between;align-items:center">
+      <div><b>100% Verified &amp; Archived (`v1.0-final`):</b> 30 / 30 automated tests passing · 0 untraced report numbers · 20-page final report &amp; 3-minute T3 mountain descent video published.</div>
+      <span class="badge green" style="font-size:20px;padding:12px 20px">Ready for Q&amp;A</span>
+    </div>
+  </div>
+
+  <div class="foot"><span>Team RegenDyna · ME3106 Automotive Technology · IIT Patna</span><span class="pg"></span></div>
+</section>
+
+</div></div>
+<script src="../vendor/reveal/reveal.js"></script>
+<script src="../deck_data.js"></script>
+<script src="../final/final_data.js"></script>
+<script src="../final/test_replay.js"></script>
+<script src="charts.js"></script>
+<script>
+Promise.all(['900 56px Merriweather', '700 32px Merriweather', '400 28px Ubuntu', '500 28px Ubuntu', '700 28px Ubuntu', '400 22px "Ubuntu Mono"', '700 22px "Ubuntu Mono"'].map(f => document.fonts.load(f)))
+  .then(() => V6.mount())
+  .then(() => Reveal.initialize({
+    width: 1920, height: 1080, margin: 0, center: false,
+    controls: false, progress: true, hash: true, slideNumber: false,
+    transition: 'none', backgroundTransition: 'none'
+  }));
+</script>
+</body>
+</html>

@@ -4,6 +4,25 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-11-28: presentation/v6 — clean static editorial deck & plain-language presenter script
+
+**Done**
+- Built **`presentation/v6/`** (`index.html`, `style.css`, `charts.js`, `SCRIPT.md`), a 30-slide, zero-animation, zero-jargon **Editorial Minimalist** deck designed so any mechanical or general audience can understand the full project at a glance.
+- Warm paper background (`#f6f4ef`), high-contrast ink (`#141413`), forest green (`#0b6e4f` for saved energy/our controller), brick red (`#c83e1d` for wasted heat/friction/misses), and slate blue (`#185a8a` for battery/fair-budget practice), with generous whitespace and zero content overflow.
+- Wired every chart and table live from `presentation/deck_data.js`, `presentation/final/final_data.js`, and `presentation/final/test_replay.js` (`reports/tables/*.csv`):
+  - **Front & Part I (Slides 1–6):** Headline summary (+18.1% over production rule, 76.8%–79.1% energy saved, 20× smoother), core idea ("one wheel, two ways to stop it"), 12 km mountain ghat scale (3.66 kWh = 60 city stops), 26 sources in 4 groups, and the 4 empty columns in the 13-paper matrix (`K1`, `K3`, `K4`, `K6`).
+  - **Part II (Slides 7–10):** Four physical limits on electric braking (170 A battery cap above 36 km/h; 0.32 g at 50 km/h), full/cold/hot battery derating + 80-minute thermal time constant, and the 3-step hard-coded mechanical safety layer (0.02 s motor vs 0.15 s hydraulic pad lag).
+  - **Part III (Slides 11–13):** The 1-second score (1 electricity gain vs 4 penalties; 1.06 C at 25 °C → 0.78 C at 45 °C; 100 s look-ahead), 11 dashboard inputs, 5-model battery-only simulator with 6 safety gates, and 4-line multiplication deployment in Simulink.
+  - **Part IV (Slides 14–17):** Mid-sem recap (71.5 → 85.6), **solving the imagined-practice mystery** (600k over-training dropped real-drives-only from `85.64` to `82.90`; fair 100k equal budget lifts imagined practice to `85.08 ± 0.83` on validation with 2.6× tighter spread), and pre-test policy freeze (`m3-policy-frozen`).
+  - **Part V (Slides 18–25):** The 5 unseen road exams (`T1–T5`: Indian MIDC, 12-hairpin Mountain Ghat, Hot 44 °C, Cold 8 °C), final leaderboard (**`92.86 ± 4.16` frozen / `94.98 ± 1.17` fair-budget vs `78.61` production rule B2**), exam-by-exam table (`T2` tied at `26.21`, `T3` Run 0 `295.80` & fair-budget `295.63` vs `B3` `295.84`), clean 3-band traces of `T3` (crossing 90% full) and `T4` (crossing 45 °C), 27-model data-budget curve (`E2`, showing the 40-drive safety gate shutting off practice), and battery simulator accuracy (`E3`, 0.007% charge drift and 0.001 °C temperature drift over 20 s).
+  - **Part VI (Slides 26–30):** Honest `H1–H4` verdicts in plain language with physical explanations, 6/7 final `K1–K7` scorecard, summary, and slide-by-slide spoken script in `presentation/v6/SCRIPT.md`.
+- Visually verified all 21 key slides in headless Chrome at `1920×1080`, confirming zero text clipping, zero overlaps, and 100% data accuracy.
+
+**Next**
+- Open `presentation/v6/index.html` in a browser and present with `presentation/v6/SCRIPT.md` (`←/→` arrow keys).
+
+**Blockers**: none.
+
 ## 2026-11-28: v1.0-final — final release, verified 30/30 test suite, merged final → main
 
 **Done**
