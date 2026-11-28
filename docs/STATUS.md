@@ -4,6 +4,17 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-11-28: v1.0-final — final release, verified 30/30 test suite, merged final → main
+
+**Done**
+- Pulled `final @ 66238f2` (`m5-deck-report`), verified **30/30** `pytest` passing (including MATLAB R2026b `test_limits_parity` & `test_qnet_parity`), and `scripts/check_report_numbers.py` passing with zero untraced decimals and zero `PENDING` markers.
+- Fixed one stale abstract phrase in `reports/report/00_front.md` ("Three of our four" → "All four of our pre-registered hypotheses are reported as missed"), rebuilt and visually verified `reports/final_report.pdf` (20 pages, 1.8 MB).
+- Tagged **`v1.0-final`** on `final`, published GitHub Release `v1.0-final` with `data-final.zip` (117 MB), `models-final.zip` (63 MB), `demo_T3.mp4` (4.1 MB, 180 s), `final_report.pdf` (1.8 MB), and `SHA256SUMS.txt`.
+- Merged `final` → `main` (`--no-ff`).
+
+**Next**
+- Rehearse presentation (`presentation/final/index.html`) and viva (`docs/VIVA_QA.md`).
+
 ## 2026-11-28: m4-evals — complete 27/27 E2 grid (dev + T1–T5), E1/E3/E4 figures, demo video, report §5–7
 
 **Done**
