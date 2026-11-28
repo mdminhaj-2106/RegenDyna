@@ -123,16 +123,20 @@ def bars(df, order, colors, path, split="dev"):
     plt.close(fig)
 
 
-def timeseries(paths, colors, seed, path, t_window=None):
+def timeseries(paths, colors, seed, path, t_window=None, split="dev"):
     logs = {pol: pd.read_parquet(p) for pol, p in paths.items()}
     ref = next(iter(logs.values()))
-    if t_window is None:   # 3-minute window where the agent's u differs most from B1's
-        u = [d["u_cmd"] for d in logs.values()]
-        diff = (u[0] - u[1]).abs().rolling(180, center=True).sum().fillna(0)
-        c = int(diff.idxmax())
-        t_window = (max(0, c - 90), min(len(ref), c + 90))
+    if t_window is None:
+        if split == "test":
+            t_window = (0, len(ref))   # full held-out episode (E4: T3 full descent / T4 full US06)
+        else:   # 3-minute window where the agent's u differs most from B1's
+            u = [d["u_cmd"] for d in logs.values()]
+            diff = (u[0] - u[1]).abs().rolling(180, center=True).sum().fillna(0)
+            c = int(diff.idxmax())
+            t_window = (max(0, c - 90), min(len(ref), c + 90))
     sl = slice(*t_window)
-    fig, axes = plt.subplots(4, 1, figsize=(11, 8.5), sharex=True)
+    n_panels = 6 if split == "test" else 4
+    fig, axes = plt.subplots(n_panels, 1, figsize=(11.5, 11.2 if split == "test" else 8.5), sharex=True)
     t = ref["t"].iloc[sl]
     axes[0].plot(t, ref["v"].iloc[sl] * 3.6, color=INK, lw=1.5)
     axes[0].set_ylabel("speed\n[km/h]", fontsize=8, color=MUTED)
@@ -146,19 +150,30 @@ def timeseries(paths, colors, seed, path, t_window=None):
     axes[0].set_title("Speed (line) and braking request (grey band) are identical for every policy",
                       fontsize=9, color=INK, loc="left")
     for pol, d in reversed(list(logs.items())):   # agent drawn last = on top
-        kw = {"color": colors[pol], "lw": 2.2 if pol == next(iter(logs)) else 1.4, "label": pol}
+        kw = {"color": colors[pol], "lw": 2.0 if pol == next(iter(logs)) else 1.3, "label": pol}
         axes[1].step(t, d["u_cmd"].iloc[sl], where="post", **kw)
         axes[2].plot(t, d["c_chg"].iloc[sl], **kw)
         axes[3].plot(t, d["E_rec"].iloc[sl].cumsum(), **kw)
+        if split == "test":
+            axes[4].plot(t, d["SOC"].iloc[sl], **kw)
+            axes[5].plot(t, d["T_b"].iloc[sl], **kw)
     axes[1].set_ylabel("regen share u", fontsize=8, color=MUTED)
     axes[2].set_ylabel("charge C-rate", fontsize=8, color=MUTED)
     axes[3].set_ylabel("recovered\nenergy [Wh]", fontsize=8, color=MUTED)
-    axes[3].set_xlabel("time [s]", fontsize=8, color=MUTED)
+    if split == "test":
+        axes[4].axhline(0.90, color="#c0392b", ls="--", lw=1.0, alpha=0.7)
+        axes[4].set_ylabel("SOC\n(0.90 derate)", fontsize=8, color=MUTED)
+        axes[5].axhline(45.0, color="#c0392b", ls="--", lw=1.0, alpha=0.7)
+        axes[5].set_ylabel("T_b [°C]\n(45 °C limit)", fontsize=8, color=MUTED)
+        axes[5].set_xlabel("time [s]", fontsize=8, color=MUTED)
+    else:
+        axes[3].set_xlabel("time [s]", fontsize=8, color=MUTED)
     axes[1].legend(fontsize=8, frameon=False, ncol=len(logs), loc="upper left",
-                   bbox_to_anchor=(0, 1.25))
+                   bbox_to_anchor=(0, 1.28))
     for ax in axes:
         style(ax)
-    fig.suptitle(f"Dev scenario {seed}: what each policy does with the same braking events",
+    prefix_lbl = "Test" if split == "test" else "Dev"
+    fig.suptitle(f"{prefix_lbl} scenario {seed}: what each policy does with the same braking events",
                  fontsize=11, color=INK, x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(path, dpi=160)
@@ -227,7 +242,7 @@ def main():
                 if bp.is_file():
                     paths[lbl] = bp
             if len(paths) >= 2:
-                timeseries(paths, colors, tid, out / "figures" / f"test_timeseries_{tid}.png")
+                timeseries(paths, colors, tid, out / "figures" / f"test_timeseries_{tid}.png", split="test")
     else:
         seed = int(args.seed) if args.seed is not None else None
         if seed is None and agents:   # scenario where the agent's behaviour departs most from B1
