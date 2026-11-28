@@ -4,6 +4,23 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-11-28: m4-evals — complete 27/27 E2 grid (dev + T1–T5), E1/E3/E4 figures, demo video, report §5–7
+
+**Done**
+- Completed one-pass held-out T1–T5 evaluation after `m3-policy-frozen` (`abeffdd`):
+  - `DQN k=0 + AL` (frozen headline): `92.86 ± 4.16` (vs B3 `98.06`, B1 `98.26`, B2 `78.61`, B0 `−1.79`).
+  - `Dyna k=5 eq + AL` (secondary, equal 100k total updates, post-hoc observation): `94.98 ± 1.17` (3.5× lower seed std, T3 `295.63` vs B1/B3 `295.84`).
+  - `Dyna k=5 + AL` (PRD 600k updates): `84.20 ± 9.68`.
+- Completed all **27/27** E2 ablation arms (`{20, 40, 80, 120} × k∈{0,5} × seeds {0,1,2}` + 3 equal-budget `k=5 @ 120`), evaluated on both dev 5001–5020 (`reports/tables/e2_metrics.csv`) and T1–T5 (`reports/tables/e2_test_metrics.csv`) with `k_eff`:
+  - `b20_k5` (canonical M4, `k_eff = 5/5/5`): dev `53.48 ± 12.83` (vs `k=0` `52.93 ± 3.18`), test `71.30 ± 2.81` (vs `k=0` `78.32 ± 0.40`, `−9.0%`).
+  - `b40_k5` (Saad drop `e2-runs-saad`, SHA-256 verified, `k_eff = 0/0/0` gate fail): dev `64.22 ± 4.90` (vs `63.06 ± 4.69`), test `84.95 ± 2.50` (vs `84.91 ± 3.79`, `+0.05%`).
+  - Final verdicts (all honest misses against PRD §4.3): **H1 MISS**, **H2 MISS**, **H3 MISS**, **H4 MEASURED MISS** (worst-case `max δ = 12.73% < 15%` PASS; lowest `δ > 5%` at `5.69%`).
+- Generated `reports/figures/e2_sample_efficiency.png` (`scripts/make_e2_plot.py`), E3 world-model quality tables/plots (`scripts/make_e3_plots.py`), 6-panel full-episode E4 plots (`test_timeseries_T3/T4.png`), interactive deck replay `presentation/final/test_replay.js`, and 3-min animated T3 demo video `reports/demo_T3.mp4` (180.0 s, 4.30 MB H.264, `scripts/make_demo_video.py`, gitignored for `v1.0-final` release).
+- Completed `reports/report/{05_results,06_hypotheses,07_discussion}.md` with all numbers verified against `reports/tables/*.csv`.
+
+**Next**
+- `[saad-agent]` rebuilds `final_data.js`, renders final deck slides, fills VIVA Q37, merges `saad/deck` + `saad/report` → `final`, and builds final PDF.
+- Package and publish `v1.0-final` GitHub Release (`data-final.zip`, `models-final.zip`, `demo_T3.mp4`, `SHA256SUMS.txt`).
 ## 2026-11-28: [saad-agent] final deck, report sections, E2 arms on the RTX 4050 machine
 
 **Done**

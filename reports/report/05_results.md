@@ -61,16 +61,18 @@ Trained on nested, policy-stratified Round-0 subsets (`dataset.nested_budgets`, 
 | Budget | Config (`k`, eq) | `k_eff` (s0/s1/s2) | Dev Return (mean ± std) | Test `T1–T5` Return (mean ± std) | Source |
 |---:|---|---:|---:|---:|---|
 | 20 | `k=0` | 0 / 0 / 0 | 52.93 ± 3.18 | 78.32 ± 0.40 | `e2_metrics.csv`, `e2_test_metrics.csv` |
-| 20 | `k=5` (PRD) | 5 / 5 / 5 | `[PENDING: e2_b20_k5]` | `[PENDING: e2_b20_k5]` | `e2_metrics.csv`, `e2_test_metrics.csv` |
+| 20 | `k=5` (PRD) | 5 / 5 / 5 | 53.48 ± 12.83 | 71.30 ± 2.81 | `e2_metrics.csv`, `e2_test_metrics.csv` |
 | 40 | `k=0` | 0 / 0 / 0 | 63.06 ± 4.69 | 84.91 ± 3.79 | `e2_metrics.csv`, `e2_test_metrics.csv` |
-| 40 | `k=5` (PRD) | **0 / 0 / 0** *(gate fail)* | `[PENDING: e2_b40_k5]` | `[PENDING: e2_b40_k5]` | `e2_metrics.csv`, `e2_test_metrics.csv` |
+| 40 | `k=5` (PRD) | **0 / 0 / 0** *(gate fail)* | 64.22 ± 4.90 | 84.95 ± 2.50 | `e2_metrics.csv`, `e2_test_metrics.csv` |
 | 80 | `k=0` | 0 / 0 / 0 | 81.38 ± 1.72 | 92.89 ± 2.20 | `e2_metrics.csv`, `e2_test_metrics.csv` |
 | 80 | `k=5` (PRD) | **0** / 5 / 5 | 81.17 ± 1.22 | 88.53 ± 6.66 | `e2_metrics.csv`, `e2_test_metrics.csv` |
 | 120 | `k=0` *(frozen)* | 0 / 0 / 0 | 85.64 ± 2.20 | 92.86 ± 4.16 | `e2_metrics.csv`, `e2_test_metrics.csv` |
-| 120 | `k=5` (PRD, 600k) | 5 / 5 / 5 | 81.93 ± 1.82 | 84.20 ± 9.69 | `e2_metrics.csv`, `e2_test_metrics.csv` |
+| 120 | `k=5` (PRD, 600k) | 5 / 5 / 5 | 81.93 ± 1.82 | 84.20 ± 9.68 | `e2_metrics.csv`, `e2_test_metrics.csv` |
 | 120 | `k=5` (equal-budget, 100k) | 5 / 5 / 5 | 85.08 ± 0.83 | 94.98 ± 1.17 | `e2_metrics.csv`, `e2_test_metrics.csv` |
 
-Model-free `DQN k=0 + AL` rises monotonically from 20 → 80 episodes on both dev (`52.93 → 63.06 → 81.38 → 85.64`) and test (`78.32 → 84.91 → 92.89 → 92.86`), saturating on `T1–T5` by 80 episodes. At 80 episodes seed 0, `b80_k5_s0` fails `r2_Erec` (`0.9437 < 0.95`), auto-disables planning (`k_eff = 0`), and reproduces `b80_k0_s0` bit-for-bit (`82.29` dev / `94.20` test).
+![Sample-efficiency curve across nested Round-0 budgets on held-out T1–T5 and dev](../figures/e2_sample_efficiency.png)
+
+Model-free `DQN k=0 + AL` rises monotonically from 20 → 80 episodes on both dev (`52.93 → 63.06 → 81.38 → 85.64`) and test (`78.32 → 84.91 → 92.89 → 92.86`), saturating on `T1–T5` by 80 episodes. At 20 episodes, all three `k=5` seeds clear the noisy 2-episode validation gate (`k_eff = 5`), yet 600k updates with an under-constrained world model reduce held-out test return by `−9.0%` (`71.30` vs `78.32`) and widen dev spread (`±12.83` vs `±3.18`). At 40 episodes, all three `k=5` seeds fail the one-step `R² ≥ 0.95` gate (`k_eff = 0`), collapsing to `k=0` (`84.95 ± 2.50` vs `84.91 ± 3.79` on `T1–T5`). At 80 episodes seed 0, `b80_k5_s0` fails `r2_Erec` (`0.9437 < 0.95`), auto-disables planning (`k_eff = 0`), and reproduces `b80_k0_s0` bit-for-bit (`82.29` dev / `94.20` test).
 
 ### 5.4 E3 — World-Model Quality, Compounding Error, and Calibration
 
