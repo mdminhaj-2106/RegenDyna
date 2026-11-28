@@ -179,8 +179,10 @@ Agent per seed: 96.7 / 88.4 / 93.4.
 
 **Q35. H3: less battery wear for little energy?**
 **No.** Degradation proxy D is 1.6 % lower than B1 (need ≥ 15 %), and η_rec drops 6.8 pp (76.8 % vs
-83.6 %; need ≤ 5 pp). Missed. Every controller pays roughly the same battery cost, because the
-stress penalty rarely binds below ~1 C.
+83.6 %; need ≤ 5 pp). Missed. Two reasons. (1) The proxy D (eval/metrics.py) integrates |I|·Arrhenius
+weight over the *whole* drive, traction included. Traction current is identical under every policy and
+dominates D, so D barely moves with the braking split (B0 friction-only: 7.4; B1: 11.7). (2) The
+stress penalty rarely binds below ~1 C, so the agent has little reason to trade energy for wear.
 
 **Q36. H4: braking always delivered?**
 Deficit > 5 % on 5.7 % of braking steps (need < 0.5 %): **missed**. Worst case 12.7 % < 15 %:
