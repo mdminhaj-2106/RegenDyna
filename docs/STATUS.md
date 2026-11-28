@@ -4,6 +4,20 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-11-28: m3-policy-frozen — equal-budget H1 check and dev-only policy freeze
+
+**Done**
+- Trained and dev-evaluated equal-budget `k=5 @ 120` (`e2_b120_k5_eq_s{0,1,2}`, 16,666 real + 83,330 imagined = 100k total updates, CQL + AL 0.9; all 3 seeds passed all 6 WM gates, `k_eff=5`):
+  - Dev returns: `85.82 / 85.24 / 84.19` → **85.08 ± 0.83** (+3.15 pts over PRD `k=5 @ 120` at 81.93 ± 1.82; 2.6× tighter seed spread than `k=0 @ 120` at 85.64 ± 2.20). Confirms the 6× over-training confound.
+- Locked **Policy Freeze** (`docs/PRD_CHANGELOG.md` D-8) strictly on dev returns prior to any agent evaluation on T1–T5:
+  - **Frozen agent (`DQN k=0 + AL`):** `runs/r0_k0_cql_al0.9_s{0,1,2}` (mean dev 85.64; headline single policy = median **seed 0** @ 84.97, weights SHA-256 `4dd41833...`).
+  - Secondary budget-120 comparison arms: `Dyna k=5 eq + AL` (`e2_b120_k5_eq_s{0,1,2}`, 85.08) and `Dyna k=5 + AL` (`r0_k5_cql_al0.9_s{0,1,2}`, 81.93).
+- Added `simulink/run_test_eval_list.m` and extended `scripts/update_e2_metrics.py` to write both `reports/tables/e2_metrics.csv` (dev) and `reports/tables/e2_test_metrics.csv` (T1–T5).
+
+**Next**
+- One-pass T1–T5 evaluation of frozen `DQN k=0 + AL` + secondary budget-120 arms (`Dyna k=5 eq + AL`, `Dyna k=5 + AL`) after tagging `m3-policy-frozen`.
+- Finish remaining E2 training arms (M4 + Saad's 6 arms), evaluate all E2 arms on both dev and T1–T5, regenerate `reports/`, and tag `m4-evals` / `m5-figures`.
+
 ## 2026-11-28: m1-cycles — T1–T5 test cycles, Simulink eval tooling, and test baselines
 
 **Done**
