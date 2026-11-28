@@ -56,12 +56,15 @@ def summarise(rows):
 
 
 def summarise_e2(rows):
-    acc = defaultdict(list)
+    acc, keff = defaultdict(list), defaultdict(list)
     for r in rows:
-        acc[(int(r["budget"]), int(r["k"]), r.get("equal_budget", "False") in ("True", "1", "true"))].append(
-            float(r["return"]))
+        key = (int(r["budget"]), int(r["k"]), r.get("equal_budget", "False") in ("True", "1", "true"))
+        acc[key].append(float(r["return"]))
+        if r.get("k_eff") not in (None, ""):
+            keff[key].append(int(float(r["k_eff"])))
     return [{"budget": b, "k": k, "equal_budget": eq, "mean": round(st.fmean(v), 2),
-             "sd": round(st.pstdev(v), 2) if len(v) > 1 else 0.0, "seeds": [round(x, 2) for x in v]}
+             "sd": round(st.pstdev(v), 2) if len(v) > 1 else 0.0, "seeds": [round(x, 2) for x in v],
+             "k_eff": keff.get((b, k, eq))}
             for (b, k, eq), v in sorted(acc.items())]
 
 

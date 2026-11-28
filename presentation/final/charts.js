@@ -191,6 +191,8 @@ C.e2 = svg => {   // H1: return vs real-episode budget, k=0 vs k=5 (+ equal-budg
     const rs = E.filter(r => r.k === k && !r.equal_budget).sort((a, b) => a.budget - b.budget);
     rs.forEach(r => { r.seeds.forEach(s => el('circle', { cx: f.sx(ix(r.budget)) + (j ? 10 : -10), cy: f.sy(s), r: 5, fill: c, opacity: .45 }, svg)); el('line', { x1: f.sx(ix(r.budget)) + (j ? 10 : -10), x2: f.sx(ix(r.budget)) + (j ? 10 : -10), y1: f.sy(r.mean - r.sd), y2: f.sy(r.mean + r.sd), stroke: c, 'stroke-width': 3 }, svg); });
     line(svg, rs.map(r => [f.sx(ix(r.budget)) + (j ? 10 : -10), f.sy(r.mean)]), { stroke: c, 'stroke-width': 5 });
+    rs.forEach(r => { const off = !!(k && r.k_eff && r.k_eff.some(v => v === 0)); el('circle', { cx: f.sx(ix(r.budget)) + (j ? 10 : -10), cy: f.sy(r.mean), r: 10, fill: off ? '#04121f' : c, stroke: c, 'stroke-width': 3 }, svg);
+      if (off) txt(svg, f.sx(ix(r.budget)) + 24, f.sy(r.mean) + 34, `gates failed: k_eff = 0 in ${r.k_eff.filter(v => v === 0).length}/${r.k_eff.length}`, { fill: c, 'font-size': 18 }); });
     label(svg, f.l + 20, f.t + 30 + 32 * j, n, c);
   });
   E.filter(r => r.equal_budget).forEach(r => {
