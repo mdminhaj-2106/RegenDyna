@@ -21,8 +21,9 @@ that models only the battery's response, while speed, braking demand and grade a
 logs. Physics runs in our own Simulink model (1-RC equivalent-circuit battery with a lumped thermal
 node), and the two sides exchange only files. On five held-out test conditions the learned policy
 recovers substantially more energy than a production-style rule (mean return 92.9 vs 78.6) but does
-not beat always-maximum regeneration (98.3) or a one-step optimiser of the same reward (98.1). Three of
-our four pre-registered hypotheses are reported as missed. A controlled experiment shows that the
+not beat always-maximum regeneration (98.3) or a one-step optimiser of the same reward (98.1). All four
+of our pre-registered hypotheses are reported as missed (with H4's worst-case deficit sub-clause
+passing at 12.7 % < 15 %). A controlled experiment shows that the
 apparent harm from imagined practice was mostly a confound in the number of gradient updates. With
 the update budget equalised, planning matches the model-free agent on the development set. In the
 low-data regime the world model often fails its quality gates, which switches planning off: gate
