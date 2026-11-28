@@ -1,8 +1,8 @@
-## 5. Experimental Results (E1–E4)
+# 5 Experimental Results (E1–E4)
 
 All evaluation metrics are computed strictly from deterministic MATLAB/Simulink R2026b (`ode3`, 10 ms simulation step, 1 Hz policy hold, Rapid Accelerator) Parquet logs via `python/regen/eval/metrics.py`, `scripts/make_figures.py`, `scripts/update_e2_metrics.py`, and `scripts/make_e3_plots.py` — never from world-model rollouts (PRD §14.1). Because Simulink is deterministic, all reported spreads represent variance across training seeds `{0, 1, 2}` (or across scenarios where noted).
 
-### 5.1 Pre-Test Policy Freeze on the Development Set
+## 5.1 Pre-Test Policy Freeze on the Development Set
 
 Per PRD §9.4 and sprint decision **D-8** (`docs/PRD_CHANGELOG.md`), the final agent was selected exclusively on 20 held-out development scenarios (seeds `5001–5020`, drawn from the training cycle distribution) **before** evaluating any learned agent on the held-out test set `T1–T5`. All RL runs share CQL (`α = 1.0` on `D_real` only, C1/D-1), advantage learning (`α = 0.9`, C4/D-1), and Round-0 frozen normalisation statistics (`norm_stats.json`).
 
@@ -20,7 +20,7 @@ Per PRD §9.4 and sprint decision **D-8** (`docs/PRD_CHANGELOG.md`), the final a
 
 Under the pre-committed dev-only freeze rule (highest 3-seed mean dev return), **`DQN k=0 + AL` (`runs/r0_k0_cql_al0.9_s{0,1,2}`)** was locked and tagged **`m3-policy-frozen`** (`abeffdd`) with median seed 0 as the headline single checkpoint (`qnet_weights.mat` SHA-256 `4dd41833...`). Equalising total gradient updates (`Dyna k=5 eq + AL`, 100k total updates) lifts `k=5` by +3.15 dev points over the 600k-update PRD schedule (`81.93 → 85.08`) and narrows seed spread by 2.6× (`±0.83` vs `±2.20`), confirming the session-9 diagnostic (`k=0 + AL` trained for 600k real updates dropped from `85.6` to `82.9`).
 
-### 5.2 E1 — Main Comparison on the Held-Out Test Set (`T1–T5`)
+## 5.2 E1 — Main Comparison on the Held-Out Test Set (`T1–T5`)
 
 Immediately after tagging `m3-policy-frozen`, a single evaluation pass was run on all five fixed PRD §9.4 test scenarios (`reports/tables/test_metrics.csv`, `reports/tables/test_summary.md`):
 - **T1 (`US06`, rolling, 30 °C, SOC₀ = 0.60):** aggressive high-current braking peaking at `c_chg = 1.47 C`.
@@ -39,7 +39,7 @@ Immediately after tagging `m3-policy-frozen`, a single evaluation pass was run o
 | B2 rule-based | **78.61** | — | 60.8% | 10.57 | 0.852 | 7.58% | 11.80% | 0.0593 |
 | B0 friction-only | **−1.79** | — | 0.0% | 7.42 | 0.000 | 10.60% | 13.90% | 0.0000 |
 
-#### Per-scenario mean test return (`reports/tables/test_metrics.csv`)
+### Per-scenario mean test return (`reports/tables/test_metrics.csv`)
 
 | Scenario | `DQN k=0 + AL` (frozen) | `Dyna k=5 eq + AL` | `Dyna k=5 + AL` (PRD) | B3 myopic | B1 max-regen | B2 rule-based | B0 friction |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -54,7 +54,7 @@ Immediately after tagging `m3-policy-frozen`, a single evaluation pass was run o
 
 Frozen `DQN k=0 + AL` beats production-style rule-based B2 by **+14.25 return points (+18.1%)**, recovers **+16.0 pp** more braking energy (`76.8%` vs `60.8%`), cuts control chatter by **20×** (`mean |Δu| = 0.0029` vs `0.0593`), and achieves the lowest `deficit > 5%` share of any tested controller (`5.69%`). Neither RL arm exceeds B1/B3 (`98.26` / `98.06`).
 
-### 5.3 E2 — Sample Efficiency Across Data Budgets (`{20, 40, 80, 120}` Episodes)
+## 5.3 E2 — Sample Efficiency Across Data Budgets (`{20, 40, 80, 120}` Episodes)
 
 Trained on nested, policy-stratified Round-0 subsets (`dataset.nested_budgets`, `seed = 0`) with frozen Round-0 `norm_stats.json` and evaluated on both dev (`reports/tables/e2_metrics.csv`) and held-out `T1–T5` (`reports/tables/e2_test_metrics.csv`). `k_eff` records the effective planning ratio after enforcing PRD §10.3 world-model quality gates.
 
@@ -74,7 +74,7 @@ Trained on nested, policy-stratified Round-0 subsets (`dataset.nested_budgets`, 
 
 Model-free `DQN k=0 + AL` rises monotonically from 20 → 80 episodes on both dev (`52.93 → 63.06 → 81.38 → 85.64`) and test (`78.32 → 84.91 → 92.89 → 92.86`), saturating on `T1–T5` by 80 episodes. At 20 episodes, all three `k=5` seeds clear the noisy 2-episode validation gate (`k_eff = 5`), yet 600k updates with an under-constrained world model reduce held-out test return by `−9.0%` (`71.30` vs `78.32`) and widen dev spread (`±12.83` vs `±3.18`). At 40 episodes, all three `k=5` seeds fail the one-step `R² ≥ 0.95` gate (`k_eff = 0`), collapsing to `k=0` (`84.95 ± 2.50` vs `84.91 ± 3.79` on `T1–T5`). At 80 episodes seed 0, `b80_k5_s0` fails `r2_Erec` (`0.9437 < 0.95`), auto-disables planning (`k_eff = 0`), and reproduces `b80_k0_s0` bit-for-bit (`82.29` dev / `94.20` test).
 
-### 5.4 E3 — World-Model Quality, Compounding Error, and Calibration
+## 5.4 E3 — World-Model Quality, Compounding Error, and Calibration
 
 Evaluated on episode-level 10% validation splits (`reports/tables/e3_wm_gates.csv`, `reports/tables/e3_compounding_error.csv`):
 
@@ -84,7 +84,7 @@ Evaluated on episode-level 10% validation splits (`reports/tables/e3_wm_gates.cs
 - **Compounding error (`h = 1..30` s, true `t₀ + h` state, 3 seeds):** Open-loop MAE grows smoothly yet stays more than **100× below** the 20-step gates even at `h = 30 s`: `h = 1 s` (`0.000000` SOC / `0.00004 K`), `h = 10 s` (`0.000004` / `0.00039 K`), `h = 20 s` (`0.000008` / `0.00092 K`), `h = 30 s` (`0.000014` / `0.00150 K`).
 - **Post-hoc width calibration (D-3):** Deterministic Simulink transitions caused raw Gaussian NLL sigmas to run 2–4× too wide (99.7% raw 2σ coverage > 98% ceiling). Train-split moment matching (`fit_sigma_scale`, factors `0.11–0.60`) brings 2σ validation coverage into `[90%, 98%]`, while per-output validation z-score standard deviations remain slightly non-unit (`dSOC`: `0.38–0.78`, `dT_b`: `0.74–1.42`, `E_rec`: `0.78–1.46`; `e3_wm_gates.csv`).
 
-### 5.5 E4 — Behaviour Analysis on `T3` (Ghat Descent) and `T4` (Hot US06)
+## 5.5 E4 — Behaviour Analysis on `T3` (Ghat Descent) and `T4` (Hot US06)
 
 Full-episode Simulink traces (`reports/figures/test_timeseries_T3.png`, `reports/figures/test_timeseries_T4.png`, animated in the 3-minute demo video `reports/demo_T3.mp4` and interactive deck data `presentation/final/test_replay.js`):
 
