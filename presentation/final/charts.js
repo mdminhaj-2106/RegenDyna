@@ -107,6 +107,8 @@ C.heat = svg => {      // step response of the lumped thermal model at a constan
 };
 
 // ---- results
+const SHORT = { 'Dyna k=5 eq + AL': 'k=5 eq', 'Dyna k=5 + AL': 'k=5 PRD' };
+const shortName = (k, name) => SHORT[k] || name.split(' · ')[0];
 const POL = [['B1 max-regen', 'B1 · always max regen', COL.chalk], ['B3 myopic', 'B3 · best this second', COL.cold], ['DQN k=0 + AL', 'Agent · DQN k=0 + AL', COL.volt], ['Dyna k=5 eq + AL', 'Dyna k=5 · equal budget', COL.volt], ['Dyna k=5 + AL', 'Dyna k=5 · PRD budget', COL.volt], ['B2 rule-based', 'B2 · production rule', COL.mute], ['B0 friction', 'B0 · friction only', COL.heat]];
 const agentLabel = () => F.agent_label || 'DQN k=0 + AL';
 
@@ -128,12 +130,18 @@ C.testbars = svg => F.test ? bars(svg, F.test, 'return') : pend(svg, 'test_metri
 
 C.tradeoff = svg => {   // eta_rec vs degradation proxy D, per policy (dev or test)
   const set = (svg.dataset.set === 'test' ? F.test : F.dev); if (!set) return pend(svg, 'metrics');
-  const f = frame(svg, { x0: 9, x1: 14, y0: 0.6, y1: 0.95, xt: [9, 10, 11, 12, 13, 14], yt: [.6, .7, .8, .9], yf: v => (v * 100).toFixed(0) + '%', xl: 'degradation proxy D  (lower is better) →', yl: 'η_rec' });
-  POL.forEach(([k, name, c]) => {
-    const m = set[k]; if (!m || !m.degradation_D) return;
-    const X = f.sx(m.degradation_D.mean), Y = f.sy(Math.max(.6, m.eta_rec.mean));
-    el('circle', { cx: X, cy: Y, r: k === agentLabel() ? 14 : 10, fill: c, stroke: '#04121f', 'stroke-width': 3, opacity: k.startsWith('Dyna') ? .55 : 1 }, svg);
-    txt(svg, X + 18, Y + (k.startsWith('B3') ? 30 : k.startsWith('B1') ? -14 : 8), name.split(' · ')[0] + (k.startsWith('Dyna') ? ' (k=5)' : ''), { fill: c, 'font-size': 22, 'font-weight': 500 });
+  const regen = POL.filter(p => set[p[0]] && set[p[0]].eta_rec && set[p[0]].eta_rec.mean > .3), off = POL.filter(p => set[p[0]] && !regen.includes(p));
+  const Ds = regen.map(p => set[p[0]].degradation_D.mean), Es = regen.map(p => set[p[0]].eta_rec.mean);
+  const x0 = Math.floor(Math.min(...Ds)), x1 = Math.ceil(Math.max(...Ds)) + 1, y0 = Math.floor(Math.min(...Es) * 10) / 10 - .05, y1 = Math.min(1, Math.ceil(Math.max(...Es) * 10) / 10 + .05);
+  const f = frame(svg, { x0, x1, y0, y1, xt: rng(x0, x1, x1 - x0 + 1).map(Math.round), yt: rng(y0 + .05, y1 - .05, Math.round((y1 - y0 - .1) * 10) + 1), yf: v => (v * 100).toFixed(0) + '%', xl: 'degradation proxy D  (lower is better) →', yl: 'η_rec', t: 50 });
+  off.forEach(([k, name, c], j) => txt(svg, f.l + 14, f.H - f.b - 18 - 30 * j, `${name.split(' · ')[0]} off chart: η_rec ${(set[k].eta_rec.mean * 100).toFixed(0)} %, D ${set[k].degradation_D.mean.toFixed(1)}`, { fill: c, 'font-size': 20 }));
+  const pts = regen.map(([k, name, c]) => ({ k, name, c, X: f.sx(set[k].degradation_D.mean), Y: f.sy(set[k].eta_rec.mean) }));
+  pts.forEach(p => el('circle', { cx: p.X, cy: p.Y, r: p.k === agentLabel() ? 14 : 10, fill: p.c, stroke: '#04121f', 'stroke-width': 3, opacity: p.k.startsWith('Dyna') ? .55 : 1 }, svg));
+  let last = -1e9;   // stack labels top-down so none overlap; a leader line joins a moved label to its point
+  [...pts].sort((a, b) => a.Y - b.Y).forEach(p => {
+    const ly = Math.max(p.Y + 8, last + 28); last = ly;
+    if (ly - p.Y > 18) el('line', { x1: p.X + 10, y1: p.Y, x2: p.X + 34, y2: ly - 7, stroke: p.c, 'stroke-width': 1.5, opacity: .7 }, svg);
+    txt(svg, p.X + 38, ly, shortName(p.k, p.name), { fill: p.c, 'font-size': 22, 'font-weight': p.k === agentLabel() ? 700 : 500 });
   });
 };
 
@@ -256,7 +264,7 @@ B.built = e => { e.textContent = F.built_utc || '–'; };
 function metricTable(e, set, scope) {
   if (!set) { e.outerHTML = `<div class="pending"><b>PENDING</b>awaiting ${scope}</div>`; return; }
   const cols = [['return', 'return', 1, 1], ['eta_rec', 'η_rec', 1, 100, '%'], ['E_rec_Wh', 'E_rec Wh', 0, 1], ['degradation_D', 'D proxy', 1, 1], ['peak_c_chg', 'peak C', 2, 1], ['max_T_b', 'max T_b °C', 1, 1], ['deficit_gt5_share', 'deficit>5 %', 1, 100, '%'], ['max_deficit', 'max deficit', 1, 100, '%'], ['mean_du', 'mean |Δu|', 3, 1]];
-  let h = '<table class="t dense"><tr><th>controller</th>' + cols.map(c => `<th class="n">${c[1]}</th>`).join('') + '</tr>';
+  let h = '<table class="t dense"><tr><th>controller</th>' + cols.map(c => `<th class="n"${/[ηΔ]/.test(c[1]) ? ' style="text-transform:none"' : ''}>${c[1]}</th>`).join('') + '</tr>';
   POL.forEach(([k, name]) => { const m = set[k]; if (!m) return; h += `<tr class="${k === agentLabel() ? 'me' : ''}"><td>${name}</td>` + cols.map(([c, , d, mul, u]) => `<td class="n">${m[c] ? fmt(m[c].mean * mul, d) + (u || '') : '–'}</td>`).join('') + '</tr>'; });
   e.innerHTML = h + '</table>';
 }
@@ -265,7 +273,7 @@ function metricTable(e, set, scope) {
 function testGrid(e) {
   if (!F.test) { e.innerHTML = '<div class="pending"><b>PENDING</b>awaiting T1–T5 Simulink run (frozen policy + B0–B3, run once)</div>'; return; }
   const ts = Object.keys(F.test[POL.find(p => F.test[p[0]])[0]].by_scenario);
-  let h = '<table class="t"><tr><th>test</th>' + POL.filter(p => F.test[p[0]]).map(p => `<th class="n">${p[1].split(' · ')[0]}</th>`).join('') + '</tr>';
+  let h = '<table class="t"><tr><th>test</th>' + POL.filter(p => F.test[p[0]]).map(p => `<th class="n">${shortName(p[0], p[1])}</th>`).join('') + '</tr>';
   ts.forEach(t => { const best = Math.max(...POL.filter(p => F.test[p[0]]).map(p => F.test[p[0]].by_scenario[t])); h += `<tr><td>${t}</td>` + POL.filter(p => F.test[p[0]]).map(p => { const v = F.test[p[0]].by_scenario[t]; return `<td class="n" style="${v === best ? 'color:var(--volt);font-weight:700' : ''}">${fmt(v, 1)}</td>`; }).join('') + '</tr>'; });
   e.innerHTML = h + '</table>';
 }
