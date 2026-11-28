@@ -186,19 +186,52 @@ C.e2 = svg => {   // H1: return vs real-episode budget, k=0 vs k=5 (+ equal-budg
   const bs = [...new Set(E.map(r => r.budget))].sort((a, b) => a - b);
   const vals = E.flatMap(r => r.seeds), lo = Math.floor(Math.min(...vals) / 10) * 10 - 10, hi = Math.ceil(Math.max(...vals) / 10) * 10 + 5;
   const ix = b => bs.indexOf(b);
-  const f = frame(svg, { x0: -.3, x1: bs.length - .7, y0: lo, y1: hi, xt: bs.map((_, i) => i), xf: i => bs[i] + ' eps', yt: rng(lo, hi - 5, 5).map(Math.round), xl: 'real Round-0 episodes used', yl: 'dev return' });
+  const f = frame(svg, { x0: -.3, x1: bs.length - .7, y0: lo, y1: hi, xt: bs.map((_, i) => i), xf: i => bs[i] + ' eps', yt: rng(lo, hi - 5, 5).map(Math.round), xl: 'real Round-0 episodes used', yl: svg.dataset.set === 'test' ? 'test return' : 'dev return' });
   [[0, COL.mute, 'k = 0 (no planning)'], [5, COL.volt, 'k = 5 (planning)']].forEach(([k, c, n], j) => {
     const rs = E.filter(r => r.k === k && !r.equal_budget).sort((a, b) => a.budget - b.budget);
     rs.forEach(r => { r.seeds.forEach(s => el('circle', { cx: f.sx(ix(r.budget)) + (j ? 10 : -10), cy: f.sy(s), r: 5, fill: c, opacity: .45 }, svg)); el('line', { x1: f.sx(ix(r.budget)) + (j ? 10 : -10), x2: f.sx(ix(r.budget)) + (j ? 10 : -10), y1: f.sy(r.mean - r.sd), y2: f.sy(r.mean + r.sd), stroke: c, 'stroke-width': 3 }, svg); });
     line(svg, rs.map(r => [f.sx(ix(r.budget)) + (j ? 10 : -10), f.sy(r.mean)]), { stroke: c, 'stroke-width': 5 });
     rs.forEach(r => { const off = !!(k && r.k_eff && r.k_eff.some(v => v === 0)); el('circle', { cx: f.sx(ix(r.budget)) + (j ? 10 : -10), cy: f.sy(r.mean), r: 10, fill: off ? '#04121f' : c, stroke: c, 'stroke-width': 3 }, svg);
-      if (off) txt(svg, f.sx(ix(r.budget)) + 24, f.sy(r.mean) + 34, `gates failed: k_eff = 0 in ${r.k_eff.filter(v => v === 0).length}/${r.k_eff.length}`, { fill: c, 'font-size': 18 }); });
+      if (off) txt(svg, f.sx(ix(r.budget)) - 14, f.sy(r.mean) + 52, `gates failed: k_eff = 0 in ${r.k_eff.filter(v => v === 0).length}/${r.k_eff.length}`, { fill: c, 'font-size': 18 }); });
     label(svg, f.l + 20, f.t + 30 + 32 * j, n, c);
   });
   E.filter(r => r.equal_budget).forEach(r => {
     const X = f.sx(ix(r.budget)) + 30, Y = f.sy(r.mean);
     el('rect', { x: X - 9, y: Y - 9, width: 18, height: 18, fill: COL.cold, transform: `rotate(45 ${X} ${Y})` }, svg);
     label(svg, X - 20, Y - 22, `k = 5, equal update budget: ${fmt(r.mean)}`, COL.cold, { 'text-anchor': 'end', 'font-size': 21 });
+  });
+};
+
+
+C.story = svg => {   // full held-out episode (T3 or T4): grade, SOC, u per policy, cumulative Wh gap
+  const TR = window.TESTREPLAY, key = svg.dataset.case, rp = TR && TR[key];
+  if (!rp) return pend(svg, 'test_replay.js: full ' + key + ' episode at 1 Hz (agent seed 0, B1, B3)');
+  svg.classList.add('draw');
+  const W = svg.viewBox.baseVal.width, H = svg.viewBox.baseVal.height, t0 = rp.t[0], t1 = rp.t[rp.t.length - 1];
+  const pols = [['B1', COL.chalk, .5, 3], ['B3', COL.cold, .8, 3], ['agent', COL.volt, 1, 4.5]];
+  const has = k => Array.isArray(rp[k]) && rp[k].length === rp.t.length;
+  const bands = [];
+  bands.push(['speed km/h · brake', 0, Math.max(...rp.v_kmh) * 1.1, (g, f) => {
+    const mx = Math.max(...rp.T_req) || 1;
+    rp.t.forEach((t, i) => { if (rp.T_req[i] > 0) el('rect', { x: f.sx(t), y: f.sy(0) - rp.T_req[i] / mx * (f.sy(0) - f.t) * .55, width: Math.max(1, f.sx(rp.t[1]) - f.sx(rp.t[0])), height: rp.T_req[i] / mx * (f.sy(0) - f.t) * .55, fill: COL.heat, opacity: .25 }, g); });
+    line(g, rp.t.map((t, i) => [f.sx(t), f.sy(rp.v_kmh[i])]), { stroke: COL.chalk, 'stroke-width': 2.5 });
+    if (has('grade')) { const gm = Math.max(...rp.grade.map(Math.abs)) || 1; line(g, rp.t.map((t, i) => [f.sx(t), f.sy(0) - (f.sy(0) - f.t) * (.5 + rp.grade[i] / gm * .45)]), { stroke: COL.mute, 'stroke-width': 2, 'stroke-dasharray': '6 6' }); }
+  }]);
+  if (pols.every(p => has('soc_' + p[0]))) bands.push(['SOC', Math.min(...rp.soc_B1, ...rp.soc_agent) - .01, Math.max(...rp.soc_B1, ...rp.soc_agent, .91) + .01, (g, f) => {
+    el('line', { x1: f.sx(t0), x2: f.sx(t1), y1: f.sy(.9), y2: f.sy(.9), stroke: COL.heat, 'stroke-dasharray': '6 6' }, g);
+    label(g, f.sx(t0) + 8, f.sy(.9) - 8, 'f_SOC knee 0.90', COL.heat, { 'font-size': 18 });
+    pols.forEach(([k, c, a, w]) => line(g, rp.t.map((t, i) => [f.sx(t), f.sy(rp['soc_' + k][i])]), { stroke: c, 'stroke-width': w, opacity: a }));
+  }]);
+  bands.push(['regen share u', 0, 1.1, (g, f) => pols.forEach(([k, c, a, w]) => has('u_' + k) && line(g, rp.t.map((t, i) => [f.sx(t), f.sy(rp['u_' + k][i])]), { stroke: c, 'stroke-width': w - 1, opacity: a }))]);
+  bands.push(['recovered Wh', 0, Math.max(...rp.E_B1, ...rp.E_agent) * 1.08, (g, f) => pols.forEach(([k, c, a, w], j) => {
+    line(g, rp.t.map((t, i) => [f.sx(t), f.sy(rp['E_' + k][i])]), { stroke: c, 'stroke-width': w, opacity: a });
+    const e = rp['E_' + k][rp.t.length - 1]; label(g, f.sx(t1) - 8, f.sy(e) + (j === 2 ? 28 : j === 1 ? -30 : -8), `${k} ${fmt(e, 0)} Wh`, c, { 'text-anchor': 'end', 'font-size': 20 });
+  })]);
+  const bh = H / bands.length;
+  bands.forEach(([yl, y0, y1, build], i) => {
+    const last = i === bands.length - 1, g = el('svg', { x: 0, y: i * bh, width: W, height: bh, viewBox: `0 0 ${W} ${bh}` }, svg);
+    const f = frame(g, { x0: t0, x1: t1, y0, y1, yt: [y0, (y0 + y1) / 2, y1].map(v => +v.toFixed(2)), yl, xt: last ? rng(t0, t1, 6).map(Math.round) : [], xf: v => Math.round((v - t0) / 60) + ' min', t: 30, b: last ? 56 : 12, l: 120 });
+    build(g, f);
   });
 };
 
@@ -249,7 +282,7 @@ function verdicts() {
     out.H2 = [overall && s3 && s4 ? 'pass' : 'miss', `overall ${fmt(a.return.mean)} vs ${fmt(b3.return.mean)} · T3 ${s3 ? '>' : '≤'} B3 · T4 ${s4 ? '>' : '≤'} B3`];
     const b1 = T['B1 max-regen'];
     if (b1) { const dD = 1 - a.degradation_D.mean / b1.degradation_D.mean, dEta = (b1.eta_rec.mean - a.eta_rec.mean) * 100; out.H3 = [dD >= .15 && dEta <= 5 ? 'pass' : 'miss', `D ${dD >= 0 ? '−' : '+'}${Math.abs(dD * 100).toFixed(1)} % vs B1 (need −15 %) · η_rec −${dEta.toFixed(1)} pp (need ≤ 5)`]; }
-    out.H4 = [a.deficit_gt5_share.mean < .005 && a.max_deficit.mean < .15 ? 'pass' : 'miss', `deficit > 5 % on ${(a.deficit_gt5_share.mean * 100).toFixed(1)} % of braking steps (need < 0.5 %); B0 friction-only: ${T['B0 friction'] ? (T['B0 friction'].deficit_gt5_share.mean * 100).toFixed(1) + ' %' : '–'}`];
+    out.H4 = [a.deficit_gt5_share.mean < .005 && a.max_deficit.mean < .15 ? 'pass' : 'miss', `deficit > 5 % on ${(a.deficit_gt5_share.mean * 100).toFixed(1)} % of braking steps (need < 0.5 %) · worst case ${(a.max_deficit.mean * 100).toFixed(1)} % (need < 15 %) · B0 friction-only: ${T['B0 friction'] ? (T['B0 friction'].deficit_gt5_share.mean * 100).toFixed(1) + ' %' : '–'}`];
   }
   ['H2', 'H3', 'H4'].forEach(h => out[h] = out[h] || ['pend', 'held-out T1–T5 run']);
   return out;

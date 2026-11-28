@@ -646,7 +646,7 @@ q  = W3*h2 + b3;                      <span class="c">% 11 action values</span>
 
 <section data-part="V · RESULTS">
   <div class="kick">H1 · experiment E2 · data budget</div>
-  <h2>Does imagined practice help when real data is scarce? Return vs the number of real episodes, on dev and on the held-out tests.</h2>
+  <h2>Does imagined practice help when real data is scarce? Return vs real episodes, dev and test.</h2>
   <div class="body"><div class="g g-37" style="grid-template-columns:1fr 1fr .8fr">
     <div class="card figbox"><span class="tag">DEV · 20 SCENARIOS</span><svg class="chart" data-chart="e2" data-set="dev" viewBox="0 0 760 600"></svg></div>
     <div class="card figbox"><span class="tag">TEST · T1–T5 (H1 IS DEFINED HERE)</span><svg class="chart" data-chart="e2" data-set="test" viewBox="0 0 760 600"></svg></div>
@@ -666,6 +666,16 @@ q  = W3*h2 + b3;                      <span class="c">% 11 action values</span>
     <div class="card figbox"><svg class="chart" data-chart="testbars" viewBox="0 0 900 560"></svg></div>
   </div></div>
   <div class="foot"><span class="src">reports/tables/test_metrics.csv · Simulink run_test_eval</span><span class="pg"></span></div>
+</section>
+
+<section data-part="V · RESULTS">
+  <div class="kick">Held-out test · T3 ghat descent and T4 hot pack · full episodes, real Simulink logs</div>
+  <h2>The two cases built for look-ahead: where the agent's energy goes and where it falls behind.</h2>
+  <div class="body"><div class="g g2">
+    <div class="card figbox"><span class="tag">T3 · −7 %, 12 km · 30 °C · SOC 0.85</span><svg class="chart" data-chart="story" data-case="T3" viewBox="0 0 860 700"></svg></div>
+    <div class="card figbox"><span class="tag">T4 · US06 mixed · 44 °C · SOC 0.50</span><svg class="chart" data-chart="story" data-case="T4" viewBox="0 0 860 700"></svg></div>
+  </div><p class="tiny" style="margin-top:12px">grey B1 · cyan B3 · yellow agent (frozen, seed 0) · red bars = brake request · dashed = grade</p></div>
+  <div class="foot"><span class="src">presentation/final/test_replay.js ← data/eval test logs</span><span class="pg"></span></div>
 </section>
 
 <section data-part="V · RESULTS">
@@ -754,6 +764,7 @@ q  = W3*h2 + b3;                      <span class="c">% 11 action values</span>
 <script src="../vendor/reveal/plugin/notes/notes.js"></script>
 <script src="../deck_data.js"></script>
 <script src="final_data.js"></script>
+<script src="test_replay.js" onerror="window.TESTREPLAY=null"></script>
 <script src="charts.js"></script>
 <script src="figures.js"></script>
 <script>
