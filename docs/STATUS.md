@@ -4,6 +4,20 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-11-28: [saad-agent] final deck, report sections, E2 arms on the RTX 4050 machine
+
+**Done**
+- `scripts/run_ablation.py`: E2 grid runner (nested budgets, k, seeds, `--equal-budget`, resumable, one log per arm); `training.run_round(episode_ids=...)` + `run.json["episode_subset"]`.
+- Trained `e2_b40_k5_s{0,1,2}` locally (2.6–3.3 k s each). All three failed `r2_Erec` on 4 val episodes, so k_eff=0. Release `e2-runs-saad` (zips + logs + SHA256SUMS). Minhaj evaluated them: dev 64.22 ± 4.90, test 84.95 ± 2.50, which matches the M4 `b40_k0` test mean to 0.04 (cross-machine reproducibility).
+- Final deck `presentation/final/` (47 slides, 6 parts; branch `saad/deck`). Every result number comes from `reports/tables/*.csv` via `build_final.py` → `final_data.js`. H1–H4 verdicts and K6/K7 are computed with the PRD thresholds. The T3/T4 story slide comes from `test_replay.js`. Stills: `scratchpad shots.sh` (headless Chrome).
+- `docs/VIVA_QA.md`: 52 sourced Q&As (Q35 now explains that D is dominated by traction current).
+- Report (branch `saad/report`): sections 00–04 and 08–10, `scripts/build_report.py` (md → html → pdf via headless Chrome) and `scripts/check_report_numbers.py` (traces every decimal in 05–07 to the tables; fails on PENDING).
+
+**Next**
+- H1: Minhaj's canonical M4 `e2_b20_k5_s*` evals → rebuild `final_data.js`, fill viva Q37 and report PENDING cells, merge `saad/deck` + `saad/report` → `final`, tag `m4-results`, then `v1.0-final` with the release archive.
+
+**Blockers**: none. Local `e2_b20_k5_s*` are a fallback only; discard if the M4 runs land.
+
 ## 2026-11-28: m3-policy-frozen — equal-budget H1 check and dev-only policy freeze
 
 **Done**
