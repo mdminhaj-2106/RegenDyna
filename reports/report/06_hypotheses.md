@@ -1,4 +1,4 @@
-## 6. Hypothesis Verdicts (H1–H4)
+# 6 Hypothesis Verdicts (H1–H4)
 
 Each hypothesis from PRD §4.3 is judged strictly against its locked numerical threshold on the held-out test set `T1–T5` (`reports/tables/test_metrics.csv`, `reports/tables/e2_test_metrics.csv`). Measured misses are reported honestly as misses.
 

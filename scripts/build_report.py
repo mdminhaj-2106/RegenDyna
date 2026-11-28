@@ -56,6 +56,8 @@ def main():
         import markdown
     except ImportError:
         sys.exit("pip install markdown  (needed for the HTML/PDF render)")
+    # Python-Markdown needs a blank line before a list that follows a paragraph (GitHub does not).
+    md = re.sub(r"(?m)^(?!\s*(?:[-*+] |\d+\. |\||#|>|$))(.+)\n(?=\s*(?:[-*+] |\d+\. ))", r"\1\n\n", md)
     html_body = markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists"])
     html_body = html_body.replace("<h1>", '<h1 class="title">', 1)
     html = f'<!doctype html><html><head><meta charset="utf-8"><title>{meta.get("title", "Report")}</title><style>{CSS}</style></head><body>{html_body}</body></html>'
