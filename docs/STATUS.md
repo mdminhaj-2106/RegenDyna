@@ -41,10 +41,11 @@ Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps
 - `docs/VIVA_QA.md`: 52 sourced Q&As (Q35 now explains that D is dominated by traction current).
 - Report (branch `saad/report`): sections 00–04 and 08–10, `scripts/build_report.py` (md → html → pdf via headless Chrome) and `scripts/check_report_numbers.py` (traces every decimal in 05–07 to the tables; fails on PENDING).
 
-**Next**
-- H1: Minhaj's canonical M4 `e2_b20_k5_s*` evals → rebuild `final_data.js`, fill viva Q37 and report PENDING cells, merge `saad/deck` + `saad/report` → `final`, tag `m4-results`, then `v1.0-final` with the release archive.
+**Next** (all done 2026-11-28; see the v1.0-final entry above)
+- H1 landed: MISSED on test (−9.0 % at 20 eps; +0.05 % at 40 eps with planning gated off 3/3). Deck, viva Q37 and report updated; `saad/deck` + `saad/report` → `final` (`m5-deck-report`).
+- Post-release check by `[saad-agent]`: fresh download of every `v1.0-final` asset passes `sha256sum -c`. Zips pass `testzip`, and `models-final.zip` holds all 27 run dirs including the frozen `r0_k0_cql_al0.9_s*`. Added `RegenDyna_final_deck.pdf` (47 slides rendered at 1920×1080), `RegenDyna_deck_html.zip` (standalone reveal deck with vendored fonts; open `presentation/final/index.html`) and `SHA256SUMS-deck.txt` as new assets; nothing was overwritten.
 
-**Blockers**: none. Local `e2_b20_k5_s*` are a fallback only; discard if the M4 runs land.
+**Blockers**: none.
 
 ## 2026-11-28: m3-policy-frozen — equal-budget H1 check and dev-only policy freeze
 
