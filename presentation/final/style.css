@@ -1,0 +1,140 @@
+@font-face{font-family:"Merriweather";font-weight:400;font-style:italic;src:url(../vendor/fonts/merriweather-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Merriweather";font-weight:400;src:url(../vendor/fonts/merriweather-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Merriweather";font-weight:700;src:url(../vendor/fonts/merriweather-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Merriweather";font-weight:900;src:url(../vendor/fonts/merriweather-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:300;src:url(../vendor/fonts/ubuntu-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:400;src:url(../vendor/fonts/ubuntu-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:500;src:url(../vendor/fonts/ubuntu-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:700;src:url(../vendor/fonts/ubuntu-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:400;src:url(../vendor/fonts/ubuntu-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:"Ubuntu";font-weight:500;src:url(../vendor/fonts/ubuntu-greek-500-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:"Ubuntu";font-weight:700;src:url(../vendor/fonts/ubuntu-greek-700-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+@font-face{font-family:"Ubuntu Mono";font-weight:400;src:url(../vendor/fonts/ubuntu-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu Mono";font-weight:700;src:url(../vendor/fonts/ubuntu-mono-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu Mono";font-weight:400;src:url(../vendor/fonts/ubuntu-mono-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
+
+/* Palette carried over from the mid-sem deck: blueprint ground, volt = recovered energy,
+   heat = friction / penalties, cold = battery / electrical. */
+:root{
+  color-scheme:dark;
+  --ground:#04121f; --ground2:#071c31; --panel:#0a2340; --panel2:#0d2b4d; --line:#1d3d63; --line2:#2b527f;
+  --chalk:#eef4fb; --ink2:#b9cbe2; --mute:#7f9cc0; --dim:#4f6f96;
+  --volt:#ffd23f; --volt-d:#8a6f12; --heat:#ff5a47; --heat-d:#7a2219; --cold:#45d3ff; --cold-d:#14526a; --ok:#7ee08a;
+  --h:"Merriweather",Georgia,serif; --b:"Ubuntu",system-ui,sans-serif; --m:"Ubuntu Mono",ui-monospace,monospace;
+}
+html,body{background:#000}
+.reveal{font-family:var(--b);color:var(--chalk);font-size:30px;line-height:1.38}
+.reveal .slides{text-align:left}
+.reveal .slides>section{box-sizing:border-box;width:1920px;height:1080px;padding:70px 96px 64px;
+  background:radial-gradient(1400px 900px at 78% -10%,var(--ground2),transparent 70%),var(--ground);
+  display:flex!important;flex-direction:column}
+.reveal .slides>section::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:96px 96px;mask-image:radial-gradient(1300px 800px at 50% 40%,rgba(0,0,0,.35),transparent 80%)}
+.reveal .slides>section>*{position:relative}
+
+/* ---------- header / footer */
+.kick{font:500 22px/1 var(--b);letter-spacing:.18em;text-transform:uppercase;color:var(--mute);display:flex;gap:18px;align-items:center;margin-bottom:18px}
+.kick b{color:var(--volt);font-weight:700}
+.reveal h1,.reveal h2,.reveal h3{font-family:var(--h);color:var(--chalk);margin:0;text-transform:none;letter-spacing:-.01em}
+.reveal h2{font-weight:900;font-size:54px;line-height:1.14;max-width:1640px;margin-bottom:34px}
+.reveal h3{font-weight:700;font-size:30px;line-height:1.2;margin:0 0 12px}
+.foot{position:absolute!important;left:96px;right:96px;bottom:26px;display:flex;justify-content:space-between;font:400 18px var(--m);color:var(--dim)}
+.foot .pg{color:var(--mute)}
+.src::before{content:"source · "}
+
+/* ---------- text */
+.reveal p{margin:0 0 14px}
+.lead{font-size:34px;color:var(--ink2);max-width:1500px}
+.small{font-size:24px;color:var(--ink2)}
+.tiny{font-size:20px;color:var(--mute)}
+.mono{font-family:var(--m)}
+.v{color:var(--volt)} .h{color:var(--heat)} .c{color:var(--cold)} .m{color:var(--mute)} .ok{color:var(--ok)}
+.reveal ul{margin:0;padding-left:1.05em} .reveal li{margin:0 0 10px} .reveal li::marker{color:var(--volt)}
+.reveal ul.tight li{margin-bottom:4px}
+.reveal code{font-family:var(--m);font-size:.88em;color:var(--cold);background:rgba(69,211,255,.08);padding:1px 7px;border-radius:5px}
+
+/* ---------- layout */
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+.g{display:grid;gap:30px;flex:1;min-height:0}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.g-73{grid-template-columns:1.6fr 1fr}.g-37{grid-template-columns:1fr 1.6fr}.g-64{grid-template-columns:1.25fr 1fr}
+.row{display:flex;gap:30px}.col{display:flex;flex-direction:column;gap:22px;min-height:0}
+.fill{flex:1;min-height:0}
+.card{background:linear-gradient(180deg,var(--panel),rgba(10,35,64,.72));border:1px solid var(--line2);border-radius:18px;padding:26px 30px;min-height:0}
+.card.v{border-color:var(--volt-d);box-shadow:inset 0 3px 0 var(--volt)} .card.h{border-color:var(--heat-d);box-shadow:inset 0 3px 0 var(--heat)}
+.card.c{border-color:var(--cold-d);box-shadow:inset 0 3px 0 var(--cold)}
+.card .tag{font:700 20px var(--m);letter-spacing:.08em;color:var(--mute);margin-bottom:8px;display:block}
+.card.v .tag{color:var(--volt)}.card.h .tag{color:var(--heat)}.card.c .tag{color:var(--cold)}
+.chart{width:100%;height:100%;display:block;overflow:visible}
+.figbox{position:relative;min-height:0}
+
+/* ---------- big numbers */
+.stat{display:flex;flex-direction:column;gap:6px}
+.stat .n{font:900 76px/1 var(--h);color:var(--volt)}
+.stat .n small{font:500 30px var(--b);color:var(--ink2);margin-left:6px}
+.stat .l{font-size:24px;color:var(--ink2);line-height:1.3}
+.stat.h .n{color:var(--heat)}.stat.c .n{color:var(--cold)}.stat.w .n{color:var(--chalk)}
+
+/* ---------- equations */
+.eq{font:400 32px/1.5 var(--m);color:var(--chalk);background:rgba(0,0,0,.25);border-left:4px solid var(--volt);padding:16px 24px;border-radius:0 12px 12px 0;white-space:nowrap;overflow:hidden}
+.eq.c{border-color:var(--cold)} .eq.h{border-color:var(--heat)}
+.eq sub{font-size:.62em} .eq sup{font-size:.62em}
+
+/* ---------- tables */
+table.t{border-collapse:collapse;width:100%;font-size:24px}
+table.t th{font:500 19px var(--b);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-align:left;padding:8px 14px;border-bottom:2px solid var(--line2)}
+table.t td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t td.n,table.t th.n{text-align:right;font-family:var(--m);font-variant-numeric:tabular-nums}
+table.t tr.me td{background:rgba(255,210,63,.07)} table.t tr.me td:first-child{box-shadow:inset 4px 0 0 var(--volt)}
+table.t.dense{font-size:21px} table.t.dense td{padding:6px 12px}
+
+/* ---------- badges / status */
+.badge{display:inline-block;font:700 18px/1 var(--m);letter-spacing:.08em;padding:7px 12px;border-radius:999px;border:1.5px solid currentColor;vertical-align:middle}
+.b-pass{color:var(--ok)}.b-miss{color:var(--heat)}.b-pend{color:var(--mute);border-style:dashed}.b-part{color:var(--volt)}
+.pending{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;height:100%;min-height:200px;
+  border:2px dashed var(--line2);border-radius:16px;color:var(--mute);font-size:26px;
+  background:repeating-linear-gradient(-45deg,transparent 0 18px,rgba(127,156,192,.06) 18px 36px)}
+.pending b{color:var(--ink2);font:700 22px var(--m);letter-spacing:.12em}
+
+/* ---------- act cards */
+section.act{justify-content:center}
+section.act .num{font:900 260px/0.9 var(--h);color:transparent;-webkit-text-stroke:2px var(--line2);position:absolute;right:96px;top:120px}
+section.act h1{font-weight:900;font-size:110px;line-height:1.02;max-width:1300px}
+section.act .sub{font-size:38px;color:var(--ink2);margin-top:28px;max-width:1300px}
+section.act ol{margin-top:56px;display:flex;gap:16px;list-style:none;padding:0;flex-wrap:wrap;max-width:1500px}
+section.act ol li{font:500 24px var(--b);color:var(--mute);border:1px solid var(--line2);border-radius:999px;padding:8px 20px}
+
+/* ---------- pipeline/flow boxes */
+.flow{display:flex;align-items:stretch;gap:0}
+.flow .st{flex:1;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:18px 20px}
+.flow .ar{width:56px;display:flex;align-items:center;justify-content:center;color:var(--volt);font-size:38px}
+.flow .st h3{font-size:26px}.flow .st p{font-size:22px;color:var(--ink2);margin:0}
+.pill{display:inline-block;font:500 20px var(--m);padding:4px 12px;border-radius:8px;background:rgba(255,255,255,.06);color:var(--ink2);margin:3px 4px 3px 0}
+.pill.v{background:rgba(255,210,63,.12);color:var(--volt)}.pill.c{background:rgba(69,211,255,.1);color:var(--cold)}.pill.h{background:rgba(255,90,71,.12);color:var(--heat)}
+
+/* ---------- pseudo-code */
+pre.algo{font:400 22px/1.5 var(--m);color:var(--ink2);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:20px 26px;margin:0;white-space:pre;overflow:hidden}
+pre.algo .k{color:var(--volt)} pre.algo .c{color:var(--dim)} pre.algo .b{color:var(--cold)}
+
+/* ---------- cover */
+section.cover{justify-content:space-between}
+section.cover h1{font-size:150px;font-weight:900;letter-spacing:-.03em;line-height:.95}
+section.cover h1 span{color:var(--volt)}
+.team{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 48px;font-size:26px}
+.team div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}
+.team span{font-family:var(--m);color:var(--mute)}
+
+/* ---------- motion: fragments ease in, charts draw */
+.reveal .fragment{transition:all .45s cubic-bezier(.2,.7,.2,1)}
+.reveal .fragment.up{transform:translateY(18px)} .reveal .fragment.up.visible{transform:none}
+section.present svg.draw{animation:fadein .8s .1s both}
+section.present .grow rect.bar{transform-box:fill-box;transform-origin:left center;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}} @keyframes grow{from{transform:scaleX(0)}}
+@media print{section.present svg.draw,section.present .grow rect.bar{animation:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* sparse text slides: bigger body copy so the cards read from the back of the room */
+.bigtxt .card .small{font-size:30px;line-height:1.45}
+.bigtxt .card .tag{font-size:22px;margin-bottom:14px}
+.bigtxt .card .impl{display:block;margin-top:16px;font-size:24px;color:var(--mute)}
