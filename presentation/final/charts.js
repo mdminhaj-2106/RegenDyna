@@ -200,7 +200,7 @@ C.e2 = svg => {   // H1: return vs real-episode budget, k=0 vs k=5 (+ equal-budg
     rs.forEach(r => { r.seeds.forEach(s => el('circle', { cx: f.sx(ix(r.budget)) + (j ? 10 : -10), cy: f.sy(s), r: 5, fill: c, opacity: .45 }, svg)); el('line', { x1: f.sx(ix(r.budget)) + (j ? 10 : -10), x2: f.sx(ix(r.budget)) + (j ? 10 : -10), y1: f.sy(r.mean - r.sd), y2: f.sy(r.mean + r.sd), stroke: c, 'stroke-width': 3 }, svg); });
     line(svg, rs.map(r => [f.sx(ix(r.budget)) + (j ? 10 : -10), f.sy(r.mean)]), { stroke: c, 'stroke-width': 5 });
     rs.forEach(r => { const off = !!(k && r.k_eff && r.k_eff.some(v => v === 0)); el('circle', { cx: f.sx(ix(r.budget)) + (j ? 10 : -10), cy: f.sy(r.mean), r: 10, fill: off ? '#04121f' : c, stroke: c, 'stroke-width': 3 }, svg);
-      if (off) txt(svg, f.sx(ix(r.budget)) - 14, f.sy(r.mean) + 52, `gates failed: k_eff = 0 in ${r.k_eff.filter(v => v === 0).length}/${r.k_eff.length}`, { fill: c, 'font-size': 18 }); });
+      if (off) txt(svg, f.sx(ix(r.budget)), f.sy(r.mean) + 56, `gates off ${r.k_eff.filter(v => v === 0).length}/${r.k_eff.length}`, { fill: c, 'font-size': 18, 'text-anchor': 'middle' }); });
     label(svg, f.l + 20, f.t + 30 + 32 * j, n, c);
   });
   E.filter(r => r.equal_budget).forEach(r => {
@@ -284,8 +284,9 @@ function verdicts() {
   const E = F.e2_test || F.e2, on = F.e2_test ? 'test' : 'dev (test pending)';
   if (E) {
     const at = (b, k) => (E.find(r => r.budget === b && r.k === k && !r.equal_budget) || {}).mean;
+    const offNote = () => [20, 40].map(b => { const r = E.find(r => r.budget === b && r.k === 5 && !r.equal_budget); const n = r && r.k_eff ? r.k_eff.filter(v => v === 0).length : 0; return n ? ` · at ${b} eps the world-model gates switched planning off in ${n}/${r.k_eff.length} seeds` : ''; }).join('');
     const gain = [20, 40].map(b => at(b, 5) != null && at(b, 0) ? (at(b, 5) - at(b, 0)) / Math.abs(at(b, 0)) : null);
-    out.H1 = gain.some(g => g == null) ? ['pend', 'needs budgets 20 and 40'] : (gain.every(g => g >= .10) ? ['pass', `on ${on}: +${(gain[0] * 100).toFixed(0)} % / +${(gain[1] * 100).toFixed(0)} % at 20 / 40 eps`] : ['miss', `on ${on}: k=5 vs k=0 ${gain[0] >= 0 ? '+' : ''}${(gain[0] * 100).toFixed(1)} % at 20 eps, ${gain[1] >= 0 ? '+' : ''}${(gain[1] * 100).toFixed(1)} % at 40 eps (need ≥ +10 %)`]);
+    out.H1 = gain.some(g => g == null) ? ['pend', 'needs budgets 20 and 40'] : (gain.every(g => g >= .10) ? ['pass', `on ${on}: +${(gain[0] * 100).toFixed(0)} % / +${(gain[1] * 100).toFixed(0)} % at 20 / 40 eps`] : ['miss', `on ${on}: k=5 vs k=0 ${gain[0] >= 0 ? '+' : ''}${(gain[0] * 100).toFixed(1)} % at 20 eps, ${gain[1] >= 0 ? '+' : ''}${(gain[1] * 100).toFixed(1)} % at 40 eps (need ≥ +10 %)` + offNote()]);
     if (!F.e2_test && out.H1[0] !== 'pend') out.H1[0] = 'pend';
   } else out.H1 = ['pend', 'E2 grid running'];
   if (T && T[A] && T['B3 myopic']) {
