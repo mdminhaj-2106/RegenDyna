@@ -190,9 +190,19 @@ passes. The agent's 5.7 % is the lowest of every controller (B1 6.1 %, B3 6.5 %,
 friction lag sets a floor that no split policy can remove.
 
 **Q37. H1: did imagined practice help at 20 and 40 real episodes?**
-_Pending the last E2 arms (b20/b40, k = 5)._ Known already: at 40 episodes all three k = 5 arms
-failed a world-model gate, so planning was switched off (k_eff = 0) and H1 can't pass there by
-construction. At 80 episodes one of three failed (b80_k5_s0).
+No. Missed. On the test set (T1–T5, mean of 3 seeds, `e2_test_metrics.csv`):
+- **20 episodes:** planning ran (all gates passed, k_eff = 5) and *hurt*: 71.3 ± 2.3 vs 78.3 ± 0.3
+  for k = 0, i.e. −9.0 %. On dev it was a wash (53.5 ± 10.5 vs 52.9 ± 2.6), with a huge seed spread
+  (39.7 to 65.1).
+- **40 episodes:** all three k = 5 seeds failed the E_rec R² gate, so planning was switched off. The
+  result equals k = 0 (84.95 vs 84.91, +0.05 %). That is the gate working as designed, not evidence
+  either way.
+
+Why it hurt at 20: the gates are checked on only 2 validation episodes, so passing them says little.
+A model fitted to 18 episodes is confidently wrong in states the data barely covers, and 5 imagined
+updates per real one let those errors dominate. The protocol was also confounded by update count
+(Q38). The honest summary: with this little data the model looks good on paper and still misleads
+the agent. Reliable gates, not imagination itself, are the bottleneck.
 
 **Q38. So does Dyna help or not?**
 Under the PRD protocol (100k real + 500k imagined updates) it hurt: 81.9 vs 85.6 on dev. But k = 0
