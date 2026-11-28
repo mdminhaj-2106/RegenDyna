@@ -136,7 +136,7 @@ def main():
     # Panel 2: SOC crossing 0.90 derating knee + f_SOC
     ax2 = axes[2]
     ax2.axhline(0.90, color=WARN, ls="--", lw=1.2, alpha=0.85)
-    ax2.text(25, 0.9015, "f_SOC derating knee (SOC = 0.90)", color=WARN, fontsize=7.8)
+    ax2.text(25, 0.892, "f_SOC derating knee (SOC = 0.90)", color=WARN, fontsize=7.8)
     soc_lines = {}
     for lbl, (_, col, lw) in series.items():
         ln, = ax2.plot([], [], color=col, lw=lw)
@@ -204,7 +204,7 @@ def main():
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    anim = animation.FuncAnimation(fig, update, frames=len(frame_steps), interval=1000 / args.fps, blit=True)
+    anim = animation.FuncAnimation(fig, update, frames=len(frame_steps), interval=1000 / args.fps, blit=False)
     writer = animation.FFMpegWriter(
         fps=args.fps,
         codec="libx264",
