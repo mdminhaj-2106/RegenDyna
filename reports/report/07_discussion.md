@@ -19,3 +19,8 @@ Holding total gradient steps fixed at `100k`:
 - On **held-out `T1–T5`** (reported strictly as a **post-hoc observation**, keeping the dev-frozen `DQN k=0 + AL` choice intact), `Dyna k=5 eq + AL` achieves **`94.98 ± 1.17`** — **+2.12 points higher** than `DQN k=0 + AL` (`92.86 ± 4.16`) with **3.5× tighter seed spread**, **+10.78 points** above 600k-update PRD `k=5`, and near-optimal recovery on the `T3` ghat descent (`295.63` vs `B1/B3` `295.84`) across all three seeds.
 
 This reconciles the apparent failure of planning: Dyna rollouts improve out-of-distribution consistency and test-set generalisation once gradient budgets are matched.
+
+### 7.4 Structural Insensitivity of the Degradation Proxy (`H3`)
+
+The locked degradation proxy `D` (`python/regen/eval/metrics.py`, PRD §14.1) integrates `|I| · Arrhenius(T_b, |c|)` over the **entire** drive cycle, including traction discharge. Because every controller executes the identical speed trace, traction current is identical across policies and dominates `D`: on `T1–T5`, friction-only `B0` already incurs `D = 7.42` versus `B1`'s `11.75`, leaving every active regenerative controller clustered narrowly in `11.20–11.75`. Consequently, H3's threshold (`≥ 15%` reduction in total `D` with `≤ 5 pp` energy-recovery drop) is structurally difficult for *any* brake-blending policy to satisfy under the locked definition. In keeping with PRD §14.2, we keep the metric unchanged, report H3 honestly as a miss (`−1.6%` in `D`, `−6.8 pp` in `η_rec`), and flag charging-only throughput as a cleaner metric for future work.
+
