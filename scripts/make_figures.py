@@ -37,17 +37,29 @@ PANELS = [("return", "Return (locked reward)", "higher is better"),
           ("mean_du", "Mean |Δu| while braking", "lower is better")]
 
 
-def load_eval(baseline_dir, agents):
+def load_eval(baseline_dir, agents, split="dev"):
     rows = []
-    for p in sorted(Path(baseline_dir).glob("dev_p*_s*.parquet")):
-        pid, seed = int(p.stem.split("_")[1][1:]), int(p.stem.split("_s")[1])
-        if pid in BASELINES:
-            rows.append({"policy": BASELINES[pid], "seed": seed, "path": p})
-    for label, dirs in agents:   # dirs: comma-separated eval dirs, one per training seed
-        for run, d in enumerate(dirs.split(",")):
-            for p in sorted(Path(d).glob("dev_p20_s*.parquet")):
-                rows.append({"policy": label, "seed": int(p.stem.split("_s")[1]), "run": run,
-                             "path": p})
+    if split == "test":
+        for p in sorted(Path(baseline_dir).glob("test_p*_T*.parquet")):
+            parts = p.stem.split("_")
+            pid, tid = int(parts[1][1:]), parts[2]
+            if pid in BASELINES:
+                rows.append({"policy": BASELINES[pid], "seed": tid, "path": p})
+        for label, dirs in agents:
+            for run, d in enumerate(dirs.split(",")):
+                for p in sorted(Path(d).glob("test_p20_T*.parquet")):
+                    tid = p.stem.split("_")[2]
+                    rows.append({"policy": label, "seed": tid, "run": run, "path": p})
+    else:
+        for p in sorted(Path(baseline_dir).glob("dev_p*_s*.parquet")):
+            pid, seed = int(p.stem.split("_")[1][1:]), int(p.stem.split("_s")[1])
+            if pid in BASELINES:
+                rows.append({"policy": BASELINES[pid], "seed": seed, "path": p})
+        for label, dirs in agents:   # dirs: comma-separated eval dirs, one per training seed
+            for run, d in enumerate(dirs.split(",")):
+                for p in sorted(Path(d).glob("dev_p20_s*.parquet")):
+                    rows.append({"policy": label, "seed": int(p.stem.split("_s")[1]), "run": run,
+                                 "path": p})
     out = []
     for r in rows:
         m = episode_metrics(pd.read_parquet(r["path"]))
@@ -55,7 +67,7 @@ def load_eval(baseline_dir, agents):
     return pd.DataFrame(out)
 
 
-def summary_table(df, order):
+def summary_table(df, order, split="dev"):
     cols = [c for c, _, _ in PANELS] + ["E_rec_Wh", "net_Wh_per_km", "max_T_b", "max_deficit",
                                         "mean_u_braking"]
     g = df.groupby("policy")[cols]
@@ -68,7 +80,7 @@ def summary_table(df, order):
         wins = int((sub["return"] > ref["return"].reindex(sub.index)).sum()) if len(ref) else 0
         cells = [f"{mean.loc[pol, c]:.3g} ± {std.loc[pol, c]:.2g}" for c in cols]
         lines.append(f"| {pol} | " + " | ".join(cells) + f" | {wins}/{len(sub)} |")
-    lines += ["", "Mean dev return per training seed (each over all dev scenarios):", "",
+    lines += ["", f"Mean {split} return per training seed (each over all {split} scenarios):", "",
               "| policy | " + " | ".join(f"seed {r}" for r in sorted(df.run.unique())) + " |",
               "|---" * (df.run.nunique() + 1) + "|"]
     for pol in order:
@@ -86,7 +98,7 @@ def style(ax):
     ax.set_axisbelow(True)
 
 
-def bars(df, order, colors, path):
+def bars(df, order, colors, path, split="dev"):
     fig, axes = plt.subplots(2, 3, figsize=(15, 7))
     for ax, (col, title, note) in zip(axes.flat, PANELS):
         means = [df[df.policy == p][col].mean() for p in order]
@@ -103,7 +115,8 @@ def bars(df, order, colors, path):
         ax.text(0, 1.02, note, transform=ax.transAxes, fontsize=7.5, color=MUTED)
         style(ax)
     n = df.seed.nunique()
-    fig.suptitle(f"Simulink evaluation on {n} held-out dev scenarios (mean ± 1 std, dots = scenarios)",
+    label = "PRD 9.4 held-out test scenarios (T1–T5)" if split == "test" else f"{n} held-out dev scenarios"
+    fig.suptitle(f"Simulink evaluation on {label} (mean ± 1 std, dots = scenarios)",
                  fontsize=11, color=INK, x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(path, dpi=160)
@@ -178,15 +191,18 @@ def training_curves(runs, colors_list, path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--baselines", default="data/eval/dev_baselines")
+    ap.add_argument("--split", choices=["dev", "test"], default="dev")
+    ap.add_argument("--baselines", default=None)
     ap.add_argument("--agent", action="append", default=[], help='"label=eval_dir"')
     ap.add_argument("--runs", nargs="*", default=[], help="run dirs for the training curve")
-    ap.add_argument("--seed", type=int, default=None, help="dev scenario for the time-series plot")
+    ap.add_argument("--seed", default=None, help="scenario for time-series plot (int for dev, T1..T5 for test)")
     ap.add_argument("--out", default="reports")
     args = ap.parse_args()
 
+    split = args.split
+    baselines = args.baselines or ("data/eval/test_baselines" if split == "test" else "data/eval/dev_baselines")
     agents = [tuple(a.rsplit("=", 1)) for a in args.agent]
-    df = load_eval(args.baselines, agents)
+    df = load_eval(baselines, agents, split=split)
     order = [a for a, _ in agents] + [b for b in BASELINES.values() if b in set(df.policy)]
     # Baselines keep fixed slots across every run; agents take the remaining slots in order.
     base_slot = {"B0 friction": 4, "B1 max-regen": 2, "B2 rule-based": 3, "B3 myopic": 5}
@@ -196,26 +212,39 @@ def main():
     (out / "figures").mkdir(parents=True, exist_ok=True)
     (out / "tables").mkdir(parents=True, exist_ok=True)
 
-    df.to_csv(out / "tables" / "dev_metrics.csv", index=False)
-    (out / "tables" / "dev_summary.md").write_text(summary_table(df, order) + "\n")
-    bars(df, order, colors, out / "figures" / "dev_bars.png")
+    prefix = "test" if split == "test" else "dev"
+    df.to_csv(out / "tables" / f"{prefix}_metrics.csv", index=False)
+    (out / "tables" / f"{prefix}_summary.md").write_text(summary_table(df, order, split=split) + "\n")
+    bars(df, order, colors, out / "figures" / f"{prefix}_bars.png", split=split)
 
-    seed = args.seed
-    if seed is None and agents:   # scenario where the agent's behaviour departs most from B1
-        dif = {}
-        for sd in df[df.policy == order[0]].seed.unique():
-            a = pd.read_parquet(Path(agents[0][1].split(",")[0]) / f"dev_p20_s{sd:04d}.parquet")
-            b = pd.read_parquet(Path(args.baselines) / f"dev_p1_s{sd:04d}.parquet")
-            dif[sd] = float((a["u_cmd"] - b["u_cmd"]).abs().sum())
-        seed = int(max(dif, key=dif.get))
-    if seed is not None:
-        paths = {lbl: Path(d.split(",")[0]) / f"dev_p20_s{seed:04d}.parquet" for lbl, d in agents[:1]}
-        paths["B1 max-regen"] = Path(args.baselines) / f"dev_p1_s{seed:04d}.parquet"   # 2nd = window ref
-        paths["B3 myopic"] = Path(args.baselines) / f"dev_p3_s{seed:04d}.parquet"
-        timeseries(paths, colors, seed, out / "figures" / f"dev_timeseries_s{seed}.png")
+    if split == "test":
+        t_targets = [args.seed] if args.seed else [t for t in ("T3", "T4") if t in set(df.seed)]
+        for tid in t_targets:
+            paths = {lbl: Path(d.split(",")[0]) / f"test_p20_{tid}.parquet" for lbl, d in agents[:1]
+                     if (Path(d.split(",")[0]) / f"test_p20_{tid}.parquet").is_file()}
+            for pid, lbl in [(1, "B1 max-regen"), (3, "B3 myopic")]:
+                bp = Path(baselines) / f"test_p{pid}_{tid}.parquet"
+                if bp.is_file():
+                    paths[lbl] = bp
+            if len(paths) >= 2:
+                timeseries(paths, colors, tid, out / "figures" / f"test_timeseries_{tid}.png")
+    else:
+        seed = int(args.seed) if args.seed is not None else None
+        if seed is None and agents:   # scenario where the agent's behaviour departs most from B1
+            dif = {}
+            for sd in df[df.policy == order[0]].seed.unique():
+                a = pd.read_parquet(Path(agents[0][1].split(",")[0]) / f"dev_p20_s{sd:04d}.parquet")
+                b = pd.read_parquet(Path(baselines) / f"dev_p1_s{sd:04d}.parquet")
+                dif[sd] = float((a["u_cmd"] - b["u_cmd"]).abs().sum())
+            seed = int(max(dif, key=dif.get))
+        if seed is not None:
+            paths = {lbl: Path(d.split(",")[0]) / f"dev_p20_s{seed:04d}.parquet" for lbl, d in agents[:1]}
+            paths["B1 max-regen"] = Path(baselines) / f"dev_p1_s{seed:04d}.parquet"   # 2nd = window ref
+            paths["B3 myopic"] = Path(baselines) / f"dev_p3_s{seed:04d}.parquet"
+            timeseries(paths, colors, seed, out / "figures" / f"dev_timeseries_s{seed}.png")
     if args.runs:
         training_curves(args.runs, PALETTE, out / "figures" / "training_q.png")
-    print(summary_table(df, order))
+    print(summary_table(df, order, split=split))
     print(f"figures + tables in {out}/")
 
 
