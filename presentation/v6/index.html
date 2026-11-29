@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-family="swiss" data-medium="slide" data-theme="ikb">
+<html lang="en" data-family="swiss" data-medium="slide" data-theme="academic-green">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -53,32 +53,65 @@
   --move-md:16px;
   --move-lg:24px;
   --paper:#fafaf8;
-  --paper-2:#f0f0ee;
-  --ink:#0a0a0a;
-  --muted:#737373;
-  --grey-1:#f0f0ee;
-  --grey-2:#d4d4d2;
-  --grey-3:#737373;
-  --accent:#002FA7;
+  --paper-2:#f1f3f0;
+  --ink:#0d1410;
+  --muted:#646e68;
+  --grey-1:#f1f3f0;
+  --grey-2:#d4d8d2;
+  --grey-3:#646e68;
+  --accent:#1B4D3E;
   --accent-on:#ffffff;
-  --accent-ink:#002FA7;
-  --accent-bright:#5B7BFF;
-  --accent-deep:#001d6b;
-  --accent-display:#002FA7;
-  --accent-ink-inverse:#96b0ff;
-  --accent-soft:#d5deef;
-  --text-primary:#0a0a0a;
-  --text-body:#252524;
-  --text-secondary:#525252;
-  --text-helper:#737373;
-  --text-placeholder:#a3a3a3;
+  --accent-ink:#1B4D3E;
+  --accent-bright:#2E7D63;
+  --accent-deep:#113329;
+  --accent-display:#1B4D3E;
+  --accent-ink-inverse:#8FC7B2;
+  --accent-soft:#E3EDE8;
+  --text-primary:#0d1410;
+  --text-body:#232b26;
+  --text-secondary:#4a544e;
+  --text-helper:#646e68;
+  --text-placeholder:#9ba39e;
   --text-on-color:#ffffff;
-  --line-strong:#a3a3a3;
-  --line:#d4d4d2;
-  --line-subtle:#e0e0e0;
-  --ink-rgb:10,10,10;
+  --line-strong:#9ba39e;
+  --line:#d4d8d2;
+  --line-subtle:#e2e5e0;
+  --ink-rgb:13,20,16;
   --paper-rgb:250,250,248;
-  --accent-rgb:0,47,167;
+  --accent-rgb:27,77,62;
+  --accent-on-rgb:255,255,255;
+  --accent-on-text:#ffffff;
+  --accent-on-text-rgb:255,255,255;
+  color-scheme:light;
+}
+[data-theme="academic-green"]{
+  --paper:#fafaf8;
+  --paper-2:#f1f3f0;
+  --ink:#0d1410;
+  --muted:#646e68;
+  --grey-1:#f1f3f0;
+  --grey-2:#d4d8d2;
+  --grey-3:#646e68;
+  --accent:#1B4D3E;
+  --accent-on:#ffffff;
+  --accent-ink:#1B4D3E;
+  --accent-bright:#2E7D63;
+  --accent-deep:#113329;
+  --accent-display:#1B4D3E;
+  --accent-ink-inverse:#8FC7B2;
+  --accent-soft:#E3EDE8;
+  --text-primary:#0d1410;
+  --text-body:#232b26;
+  --text-secondary:#4a544e;
+  --text-helper:#646e68;
+  --text-placeholder:#9ba39e;
+  --text-on-color:#ffffff;
+  --line-strong:#9ba39e;
+  --line:#d4d8d2;
+  --line-subtle:#e2e5e0;
+  --ink-rgb:13,20,16;
+  --paper-rgb:250,250,248;
+  --accent-rgb:27,77,62;
   --accent-on-rgb:255,255,255;
   --accent-on-text:#ffffff;
   --accent-on-text-rgb:255,255,255;
@@ -1026,16 +1059,16 @@
 
   /* ============ 导航 ============ */
   /* 底部分页导航: 仅保留方块本身,无背景无描边 */
-  #nav{position:fixed;left:50%;bottom:2vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:0;background:transparent;border:0}
-  #nav .dot{width:6px;height:6px;background:rgba(0,0,0,.28);cursor:pointer;transition:all .25s ease;border:0;padding:0;border-radius:0}
+  #nav{position:fixed;left:50%;bottom:2vh;transform:translateX(-50%);z-index:30;display:flex;gap:5px;padding:0;background:transparent;border:0}
+  #nav .dot{width:5px;height:5px;background:rgba(0,0,0,.28);cursor:pointer;transition:all .25s ease;border:0;padding:0;border-radius:0}
   #nav .dot:hover{background:rgba(0,0,0,.55)}
-  #nav .dot.active{background:var(--accent);width:18px}
+  #nav .dot.active{background:var(--accent);width:14px}
   body.dark-bg #nav .dot{background:rgba(var(--paper-rgb),.32)}
   body.dark-bg #nav .dot.active{background:var(--accent-ink-inverse)}
   body.accent-bg #nav .dot{background:rgba(var(--accent-on-rgb),.35)}
   body.accent-bg #nav .dot.active{background:var(--accent-on)}
 
-  #hint{position:fixed;bottom:2.4vh;right:2.5vw;z-index:30;display:flex;align-items:center;gap:.65em;font-family:var(--mono);font-size:min(14px,1.944vh);letter-spacing:.14em;text-transform:uppercase;opacity:.4}
+  #hint{position:fixed;bottom:2.1vh;right:2vw;z-index:30;display:flex;align-items:center;gap:.5em;font-family:var(--mono);font-size:min(11.5px,1.65vh);letter-spacing:.1em;text-transform:uppercase;opacity:.45}
   #hint button{all:unset;display:inline-flex;align-items:center;gap:.42em;cursor:pointer;color:inherit;white-space:nowrap}
   #hint button:hover,#hint button:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:.3em}
   #hint .ppt-key{padding:.12em .34em;border:1px solid currentColor;letter-spacing:.06em}
@@ -1226,7 +1259,7 @@
   .tl-node{
     position:relative;
     display:grid;
-    grid-template-columns:var(--tl-axis-w) minmax(0,7em) minmax(0,7.6em) 1fr;
+    grid-template-columns:var(--tl-axis-w) minmax(0,7.2em) minmax(0,12.5em) 1fr;
     gap:0 var(--sp-5);
     align-items:center;
     padding:var(--sp-7) 0
@@ -1826,7 +1859,7 @@
   }
   .swiss-table tr.is-accent td { background: var(--accent-soft); font-weight: 600; }
   .swiss-table tr.is-accent td:first-child { border-left: 3px solid var(--accent); }
-  .swiss-table .num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+  .swiss-table .num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
   .swiss-table th.num { text-align: right; }
 
   .swiss-pill {
@@ -1839,6 +1872,7 @@
     padding: 2px 7px;
     border: 1px solid var(--ink);
     color: var(--ink);
+    white-space: nowrap;
   }
   .swiss-pill.accent { border-color: var(--accent); background: var(--accent); color: var(--accent-on); }
   .swiss-pill.muted { border-color: var(--line-strong); color: var(--text-helper); }
@@ -1866,7 +1900,8 @@
   .duo-compare { margin-top: 0 !important; }
   .stack-row { margin-top: 0 !important; }
   .sub-grid-3-2 { margin-top: 0 !important; gap: 1.5vh 1.5vw !important; }
-  .sub-card { padding: 1.6vh 1.4vw !important; justify-content: flex-start !important; gap: 0.6vh; }
+  .sub-card { padding: 4.5vh 1.4vw 1.8vh !important; justify-content: flex-start !important; gap: 0.6vh; }
+  .sub-card .nb-corner { top: 1.4vh; right: 1.4vw; }
   .sub-card .desc { margin-top: 0.4vh !important; }
   .h-bar-chart { margin-top: 0 !important; }
   .timeline-v { margin-top: 0 !important; }
@@ -1881,6 +1916,53 @@
   .bar-tower .body-block.h-4 { min-height: 40vh !important; }
   @media (max-width: 900px), (max-height: 700px) {
     .canvas-card { overflow-y: auto !important; }
+  }
+
+  .cover-roster-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-feature-settings: "tnum";
+  }
+  .cover-roster-table th {
+    font-family: var(--mono);
+    font-size: min(12px, 1.65vh);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(var(--accent-on-rgb), .62);
+    text-align: left;
+    padding: 0 0 0.9vh 0;
+    border-bottom: 1.5px solid rgba(var(--accent-on-rgb), .38);
+  }
+  .cover-roster-table td {
+    padding: 1.45vh 0;
+    border-bottom: 1px solid rgba(var(--accent-on-rgb), .18);
+    vertical-align: baseline;
+  }
+  .cover-roster-table .r-item {
+    font-family: var(--mono);
+    font-size: max(min(15px, 2.05vh), 1.05vw);
+    font-weight: 600;
+    color: var(--accent-ink-inverse);
+    width: 3.4em;
+    letter-spacing: 0.06em;
+  }
+  .cover-roster-table .r-name {
+    font-family: var(--sans);
+    font-size: max(min(20px, 2.75vh), 1.65vw);
+    font-weight: 500;
+    color: var(--accent-on);
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+  .cover-roster-table .r-roll {
+    font-family: var(--mono);
+    font-size: max(min(15px, 2.05vh), 1.05vw);
+    font-weight: 500;
+    color: rgba(var(--accent-on-rgb), .86);
+    text-align: right;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
   }
 
 </style>
@@ -1926,29 +2008,46 @@
 
 <div id="deck">
 
-<!-- SLIDE 01: COVER (SWISS-COVER-ASCII) -->
+<!-- SLIDE 01: COVER (SWISS-COVER-ASCII + TWO-COLUMN ROSTER TABLE) -->
 <section class="slide accent" data-layout="SWISS-COVER-ASCII" data-animate="hero" data-slide-id="cover-regendyna">
-  <div class="canvas-card">
-    <canvas class="ascii-bg" aria-hidden="true"></canvas>
-    <div class="chrome-min">
-      <div class="l">ME3106 AUTOMOTIVE TECHNOLOGY · IIT PATNA</div>
-      <div class="r">FINAL PRESENTATION · 01 / 22</div>
-    </div>
-    <div style="flex:1;padding:0 0 3vh 0;display:grid;grid-template-rows:auto 1fr auto;gap:2.6vh">
-      <div data-anim="kicker" class="t-meta" style="color:rgba(var(--accent-on-rgb),.8);letter-spacing:.22em">SAVING BRAKING ENERGY WITHOUT OVERHEATING OR AGING THE BATTERY</div>
-      <h1 data-anim="title" style="align-self:center;font-family:var(--sans);font-weight:200;font-size:min(10.8vw,18vh);line-height:.92;letter-spacing:-.035em;color:var(--accent-on)">Regen<span style="font-style:italic;font-weight:300">Dyna</span></h1>
-      <div data-anim="bottom" style="display:grid;grid-template-rows:auto auto;gap:2vh;border-top:1px solid rgba(var(--accent-on-rgb),.24);padding-top:2vh">
-        <div data-anim="lead" class="lead" style="max-width:62ch;color:rgba(var(--accent-on-rgb),.92)">
+  <div class="canvas-card" style="padding:3.8vh 4.6vw 6.8vh !important;justify-content:space-between;gap:2vh">
+    <div style="position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;margin:-3.8vh -4.6vw 0;padding:3.8vh 4.6vw 2.4vh">
+      <canvas class="ascii-bg" aria-hidden="true"></canvas>
+      <div class="chrome-min" style="position:relative;z-index:1;margin-bottom:0 !important">
+        <div class="l">ME3106 AUTOMOTIVE TECHNOLOGY · IIT PATNA</div>
+        <div class="r">FINAL PRESENTATION · 01 / 22</div>
+      </div>
+      <div style="position:relative;z-index:1;display:flex;flex-direction:column;gap:1.8vh;margin:auto 0">
+        <div data-anim="kicker" class="t-meta" style="color:rgba(var(--accent-on-rgb),.82);letter-spacing:.22em">SAVING BRAKING ENERGY WITHOUT OVERHEATING OR AGING THE BATTERY</div>
+        <h1 data-anim="title" style="font-family:var(--sans);font-weight:200;font-size:min(9.6vw,15.5vh);line-height:.92;letter-spacing:-.035em;color:var(--accent-on)">Regen<span style="font-style:italic;font-weight:300">Dyna</span></h1>
+        <div data-anim="lead" class="lead" style="max-width:64ch;color:rgba(var(--accent-on-rgb),.92);font-size:max(min(17px,2.3vh),1.25vw)">
           A smart braking controller for electric cars that decides—once every second—how much stopping force goes to recharging the battery versus the mechanical brake pads.
         </div>
-        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:1.2vw;padding-top:.4vh">
-          <div><div class="t-meta" style="color:rgba(var(--accent-on-rgb),.65)">2402CS11</div><div style="font-size:min(15px,2.1vh);font-weight:500;color:var(--accent-on)">Anjney Lawaniya</div></div>
-          <div><div class="t-meta" style="color:rgba(var(--accent-on-rgb),.65)">2401CS11</div><div style="font-size:min(15px,2.1vh);font-weight:500;color:var(--accent-on)">Sanskar Agrawal</div></div>
-          <div><div class="t-meta" style="color:rgba(var(--accent-on-rgb),.65)">2401CS39</div><div style="font-size:min(15px,2.1vh);font-weight:500;color:var(--accent-on)">Mohd Minhaj Uddin</div></div>
-          <div><div class="t-meta" style="color:rgba(var(--accent-on-rgb),.65)">2401AI28</div><div style="font-size:min(15px,2.1vh);font-weight:500;color:var(--accent-on)">Manda Saad</div></div>
-          <div><div class="t-meta" style="color:rgba(var(--accent-on-rgb),.65)">2401CS83</div><div style="font-size:min(15px,2.1vh);font-weight:500;color:var(--accent-on)">Krish Kumar</div></div>
-          <div><div class="t-meta" style="color:rgba(var(--accent-on-rgb),.65)">2401AI51</div><div style="font-size:min(15px,2.1vh);font-weight:500;color:var(--accent-on)">Ravi Kumar</div></div>
-        </div>
+      </div>
+    </div>
+    <div data-anim="bottom" style="position:relative;z-index:2;background:var(--accent);border-top:1.5px solid rgba(var(--accent-on-rgb),.28);padding-top:2.2vh;flex:0 0 auto">
+      <div class="t-meta" style="color:var(--accent-ink-inverse);font-weight:600;letter-spacing:.2em;margin-bottom:1.4vh">TEAM ROSTER</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:3.6vw">
+        <table class="cover-roster-table">
+          <thead>
+            <tr><th>ITEM</th><th>NAME</th><th style="text-align:right">ROLL NO.</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="r-item">01</td><td class="r-name">Anjney Lawaniya</td><td class="r-roll">2402CS11</td></tr>
+            <tr><td class="r-item">02</td><td class="r-name">Sanskar Agrawal</td><td class="r-roll">2401CS11</td></tr>
+            <tr><td class="r-item">03</td><td class="r-name">Mohd Minhaj Uddin</td><td class="r-roll">2401CS39</td></tr>
+          </tbody>
+        </table>
+        <table class="cover-roster-table">
+          <thead>
+            <tr><th>ITEM</th><th>NAME</th><th style="text-align:right">ROLL NO.</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="r-item">04</td><td class="r-name">Manda Saad</td><td class="r-roll">2401AI28</td></tr>
+            <tr><td class="r-item">05</td><td class="r-name">Krish Kumar</td><td class="r-roll">2401CS83</td></tr>
+            <tr><td class="r-item">06</td><td class="r-name">Ravi Kumar</td><td class="r-roll">2401AI51</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -2032,16 +2131,16 @@
       </div>
       <!-- Elevation Profile Diagram Strip (Pure SVG geometry + HTML labels) -->
       <div style="position:relative;background:var(--grey-1);padding:1.4vh 1.8vw;border-left:3px solid var(--accent);display:grid;grid-template-columns:5.5fr 6.5fr;gap:2vw;align-items:center">
-        <div style="position:relative;height:9.5vh">
-          <svg viewBox="0 0 400 70" preserveAspectRatio="none" style="width:100%;height:100%;display:block">
-            <polygon points="10,10 390,62 390,68 10,68" fill="#d5deef"/>
-            <line x1="10" y1="10" x2="390" y2="62" stroke="#002FA7" stroke-width="2.5"/>
-            <circle cx="10" cy="10" r="4.5" fill="#0a0a0a"/>
-            <circle cx="315" cy="52" r="5.5" fill="#002FA7"/>
-            <circle cx="390" cy="62" r="4.5" fill="#0a0a0a"/>
+        <div style="position:relative;height:10.5vh">
+          <svg viewBox="0 0 400 84" preserveAspectRatio="none" style="width:100%;height:100%;display:block">
+            <polygon points="10,24 390,72 390,78 10,78" fill="#E3EDE8"/>
+            <line x1="10" y1="24" x2="390" y2="72" stroke="#1B4D3E" stroke-width="2.5"/>
+            <circle cx="10" cy="24" r="4.5" fill="#0d1410"/>
+            <circle cx="315" cy="62" r="5.5" fill="#1B4D3E"/>
+            <circle cx="390" cy="72" r="4.5" fill="#0d1410"/>
           </svg>
           <span class="t-meta" style="position:absolute;left:2%;top:0;font-size:11px;color:var(--ink)">START: 840 M (SOC 85%)</span>
-          <span class="t-meta" style="position:absolute;left:54%;top:22%;font-size:11px;color:var(--accent-ink);font-weight:700">&bull; 720 S: HITS 90% FULL WALL</span>
+          <span class="t-meta" style="position:absolute;left:56%;top:34%;font-size:11px;color:var(--accent-ink);font-weight:700">720 S: HITS 90% FULL WALL</span>
         </div>
         <div class="t-body-sm" style="font-size:min(14.5px,1.95vh)">
           Dropping <strong>840 meters</strong> over 12 km at 50 km/h forces the brakes to hold <strong>810 N·m continuously for 14.4 minutes</strong>. Greedy recharging hits the 90% charge limit at 720 s, forcing a sudden hand-off to slower friction pads.
@@ -2265,18 +2364,18 @@
               <div class="p-bar-head" style="margin-bottom:.6vh"><span>MAX WHEEL TORQUE (N·m)</span><span style="color:var(--accent-ink)">CROSSOVER AT 36.2 KM/H</span></div>
               <div style="position:relative;height:14vh">
                 <svg viewBox="0 0 360 120" preserveAspectRatio="none" style="width:100%;height:100%;display:block">
-                  <line x1="0" y1="115" x2="360" y2="115" stroke="#0a0a0a" stroke-width="1.5"/>
-                  <line x1="0" y1="25" x2="360" y2="25" stroke="#d4d4d2" stroke-width="1" stroke-dasharray="3 3"/>
+                  <line x1="0" y1="115" x2="360" y2="115" stroke="#0d1410" stroke-width="1.5"/>
+                  <line x1="0" y1="25" x2="360" y2="25" stroke="#d4d8d2" stroke-width="1" stroke-dasharray="3 3"/>
                   <!-- Motor limit dashed line -->
-                  <path d="M 35 25 L 220 25 L 350 62" fill="none" stroke="#737373" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <path d="M 35 25 L 220 25 L 350 62" fill="none" stroke="#646e68" stroke-width="1.5" stroke-dasharray="4 4"/>
                   <!-- Shaded active regen envelope -->
-                  <polygon points="10,115 35,25 130,25 180,48 260,72 350,86 350,115" fill="#d5deef"/>
-                  <!-- Active T_rg,max solid IKB curve -->
-                  <path d="M 10 115 L 35 25 L 130 25 L 180 48 L 260 72 L 350 86" fill="none" stroke="#002FA7" stroke-width="2.8"/>
-                  <circle cx="130" cy="25" r="5.5" fill="#002FA7"/>
+                  <polygon points="10,115 35,25 130,25 180,48 260,72 350,86 350,115" fill="#E3EDE8"/>
+                  <!-- Active T_rg,max solid green curve -->
+                  <path d="M 10 115 L 35 25 L 130 25 L 180 48 L 260 72 L 350 86" fill="none" stroke="#1B4D3E" stroke-width="2.8"/>
+                  <circle cx="130" cy="25" r="5.5" fill="#1B4D3E"/>
                 </svg>
-                <span class="t-meta" style="position:absolute;left:10%;top:4%;font-size:11px">MOTOR CAP: 2,182 N·m</span>
-                <span class="t-meta" style="position:absolute;left:42%;top:42%;font-size:11px;color:var(--accent-ink);font-weight:700">BATTERY 169.5 A LIMIT</span>
+                <span class="t-meta" style="position:absolute;left:10%;top:2%;font-size:11px">MOTOR CAP: 2,182 N·m</span>
+                <span class="t-meta" style="position:absolute;left:18%;top:62%;font-size:11px;color:var(--accent-ink);font-weight:700">BATTERY 169.5 A LIMIT</span>
               </div>
               <div class="p-bar-head" style="margin-top:.4vh;color:var(--text-helper)"><span>0 km/h</span><span>36.2 km/h</span><span>50 km/h</span><span>100 km/h</span></div>
             </div>
@@ -2362,7 +2461,7 @@
               <div class="p-bar-head"><span>NATURAL COOLING TIME</span><span>80 MIN (4,800 S)</span></div>
               <div class="p-bar-track"><div class="p-bar-fill" style="width:100%"></div></div>
             </div>
-            <div class="layer-tag">OVERHEAT PENALTY STARTS ABOVE 45 &deg;C</div>
+            <div class="layer-tag">PENALTY STARTS ABOVE 45 &deg;C</div>
           </div>
         </div>
         <div class="stack-block b-ink">
@@ -2483,12 +2582,12 @@
         <div style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:var(--grey-1);padding:2.4vh 2vw;border-top:3px solid var(--accent)">
           <div class="t-cat accent" style="align-self:flex-start">VIRTUAL REHEARSAL LOOP (H = 20 SEC)</div>
           <svg viewBox="0 0 240 240" style="width:min(16vw,25vh);height:min(16vw,25vh)">
-            <circle cx="120" cy="120" r="84" fill="none" stroke="#0a0a0a" stroke-width="1.5" stroke-dasharray="4 4"/>
-            <circle cx="120" cy="120" r="48" fill="none" stroke="#002FA7" stroke-width="2"/>
-            <circle cx="120" cy="36" r="9" fill="#002FA7"/>
-            <circle cx="204" cy="120" r="9" fill="#0a0a0a"/>
-            <circle cx="120" cy="204" r="9" fill="#0a0a0a"/>
-            <circle cx="36" cy="120" r="9" fill="#002FA7"/>
+            <circle cx="120" cy="120" r="84" fill="none" stroke="#0d1410" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <circle cx="120" cy="120" r="48" fill="none" stroke="#1B4D3E" stroke-width="2"/>
+            <circle cx="120" cy="36" r="9" fill="#1B4D3E"/>
+            <circle cx="204" cy="120" r="9" fill="#0d1410"/>
+            <circle cx="120" cy="204" r="9" fill="#0d1410"/>
+            <circle cx="36" cy="120" r="9" fill="#1B4D3E"/>
           </svg>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8vh 1.2vw;width:100%;border-top:1px solid var(--line);padding-top:1.2vh">
             <div class="t-meta"><span style="color:var(--accent-ink)">TOP:</span> 120 REAL DRIVES</div>
@@ -2515,10 +2614,10 @@
         <h2 class="swiss-title">Six Practical Fixes That Made the Controller <span class="gz-c-accent-display">Reliable</span></h2>
       </div>
       <!-- Progression Visual Strip -->
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5vw;background:var(--grey-1);padding:1.2vh 1.5vw;border-left:3px solid var(--accent)">
-        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="t-meta">1. NAIVE PROTOTYPE</span><span style="font-family:var(--mono);font-weight:700">&minus;60.5 pts (Wild Q=1,194)</span></div>
-        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="t-meta">2. + CONSERVATIVE GUARD (FIX 2)</span><span style="font-family:var(--mono);font-weight:700">+75.2 pts (Stable Q&asymp;7)</span></div>
-        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="t-meta" style="color:var(--accent-ink)">3. + ACTION-GAP BOOST (FIX 5)</span><span style="font-family:var(--mono);font-weight:700;color:var(--accent-ink)">+85.64 &plusmn; 2.20 pts</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.8vw;background:var(--grey-1);padding:1.2vh 1.5vw;border-left:3px solid var(--accent)">
+        <div style="display:flex;flex-direction:column;gap:.3vh"><span class="t-meta">1. NAIVE PROTOTYPE</span><span style="font-family:var(--mono);font-weight:700">&minus;60.5 pts (Wild Q=1,194)</span></div>
+        <div style="display:flex;flex-direction:column;gap:.3vh"><span class="t-meta">2. + CONSERVATIVE GUARD (FIX 2)</span><span style="font-family:var(--mono);font-weight:700">+75.2 pts (Stable Q&asymp;7)</span></div>
+        <div style="display:flex;flex-direction:column;gap:.3vh"><span class="t-meta" style="color:var(--accent-ink)">3. + ACTION-GAP BOOST (FIX 5)</span><span style="font-family:var(--mono);font-weight:700;color:var(--accent-ink)">+85.64 &plusmn; 2.20 pts</span></div>
       </div>
       <div class="sub-grid-3-2">
         <div class="sub-card">
@@ -2581,9 +2680,9 @@
             <!-- Practice Step Comparison Bars -->
             <div style="margin-top:1.6vh;border-top:1px solid rgba(255,255,255,.2);padding-top:1.2vh">
               <div class="p-bar-head" style="color:rgba(255,255,255,.8)"><span>ORIGINAL VIRTUAL RECIPE</span><span>600,000 STEPS (6&times;)</span></div>
-              <div class="p-bar-track" style="background:rgba(255,255,255,.15);margin-top:4px"><div style="width:100%;height:100%;background:#ff6b72"></div></div>
+              <div class="p-bar-track" style="background:rgba(255,255,255,.15);margin-top:4px"><div style="width:100%;height:100%;background:#C85A48"></div></div>
               <div class="p-bar-head" style="color:rgba(255,255,255,.8);margin-top:1vh"><span>FAIR BUDGET RECIPE</span><span>100,000 STEPS (1&times;)</span></div>
-              <div class="p-bar-track" style="background:rgba(255,255,255,.15);margin-top:4px"><div style="width:16.7%;height:100%;background:#96b0ff"></div></div>
+              <div class="p-bar-track" style="background:rgba(255,255,255,.15);margin-top:4px"><div style="width:16.7%;height:100%;background:#8FC7B2"></div></div>
             </div>
           </div>
           <div class="t-meta" style="color:var(--accent-ink-inverse)">TESTED WITH TWO CONTROLLED EXPERIMENTS</div>
@@ -2822,12 +2921,12 @@
           <div class="t-cat accent">20-SEC CONFIDENCE COVERAGE</div>
           <div style="position:relative;width:min(12vw,19vh);height:min(12vw,19vh);margin:0.8vh 0">
             <svg viewBox="0 0 200 200" style="width:100%;height:100%;display:block">
-              <circle cx="100" cy="100" r="80" fill="none" stroke="#e0e0e0" stroke-width="14"/>
-              <circle cx="100" cy="100" r="80" fill="none" stroke="#002FA7" stroke-width="14" stroke-dasharray="478 503" transform="rotate(-90 100 100)"/>
+              <circle cx="100" cy="100" r="80" fill="none" stroke="#e2e5e0" stroke-width="14"/>
+              <circle cx="100" cy="100" r="80" fill="none" stroke="#1B4D3E" stroke-width="14" stroke-dasharray="478 503" transform="rotate(-90 100 100)"/>
             </svg>
             <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)">
               <div style="font-family:var(--sans);font-size:min(2.4vw,4vh);font-weight:700;color:var(--accent-ink);line-height:1">95.2%</div>
-              <div class="t-meta" style="font-size:10px;margin-top:3px">2&sigma; MATCH</div>
+              <div class="t-meta" style="font-size:10px;margin-top:3px"><span style="text-transform:none">2&sigma;</span> MATCH</div>
             </div>
           </div>
           <p class="t-body-sm" style="font-size:min(13.5px,1.85vh)">
@@ -2926,57 +3025,53 @@
   </div>
 </section>
 
-<!-- SLIDE 17: INSIDE TWO REAL DRIVES: T3 GHAT & T4 HOT SUMMER (S22 Image Hero) -->
-<section class="slide light" data-layout="S22" data-animate="image-hero" data-slide-id="telemetry-t3-t4-s22">
-  <div class="canvas-card" style="padding:0 !important;display:flex;flex-direction:column;overflow:hidden">
-    <div data-anim="img" style="position:relative;flex:0 0 54%;overflow:hidden;background:var(--paper)">
-      <img src="images/17-t3-telemetry-21x9.png" alt="Simulink traces for T3 Mountain Ghat and T4 Hot Summer Highway" data-image-slot="s22-hero-21x9" loading="eager" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center">
-      <div class="chrome-min" style="position:absolute;top:0;left:0;right:0;padding:3.4vh 5vw 0">
-        <div class="l">PART V · SECOND-BY-SECOND CAR TELEMETRY (T3 GHAT &amp; T4 HOT 44 &deg;C)</div>
-        <div class="r">17 / 22</div>
-      </div>
-      <div data-anim="title-block" style="position:absolute;left:5vw;bottom:1.5vh;background:var(--paper);border-top:3px solid var(--accent);padding:1.4vh 1.8vw;max-width:44vw">
-        <div style="font-family:var(--sans);font-weight:200;font-size:min(2.8vw,5vh);line-height:1.08;letter-spacing:-.03em;color:var(--text-primary)">
-          Smooth Braking Across the 90% Charge Limit &amp; 45 &deg;C Heat Line
-        </div>
-      </div>
+<!-- SLIDE 17: INSIDE TWO REAL DRIVES: T3 GHAT & T4 HOT SUMMER (S22 Clean Telemetry Layout) -->
+<section class="slide light" data-layout="S22" data-animate="fade" data-slide-id="telemetry-t3-t4-s22">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">PART V · SECOND-BY-SECOND CAR TELEMETRY (T3 GHAT &amp; T4 HOT 44 &deg;C)</div>
+      <div class="r">17 / 22</div>
     </div>
-    <div data-anim="kpi" class="image-hero-body" style="padding:3.2vh 5vw 6.5vh">
-      <div style="max-width:48ch;font-family:var(--sans);font-size:max(min(15.5px,2.1vh),1vw);line-height:1.5;font-weight:400;color:var(--text-primary)">
-        On the <strong>12 km Mountain Ghat</strong> (left), the battery hits 90% full at 720 seconds; while the industry rule (B2) saws up and down on every turn, our controller holds a rock-steady split. On the <strong>44 &deg;C Summer Highway</strong> (right), temperature crosses 45 &deg;C (+1.67 &deg;C rise); our controller saves <strong>+252 Wh more</strong> than B2.
+    <div class="swiss-slide-body" style="gap:1.4vh">
+      <div data-anim="line" class="swiss-head">
+        <div class="t-cat accent">REAL SIMULINK CAR LOGS · T3 MOUNTAIN GHAT (LEFT) &amp; T4 HOT SUMMER (RIGHT)</div>
+        <h2 class="swiss-title" style="font-size:min(3.1vw,5.2vh)">Smooth Braking Across the <span class="gz-c-accent-display">90% Charge Limit &amp; 45 &deg;C Heat Line</span></h2>
       </div>
-      <div class="image-hero-stats" style="gap:2.4vw">
-        <div style="display:flex;flex-direction:column;gap:.6vh">
-          <div style="height:2px;background:var(--accent)"></div>
-          <div class="t-meta">GHAT T3 SCORE</div>
-          <div style="font-family:var(--sans);font-weight:200;font-size:min(4vw,6.8vh);line-height:.95;letter-spacing:-.04em;color:var(--accent-display)">295.8</div>
-          <div style="height:1px;background:var(--border-subtle);margin-top:auto"></div>
-          <p class="body-sm">Matches ideal calculator (295.84) vs 258.85 for B2</p>
+      <div data-anim="img" style="flex:1;min-height:0;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--accent);padding:0.8vh 1vw;display:flex;align-items:center;justify-content:center;overflow:hidden">
+        <img src="images/17-t3-telemetry-21x9.png" alt="Simulink traces for T3 Mountain Ghat and T4 Hot Summer Highway" data-image-slot="s22-hero-21x9" loading="eager" style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block">
+      </div>
+      <div data-anim="kpi" style="display:grid;grid-template-columns:5.5fr 6.5fr;gap:2.2vw;align-items:end;flex:0 0 auto">
+        <div style="font-family:var(--sans);font-size:max(min(14.5px,1.95vh),0.92vw);line-height:1.45;font-weight:400;color:var(--text-primary)">
+          On the <strong>12 km Mountain Ghat</strong> (left), the battery hits 90% full at 720 s; while industry rule B2 saws up and down on every turn, our controller holds a rock-steady split. On the <strong>44 &deg;C Summer Highway</strong> (right), temperature crosses 45 &deg;C (+1.67 &deg;C rise); our controller saves <strong>+252 Wh more</strong> than B2.
         </div>
-        <div style="display:flex;flex-direction:column;gap:.6vh">
-          <div style="height:2px;background:var(--ink)"></div>
-          <div class="t-meta">HOT T4 ADVANTAGE</div>
-          <div style="font-family:var(--sans);font-weight:200;font-size:min(4vw,6.8vh);line-height:.95;letter-spacing:-.04em">+27.6</div>
-          <div style="height:1px;background:var(--border-subtle);margin-top:auto"></div>
-          <p class="body-sm">Scores 90.22 vs 62.67 for industry rule B2</p>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:.6vh">
-          <div style="height:2px;background:var(--ink)"></div>
-          <div class="t-meta">SMOOTHER PEDAL</div>
-          <div style="font-family:var(--sans);font-weight:200;font-size:min(4vw,6.8vh);line-height:.95;letter-spacing:-.04em">20&times;</div>
-          <div style="height:1px;background:var(--border-subtle);margin-top:auto"></div>
-          <p class="body-sm">20&times; less back-and-forth switching than B2</p>
+        <div class="image-hero-stats" style="gap:1.8vw">
+          <div style="display:flex;flex-direction:column;gap:.4vh">
+            <div style="height:2px;background:var(--accent)"></div>
+            <div class="t-meta">GHAT T3 SCORE</div>
+            <div style="font-family:var(--sans);font-weight:200;font-size:min(3.4vw,5.8vh);line-height:.95;letter-spacing:-.04em;color:var(--accent-display)">295.8</div>
+            <p class="t-body-sm" style="font-size:min(13px,1.75vh);line-height:1.35">Matches ideal calculator (295.84) vs 258.85 B2</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:.4vh">
+            <div style="height:2px;background:var(--ink)"></div>
+            <div class="t-meta">HOT T4 ADVANTAGE</div>
+            <div style="font-family:var(--sans);font-weight:200;font-size:min(3.4vw,5.8vh);line-height:.95;letter-spacing:-.04em">+27.6</div>
+            <p class="t-body-sm" style="font-size:min(13px,1.75vh);line-height:1.35">Scores 90.22 vs 62.67 for industry rule B2</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:.4vh">
+            <div style="height:2px;background:var(--ink)"></div>
+            <div class="t-meta">SMOOTHER PEDAL</div>
+            <div style="font-family:var(--sans);font-weight:200;font-size:min(3.4vw,5.8vh);line-height:.95;letter-spacing:-.04em">20&times;</div>
+            <p class="t-body-sm" style="font-size:min(13px,1.75vh);line-height:1.35">20&times; less back-and-forth switching than B2</p>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- SLIDE 18: WHY ELECTRIC BRAKING ACTUALLY STOPS THE CAR FASTER (S09 Dot Matrix Statement + Step Response SVG) -->
+<!-- SLIDE 18: WHY ELECTRIC BRAKING ACTUALLY STOPS THE CAR FASTER (S09 Statement + Step Response SVG) -->
 <section class="slide" data-layout="S09" data-animate="statement" data-slide-id="actuator-deficit-h4">
   <div class="canvas-card">
-    <span class="ring-mat" style="position:absolute;left:5vw;bottom:10vh;width:15vw;height:11vh;pointer-events:none"></span>
-    <span class="dot-mat" style="position:absolute;right:5vw;top:12vh;width:22vw;height:16vh;pointer-events:none"></span>
     <div class="chrome-min">
       <div class="l">PART V · BRAKING RESPONSE &amp; SAFETY</div>
       <div class="r">18 / 22</div>
@@ -2993,19 +3088,19 @@
         <!-- Left: First-Second Step Response SVG -->
         <div class="s-card outline" style="padding:2vh 1.6vw">
           <div class="p-bar-head"><span>FIRST-SECOND TORQUE BUILD-UP (0 TO 1.0 SEC)</span><span style="color:var(--accent-ink)">7.5&times; FASTER MOTOR</span></div>
-          <div style="position:relative;height:18vh;margin-top:.8vh">
-            <svg viewBox="0 0 400 130" preserveAspectRatio="none" style="width:100%;height:100%;display:block">
-              <line x1="0" y1="120" x2="400" y2="120" stroke="#0a0a0a" stroke-width="1.5"/>
-              <line x1="0" y1="15" x2="400" y2="15" stroke="#737373" stroke-width="1" stroke-dasharray="4 4"/>
+          <div style="position:relative;height:19vh;margin-top:.8vh">
+            <svg viewBox="0 0 400 145" preserveAspectRatio="none" style="width:100%;height:100%;display:block">
+              <line x1="0" y1="135" x2="400" y2="135" stroke="#0d1410" stroke-width="1.5"/>
+              <line x1="0" y1="35" x2="400" y2="35" stroke="#646e68" stroke-width="1" stroke-dasharray="4 4"/>
               <!-- Shaded lag area between motor and hydraulic caliper -->
-              <polygon points="0,120 18,18 60,15 200,15 140,22 80,45 40,80" fill="#d5deef"/>
+              <polygon points="0,135 18,38 60,35 200,35 140,42 80,65 40,98" fill="#E3EDE8"/>
               <!-- Fast Motor curve (tau = 0.02s) -->
-              <path d="M 0 120 L 18 18 L 45 15 L 400 15" fill="none" stroke="#002FA7" stroke-width="3"/>
+              <path d="M 0 135 L 18 38 L 45 35 L 400 35" fill="none" stroke="#1B4D3E" stroke-width="3"/>
               <!-- Slow Hydraulic Caliper curve (tau = 0.15s) -->
-              <path d="M 0 120 Q 50 55 140 22 L 260 15 L 400 15" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-dasharray="6 4"/>
+              <path d="M 0 135 Q 50 75 140 42 L 260 35 L 400 35" fill="none" stroke="#0d1410" stroke-width="2" stroke-dasharray="6 4"/>
             </svg>
-            <span class="t-meta" style="position:absolute;left:12%;top:8%;color:var(--accent-ink);font-weight:700">ELECTRIC MOTOR (0.02 S → ONLY 2% LAG)</span>
-            <span class="t-meta" style="position:absolute;left:28%;top:54%;color:var(--ink)">HYDRAULIC PADS (0.15 S → 15% FIRST-SEC LAG)</span>
+            <span class="t-meta" style="position:absolute;left:8%;top:2%;color:var(--accent-ink);font-weight:700">ELECTRIC MOTOR (0.02 S &rarr; ONLY 2% LAG)</span>
+            <span class="t-meta" style="position:absolute;left:28%;top:58%;color:var(--ink)">HYDRAULIC PADS (0.15 S &rarr; 15% FIRST-SEC LAG)</span>
           </div>
           <div class="p-bar-head" style="color:var(--text-helper);margin-top:.4vh"><span>0.0 s (Pedal Pressed)</span><span>0.25 s</span><span>0.50 s</span><span>1.0 s</span></div>
         </div>
@@ -3193,7 +3288,7 @@
 <section class="slide split" data-layout="SWISS-CLOSING-ASCII" data-animate="split-statement" data-slide-id="closing-qa">
   <div class="canvas-card">
     <div class="split-half">
-      <div class="half b-accent" style="padding:4.2vh 4vw 6vh;justify-content:space-between;position:relative;overflow:hidden">
+      <div class="half b-accent" style="padding:4.2vh 4vw 7.5vh;justify-content:space-between;position:relative;overflow:hidden">
         <canvas class="ascii-bg" aria-hidden="true"></canvas>
         <div class="chrome-min" style="margin-bottom:0;position:relative;z-index:1">
           <div class="l">22 / 22 · ME3106 IIT PATNA</div>
@@ -3201,40 +3296,40 @@
         </div>
         <div data-anim="manifesto" style="display:flex;flex-direction:column;gap:2.2vh;position:relative;z-index:1">
           <div class="t-meta" style="color:rgba(var(--accent-on-rgb),.8);letter-spacing:.22em">REGENDYNA · FINAL TAKEAWAY</div>
-          <h2 class="kpi-thin" style="font-size:min(6.8vw,12vh);line-height:.96;letter-spacing:-.03em;font-weight:200;color:var(--accent-on)">Save the<br>energy.<br>Protect <span style="font-style:italic;font-weight:300">the battery.</span></h2>
-          <div style="font-family:var(--sans);font-size:max(min(16px,2.2vh),1vw);line-height:1.6;color:rgba(var(--accent-on-rgb),.88);font-weight:400;max-width:38ch;margin-top:1vh">
+          <h2 class="kpi-thin" style="font-size:min(6.6vw,11.5vh);line-height:.96;letter-spacing:-.03em;font-weight:200;color:var(--accent-on)">Save the<br>energy.<br>Protect <span style="font-style:italic;font-weight:300">the battery.</span></h2>
+          <div style="font-family:var(--sans);font-size:max(min(15.5px,2.1vh),1vw);line-height:1.55;color:rgba(var(--accent-on-rgb),.88);font-weight:400;max-width:38ch;margin-top:.8vh">
             Thank you to our professor and evaluation panel. Press <strong>P</strong> for Presenter Notes, <strong>ESC</strong> for Slide Overview, or <strong>B</strong> for Static Mode.
           </div>
         </div>
-        <div data-anim="signature" style="display:flex;justify-content:space-between;align-items:end;border-top:1px solid rgba(var(--accent-on-rgb),.24);padding-top:2vh;position:relative;z-index:1">
-          <div class="t-meta" style="color:rgba(var(--accent-on-rgb),.75)">ANJNEY · SANSKAR · MINHAJ · SAAD · KRISH · RAVI</div>
-          <div class="t-meta" style="color:rgba(var(--accent-on-rgb),.75)">QUESTIONS?</div>
+        <div data-anim="signature" style="display:flex;justify-content:space-between;align-items:baseline;gap:2vw;border-top:1px solid rgba(var(--accent-on-rgb),.24);padding-top:1.8vh;position:relative;z-index:1">
+          <div class="t-meta" style="color:rgba(var(--accent-on-rgb),.78);font-size:min(11.5px,1.55vh);letter-spacing:.1em">ANJNEY &middot; SANSKAR &middot; MINHAJ &middot; SAAD &middot; KRISH &middot; RAVI</div>
+          <div class="t-meta" style="color:var(--accent-on);font-size:min(12px,1.65vh);font-weight:700;white-space:nowrap">QUESTIONS?</div>
         </div>
       </div>
-      <div class="half" style="padding:4.2vh 4vw 6vh;justify-content:space-between">
-        <div class="chrome-min">
+      <div class="half" style="padding:4.2vh 4vw 7.5vh;justify-content:space-between">
+        <div class="chrome-min" style="margin-bottom:0">
           <div class="l">THREE THINGS TO REMEMBER</div>
           <div class="r">SUMMARY</div>
         </div>
         <div data-anim="rules" style="display:flex;flex-direction:column;gap:0">
-          <div style="display:grid;grid-template-columns:auto 1fr;gap:2vw;align-items:start;padding:2.2vh 0;border-top:1px solid var(--border-subtle)">
-            <div style="font-family:var(--sans);font-weight:200;font-size:min(3.8vw,6.8vh);line-height:.9;color:var(--text-primary)">01</div>
+          <div style="display:grid;grid-template-columns:4.5vw 1fr;gap:1.6vw;align-items:start;padding:2.2vh 0;border-top:1px solid var(--border-subtle)">
+            <div style="font-family:var(--sans);font-weight:200;font-size:min(3.6vw,6.4vh);line-height:.9;color:var(--text-primary)">01</div>
             <div>
-              <h3 style="font-family:var(--sans);font-weight:500;font-size:max(min(18px,2.4vh),1.35vw);line-height:1.25;color:var(--text-primary);margin-bottom:.6vh">+18% to +21% Better Than the Industry Rule on Unseen Roads</h3>
+              <h3 style="font-family:var(--sans);font-weight:500;font-size:max(min(17.5px,2.3vh),1.25vw);line-height:1.28;color:var(--text-primary);margin-bottom:.5vh">+18% to +21% Better Than the Industry Rule on Unseen Roads</h3>
               <p class="t-body-sm">Recovers <strong>76.8% to 79.1%</strong> of braking energy across 5 unseen road exams, with <strong>20&times; smoother braking</strong> and the <strong>fastest pedal response (5.69% lag)</strong>.</p>
             </div>
           </div>
-          <div style="display:grid;grid-template-columns:auto 1fr;gap:2vw;align-items:start;padding:2.2vh 0;border-top:1px solid var(--border-subtle)">
-            <div style="font-family:var(--sans);font-weight:200;font-size:min(3.8vw,6.8vh);line-height:.9;color:var(--text-primary)">02</div>
+          <div style="display:grid;grid-template-columns:4.5vw 1fr;gap:1.6vw;align-items:start;padding:2.2vh 0;border-top:1px solid var(--border-subtle)">
+            <div style="font-family:var(--sans);font-weight:200;font-size:min(3.6vw,6.4vh);line-height:.9;color:var(--text-primary)">02</div>
             <div>
-              <h3 style="font-family:var(--sans);font-weight:500;font-size:max(min(18px,2.4vh),1.35vw);line-height:1.25;color:var(--text-primary);margin-bottom:.6vh">Simulating Only the Battery Is 70&times;–217&times; More Accurate</h3>
+              <h3 style="font-family:var(--sans);font-weight:500;font-size:max(min(17.5px,2.3vh),1.25vw);line-height:1.28;color:var(--text-primary);margin-bottom:.5vh">Simulating Only the Battery Is 70&times;&ndash;217&times; More Accurate</h3>
               <p class="t-body-sm">Replaying real road speed and predicting only the battery tracks Simulink within <strong>0.007% charge</strong> and <strong>0.002 &deg;C</strong> over 20 seconds.</p>
             </div>
           </div>
-          <div style="display:grid;grid-template-columns:auto 1fr;gap:2vw;align-items:start;padding:2.2vh 0;border-top:1px solid var(--border-subtle);border-bottom:2px solid var(--accent)">
-            <div style="font-family:var(--sans);font-weight:200;font-size:min(3.8vw,6.8vh);line-height:.9;color:var(--accent-ink)">03</div>
+          <div style="display:grid;grid-template-columns:4.5vw 1fr;gap:1.6vw;align-items:start;padding:2.2vh 0;border-top:1px solid var(--border-subtle);border-bottom:2px solid var(--accent)">
+            <div style="font-family:var(--sans);font-weight:200;font-size:min(3.6vw,6.4vh);line-height:.9;color:var(--accent-ink)">03</div>
             <div>
-              <h3 style="font-family:var(--sans);font-weight:500;font-size:max(min(18px,2.4vh),1.35vw);line-height:1.25;color:var(--accent-ink);margin-bottom:.6vh">Fair Practice Budgets Unlock Virtual Practice (94.98 Top Score)</h3>
+              <h3 style="font-family:var(--sans);font-weight:500;font-size:max(min(17.5px,2.3vh),1.25vw);line-height:1.28;color:var(--accent-ink);margin-bottom:.5vh">Fair Practice Budgets Unlock Virtual Practice (94.98 Top Score)</h3>
               <p class="t-body-sm">Giving virtual practice a fair 100,000-step budget prevents over-cramming, cuts variation <strong>2.6&times;</strong>, and wins the final exam at <strong>94.98 &plusmn; 1.17</strong>.</p>
             </div>
           </div>
@@ -3255,310 +3350,292 @@ const SPEAKER_NOTES = [
   {
     "id": "cover-regendyna",
     "title": "RegenDyna · Smart Regenerative Braking for Electric Cars",
-    "section": "Part I · The Everyday Problem",
-    "minutes": 0.6,
-    "purpose": "Welcome the professor and panel in plain, engaging language.",
+    "section": "Speaker 1 · Slides 01–05 (2.5 min)",
+    "minutes": 0.4,
+    "purpose": "Welcome the panel and state the project goal in one plain sentence.",
     "talk": [
-      "Good morning professor and panel. We are Anjney, Sanskar, Minhaj, Saad, Krish, and Ravi presenting RegenDyna for ME3106 Automotive Technology.",
-      "In one sentence: when an electric car brakes, we want to capture as much free electricity as possible back into the battery without overheating or aging the battery cells.",
-      "We built a full electric car model in MATLAB Simulink and trained a smart 1-second braking controller that we tested on five tough, unseen road exams."
+      "Good morning professor and panel. We are presenting RegenDyna for ME3106.",
+      "When an electric car brakes, our goal is simple: capture as much free electricity back into the battery as possible, without overheating or wearing out the cells.",
+      "We built a full car model in Simulink and tested a smart 1-second controller on five unseen roads."
     ],
-    "transition": "Let us start on Slide 2 with what actually happens when you press the brake pedal in an EV.",
-    "cue": "Smile, make eye contact, and advance to Slide 2."
+    "transition": "Let us start on Slide 2 with what happens when you press the brake pedal.",
+    "cue": "Speaker 1 (Slides 01–05): Smile, welcome panel, advance to Slide 2."
   },
   {
     "id": "problem-blending",
     "title": "One Brake Pedal, Two Ways to Stop the Car",
-    "section": "Part I · The Everyday Problem",
-    "minutes": 0.6,
-    "purpose": "Explain the split between the electric motor and mechanical brake pads in zero jargon.",
+    "section": "Speaker 1 · Slides 01–05 (2.5 min)",
+    "minutes": 0.5,
+    "purpose": "Summarize motor vs pads blending and why car stopping safety never changes.",
     "talk": [
-      "When you press the brake pedal in an electric car, the car has two ways to slow down: the electric motor acting as a generator, or the traditional hydraulic friction pads.",
-      "Once every second, our controller chooses what percentage of braking goes to the electric motor — from 0% to 100% in 10% steps.",
-      "Crucially, a hard-wired safety layer makes the friction pads cover the exact remainder. That means the car slows down identically under every controller — safety is never compromised."
+      "Every time the driver presses the brake pedal, the car slows down using two things: the electric motor acting as a generator, and the traditional friction pads.",
+      "Once per second, our controller chooses the electric share from 0% to 100%.",
+      "Friction pads always cover whatever is left, so the car stops identically under every controller—safety never changes."
     ],
-    "transition": "Why is picking that percentage hard? Slide 3 compares a city stop with a mountain ghat.",
-    "cue": "Point to the 80% / 20% visual split bar on the left and the two actuator cards on the right."
+    "transition": "Slide 3 shows why a simple rule struggles on a long downhill.",
+    "cue": "Speaker 1: Point briefly to the 80%/20% bar on the left."
   },
   {
     "id": "ghat-motivation",
     "title": "Why Simple Rules Fail: A 12 km Mountain Ghat",
-    "section": "Part I · The Everyday Problem",
-    "minutes": 0.6,
-    "purpose": "Show why a 12 km downhill road requires looking ahead rather than a simple rule.",
+    "section": "Speaker 1 · Slides 01–05 (2.5 min)",
+    "minutes": 0.5,
+    "purpose": "Contrast one city stop with a 12 km mountain downhill.",
     "talk": [
-      "In city traffic, a single stop from 50 to 0 km/h releases only 62 watt-hours over 6 seconds — barely changing battery charge or temperature.",
-      "Now look at the slope diagram for Scenario T3: driving down a 12 kilometer mountain ghat at a minus 7% slope for 14 minutes releases 3,660 watt-hours — equal to 59 city stops back-to-back!",
-      "If you start at 85% battery charge and brake greedily, you hit the 90% charge safety wall 12 minutes down the hill. Our controller plans 100 seconds ahead so it never gets caught off guard."
+      "In normal city traffic, one stop barely changes battery charge.",
+      "But on a 12 km mountain ghat downhill, continuous braking releases as much energy as 59 city stops back-to-back.",
+      "If a simple rule charges greedily from the start, the battery hits its 90% safety wall partway down. Our controller looks ahead so it never gets caught off guard."
     ],
-    "transition": "Slide 4 shows what we found when we checked 26 published research papers.",
-    "cue": "Point to the elevation profile curve and the 3,660 Wh blue tower."
+    "transition": "Slide 4 shows what 26 published papers missed.",
+    "cue": "Speaker 1: Point to the downhill slope and the 3,660 Wh tower."
   },
   {
     "id": "literature-audit",
     "title": "What Past Research Missed (26 Papers Reviewed)",
-    "section": "Part I · The Everyday Problem",
-    "minutes": 0.6,
-    "purpose": "Explain the literature gap simply: past controllers ignore battery temperature and test on the same road.",
+    "section": "Speaker 1 · Slides 01–05 (2.5 min)",
+    "minutes": 0.5,
+    "purpose": "Highlight the two big gaps: battery temperature and unseen test roads.",
     "talk": [
-      "We reviewed 26 published studies across fixed rule charts, trial-and-error AI controllers, and laboratory battery aging papers.",
-      "Look at the top three cards: out of 13 published braking controllers, zero watch battery temperature, and zero test on unseen roads.",
-      "Even worse, past AI papers train and test on the exact same city loop for thousands of drives. RegenDyna watches battery temperature every second, learns in 80 to 120 drives, and tests on 5 unseen road exams."
+      "We reviewed 26 past papers. Out of 13 published braking controllers, not a single one checks battery temperature, and none test on unseen roads—past AI papers repeat the same city loop for thousands of drives.",
+      "RegenDyna watches battery temperature every second, learns in around 100 drives, and is tested on 5 unseen road exams."
     ],
-    "transition": "Sanskar will now walk us through how our Simulink car model and Python trainer work together.",
-    "cue": "Hand over smoothly to Speaker 2 (Sanskar)."
+    "transition": "Slide 5 shows how our Simulink model and Python trainer connect.",
+    "cue": "Speaker 1: Point to the 0/13 cards at the top."
   },
   {
     "id": "architecture-d1",
     "title": "How Our System Works: Simulink Drives, Python Learns",
-    "section": "Part II · Car & Battery Physics",
+    "section": "Speaker 1 · Slides 01–05 (2.5 min)",
     "minutes": 0.6,
-    "purpose": "Explain the 5-step file workflow between MATLAB Simulink and Python.",
+    "purpose": "Explain the clean two-world file workflow and hand off to Speaker 2.",
     "talk": [
-      "Our system has two clean halves that talk only through saved files. On the left, MATLAB Simulink runs the physical car model at 0.01-second precision and records 120 drives.",
-      "On the right, Python scores every second of braking offline and trains the controller using real drives plus our virtual battery simulator.",
-      "Finally, we export the trained controller back into Simulink as a simple 4-line math table and verify that MATLAB and Python match to zero Newton-meters across 10,000 test points."
+      "Both sides share one config folder. MATLAB Simulink drives the physical car at 0.01-second precision and logs 120 drives.",
+      "Python learns the braking strategy offline from those logs, and exports a simple 4-line math block back into Simulink that matches Python to zero error.",
+      "Next, Speaker 2 will explain the physical limits inside the battery."
     ],
-    "transition": "Slide 6 shows the physical speed crossover between the motor and the battery.",
-    "cue": "Point to the World 1 <-> World 2 diagram at the top and the 5-step timeline."
+    "transition": "Hand over to Speaker 2 for Slides 06–11.",
+    "cue": "Speaker 1 -> Hand off to Speaker 2."
   },
   {
     "id": "physics-regen-limit",
     "title": "Above 36 km/h, the Battery Bottlenecks the Motor",
-    "section": "Part II · Car & Battery Physics",
-    "minutes": 0.6,
-    "purpose": "Show why the battery (169.5 Amps), not the motor, limits electric braking above 36 km/h.",
+    "section": "Speaker 2 · Slides 06–11 (2.5 min)",
+    "minutes": 0.4,
+    "purpose": "Point out the 36.2 km/h motor-to-battery crossover.",
     "talk": [
-      "A common misconception is that electric braking is limited by the size of the motor. Look at the torque curve on the left and the table on the right.",
-      "Below 36.2 km/h, the motor’s 2,182 N·m torque limit is the flat ceiling. But above 36.2 km/h, the battery’s 169.5 Amp maximum charging current becomes the true bottleneck!",
-      "At 50 km/h on a ghat descent, the battery can only accept 1,580 N·m of electric braking — and even less if the battery is above 90% full or outside 15 to 45 degrees Celsius."
+      "Most people assume the motor limits electric braking. That is only true below 36 km/h.",
+      "Above 36 km/h, the battery's maximum charging current becomes the bottleneck—and it shrinks even more when the battery is nearly full, too cold, or too hot."
     ],
-    "transition": "Slide 7 explains what happens inside the battery when that charging current flows.",
-    "cue": "Point to the 36.2 km/h dot on the left curve and the highlighted row on the right."
+    "transition": "Slide 7 shows what happens to heat inside the battery.",
+    "cue": "Speaker 2 (Slides 06–11): Point to the 36.2 km/h dot on the curve."
   },
   {
     "id": "battery-ecm-thermal",
     "title": "Why Battery Heat Stays Trapped: 80-Minute Cooling Time",
-    "section": "Part II · Car & Battery Physics",
-    "minutes": 0.6,
-    "purpose": "Explain internal resistance, the 80-minute thermal cooling time, and the independent wear meter.",
+    "section": "Speaker 2 · Slides 06–11 (2.5 min)",
+    "minutes": 0.4,
+    "purpose": "Explain cold resistance and the 80-minute thermal cooling trap.",
     "talk": [
-      "Inside our 40.1 kWh battery pack, three physical effects matter. First, internal resistance creates heat whenever current flows — and in 8 °C winter weather, that resistance jumps 2.15 times higher.",
-      "Second, compare the two bars in the center card: a typical drive lasts 10 to 20 minutes, but the heavy battery pack takes 80 minutes to cool down naturally. Any heat created during a drive stays trapped inside.",
-      "Third, to judge battery health fairly, we track cell wear using a separate laboratory aging formula that we never show to the controller during training."
+      "Inside the battery pack, two things trap us. First, in 8 °C cold weather, internal resistance more than doubles, creating extra heat.",
+      "Second, the heavy pack takes 80 minutes to cool down naturally—so any heat built up during a 15-minute drive stays trapped inside."
     ],
-    "transition": "Minhaj will now explain how we teach the controller to balance energy and battery health.",
-    "cue": "Hand over to Speaker 3 (Minhaj)."
+    "transition": "Slide 8 explains how our scoring formula protects the battery.",
+    "cue": "Speaker 2: Point to the middle green card (80 minutes to cool)."
   },
   {
     "id": "reward-design-d7",
     "title": "The 1-Second Score & Automatic Safe Charging Speed",
-    "section": "Part III · Smart Learning & Virtual Battery",
-    "minutes": 0.6,
-    "purpose": "Show how the 1-second scoring formula automatically adjusts the ideal charging current with temperature.",
+    "section": "Speaker 2 · Slides 06–11 (2.5 min)",
+    "minutes": 0.4,
+    "purpose": "Summarize how the 1-second score adapts safe current to temperature.",
     "talk": [
-      "Every second during braking, we give the controller points for watt-hours of electricity saved, and subtract penalties if charging current exceeds 56 Amps, if temperature exceeds 45 °C, or if braking is jerky.",
-      "Because our current penalty gets stricter in cold and hot weather, simple calculus gives us the exact sweet-spot charging current at any temperature.",
-      "At room temperature (25–35 °C), the sweet spot is 120 Amps (71% of max). On a cold 8 °C morning it automatically tightens to 86 Amps to prevent lithium plating, and on a 45 °C summer day it tightens to 88 Amps."
+      "Every second, we reward electricity saved and penalize high current, overheating, jerky switching, and braking lag.",
+      "Because the current penalty tightens in extreme weather, the math automatically shifts the safe sweet spot—from 120 Amps in mild weather down to about 86–88 Amps in cold or hot weather."
     ],
-    "transition": "Slide 9 explains our clever shortcut for practicing thousands of braking scenarios in seconds.",
-    "cue": "Compare the three progress bars at the bottom of the cards: 86 A, 120 A, 88 A."
+    "transition": "Slide 9 shows our fast shortcut for virtual practice.",
+    "cue": "Speaker 2: Gesture across the three cards (86 A, 120 A, 88 A)."
   },
   {
     "id": "world-model-dreamenv",
     "title": "The Clever Shortcut: Only Simulate the Battery",
-    "section": "Part III · Smart Learning & Virtual Battery",
-    "minutes": 0.6,
-    "purpose": "Explain why we replay the road and only simulate the battery during 20-second rehearsals.",
+    "section": "Speaker 2 · Slides 06–11 (2.5 min)",
+    "minutes": 0.4,
+    "purpose": "Explain why we replay the road and only simulate the battery.",
     "talk": [
-      "Running full Simulink car simulations takes time. So how can our controller practice extra \"what-if\" braking strategies quickly?",
-      "Remember Slide 2: because friction pads always cover the remaining force, our controller never changes the car’s speed or road slope! So we don’t need to simulate the road or aerodynamics at all.",
-      "We replay real road speed directly from disk and train a panel of 5 small virtual battery models to predict only how battery charge and temperature react over 20-second rehearsals."
+      "Full Simulink runs are slow, so how do we practice extra braking scenarios fast? Remember, friction pads cover the rest, so our controller never changes car speed or road slope.",
+      "We replay real road speed from disk and use 5 small virtual battery models to rehearse 20-second splits in seconds."
     ],
-    "transition": "Slide 10 covers six practical engineering obstacles we solved while building this.",
-    "cue": "Point to the 3 cards on the left and the loop diagram on the right."
+    "transition": "Slide 10 summarizes six practical fixes we made during development.",
+    "cue": "Speaker 2: Point to the 3 steps on the left."
   },
   {
     "id": "six-diagnostic-fixes",
     "title": "Six Practical Fixes That Lifted Score From -60.5 to +85.64",
-    "section": "Part IV · Obstacles & Our Big Discovery",
-    "minutes": 0.6,
-    "purpose": "Summarize the 6 practical engineering fixes in plain, relatable terms.",
+    "section": "Speaker 2 · Slides 06–11 (2.5 min)",
+    "minutes": 0.4,
+    "purpose": "Briefly summarize the fixes that stabilized the controller.",
     "talk": [
-      "Like any real engineering project, our first prototype failed — scoring minus 60.5. Look at the progression bar at the top: we systematically isolated and fixed six root causes.",
-      "We added a 50 N·m floor so light coasting didn’t cause divide-by-zero spikes, added a conservative safety penalty that brought the score up to +75.2, and fixed our ideal reference calculator.",
-      "Most importantly, in Fix 5, we amplified the score gap between neighbouring braking choices (like 70% vs 80%), which jumped our validation score from 71.5 to 85.64."
+      "Our first prototype failed badly because of numerical spikes and over-optimistic estimates.",
+      "Through six systematic fixes—such as adding a 50 N·m coasting guard, conservative penalties, and widening the gap between nearby braking choices—our validation score jumped to +85.64."
     ],
-    "transition": "Saad will now share our biggest scientific discovery on Slide 11 and the final road exam results.",
-    "cue": "Hand over to Speaker 4 (Saad)."
+    "transition": "Slide 11 explains our biggest scientific discovery.",
+    "cue": "Speaker 2: Point to the progression strip and Fix 05."
   },
   {
     "id": "planning-paradox",
     "title": "Solving the Mystery: Why 600,000 Steps Was Over-Cramming",
-    "section": "Part IV · Obstacles & Our Big Discovery",
-    "minutes": 0.7,
-    "purpose": "Explain the 600k vs 100k practice-budget discovery using the \"cramming for an exam\" analogy.",
+    "section": "Speaker 2 · Slides 06–11 (2.5 min)",
+    "minutes": 0.5,
+    "purpose": "Summarize the 600k vs 100k discovery and hand off to Speaker 3.",
     "talk": [
-      "At mid-semester, we hit a puzzle: our controller with 5x virtual practice scored slightly lower (81.93) than training on real drives alone (85.64). Why?",
-      "Look at the red bar on the left: for every 1 of 100,000 real steps, it ran 5 extra virtual steps — taking 600,000 total practice steps! When we ran real drives alone for 600,000 steps (Proof 1), its score dropped from 85.64 to 82.90 on its own — proving 74% of the drop was over-cramming!",
-      "When we gave both methods a fair 100,000-step budget (Proof 2), virtual practice rebounded to 85.08 with 2.6x better consistency — and achieved the #1 highest score of 94.98 on the final road exams."
+      "At mid-semester, we noticed virtual practice scored slightly lower than real drives alone. We found out why: running 5 extra virtual steps per real step meant 600,000 total steps—it was simply over-cramming on 120 drives.",
+      "When we gave both a fair 100,000-step budget, virtual practice rebounded with much tighter consistency and won the final exam at 94.98. Speaker 3 will now share those exam results."
     ],
-    "transition": "Let us look at the full final exam leaderboard on Slide 12.",
-    "cue": "Contrast the 600k red bar with the 100k blue bar, then point to 82.90 -> 85.08 -> 94.98."
+    "transition": "Hand over to Speaker 3 for Slides 12–17.",
+    "cue": "Speaker 2 -> Hand off to Speaker 3."
   },
   {
     "id": "test-t1-t5-hero",
     "title": "Final Exam Leaderboard Across 5 Unseen Roads (T1–T5)",
-    "section": "Part V · Final Road Exams & Insights",
-    "minutes": 0.7,
-    "purpose": "Present the headline test results against the industry rule B2 and the ideal calculator B3.",
+    "section": "Speaker 3 · Slides 12–17 (2.5 min)",
+    "minutes": 0.5,
+    "purpose": "Present the overall leaderboard against the industry rule.",
     "talk": [
-      "Here is the final leaderboard averaged across our 5 locked, unseen road exams T1 through T5.",
-      "The standard industry ramp rule (B2) scores 78.61 and recovers 60.8% of braking energy. Our pre-frozen Real-Drives-Only controller scores 92.86 (+18.1% higher), and our Fair-Budget Virtual Practice controller scores 94.98 (+20.8% higher, 79.1% energy recovered).",
-      "Even better, our controller switches 20 times more smoothly than the industry rule (0.0029 vs 0.0593) and has the lowest braking lag of any controller at 5.69%."
+      "Averaged across all 5 unseen road exams, our controllers beat the standard industry rule by +18% to +21%, recovering up to 79.1% of braking energy.",
+      "Even better, our controller switches 20 times more smoothly and delivers the lowest braking lag of any method."
     ],
-    "transition": "Slide 13 breaks down how we performed on each of the five individual road exams.",
-    "cue": "Point to the two blue bars and the 4 KPI summary numbers at the bottom."
+    "transition": "Slide 13 breaks down the five road exams one by one.",
+    "cue": "Speaker 3 (Slides 12–17): Point to the green bars and 4 summary KPIs."
   },
   {
     "id": "per-scenario-matrix",
     "title": "Road-by-Road Exam Breakdown (T1 to T5)",
-    "section": "Part V · Final Road Exams & Insights",
-    "minutes": 0.6,
-    "purpose": "Highlight the key wins on Indian City (T2), Mountain Ghat (T3), Hot Summer (T4), and Cold Winter (T5).",
+    "section": "Speaker 3 · Slides 12–17 (2.5 min)",
+    "minutes": 0.4,
+    "purpose": "Summarize wins across City, Ghat, Hot Summer, and Cold Winter.",
     "talk": [
-      "Looking road by road: on T2 (Indian city traffic at 38 °C), both of our controllers score 26.21 with zero variation across runs — an exact tie with the ideal calculator B3.",
-      "On T3 (the 12 km mountain ghat starting at 85% charge), our virtual-practice controller scores 295.63 ± 0.25, matching the ideal calculator (295.84) and saving 3,163 watt-hours — 414 watt-hours more than the industry rule.",
-      "On T4 (44 °C summer highway), our controller beats the industry rule by +27.6 points, and on T5 (8 °C winter city) virtual practice gains +4 points while protecting the cold battery."
+      "Checking each road individually: we beat the industry rule on all five exams.",
+      "We tie the ideal 1-second calculator on Indian city traffic and the 12 km mountain ghat—saving 414 watt-hours more than the industry rule downhill—and gain nearly +28 points on the hot 44 °C summer highway."
     ],
-    "transition": "Krish will now show how many drives we need and how accurate our virtual battery is.",
-    "cue": "Hand over to Speaker 5 (Krish)."
+    "transition": "Slide 14 checks how many real drives we actually need.",
+    "cue": "Speaker 3: Highlight the two shaded green rows (T2 and T3)."
   },
   {
     "id": "e2-sample-efficiency",
     "title": "How Many Real Drives Do We Need? (20 to 120 Drives)",
-    "section": "Part V · Final Road Exams & Insights",
-    "minutes": 0.6,
-    "purpose": "Show the 20, 40, 80, 120 drive progression and the automatic safety shut-off at 40 drives.",
+    "section": "Speaker 3 · Slides 12–17 (2.5 min)",
+    "minutes": 0.4,
+    "purpose": "Summarize the 80-drive plateau and 40-drive safety switch.",
     "talk": [
-      "To see how much data is really needed, we trained 27 separate controllers using 20, 40, 80, and 120 drives.",
-      "Look at the second node (40 drives): with only 4 validation drives, the virtual simulator’s energy accuracy dipped to 94.6% — just below our 95% safety requirement. Our automatic safety switch immediately turned off virtual practice on all 3 runs, protecting the controller from bad advice!",
-      "By 80 drives, all safety checks pass and performance already reaches 92.89 — ten times fewer drives than past papers require."
+      "To find out how much data is enough, we trained controllers with 20, 40, 80, and 120 drives.",
+      "At 40 drives, our automatic safety check caught that the virtual simulator wasn't accurate enough yet and turned it off automatically. By 80 drives, all checks pass and performance already reaches near-peak."
     ],
-    "transition": "Slide 15 shows just how accurate the virtual battery simulator becomes once those checks pass.",
-    "cue": "Point to the 40-drive SAFE node and the 80-drive plateau."
+    "transition": "Slide 15 shows how accurate the virtual battery is once checks pass.",
+    "cue": "Speaker 3: Point to the 40-drive SAFE node and 80-drive node."
   },
   {
     "id": "e3-wm-fidelity",
     "title": "Virtual Battery Accuracy: 70x to 217x Better Than Required",
-    "section": "Part V · Final Road Exams & Insights",
-    "minutes": 0.6,
-    "purpose": "Highlight the 0.007% charge drift and 0.002 °C temperature drift over 20 seconds.",
+    "section": "Speaker 3 · Slides 12–17 (2.5 min)",
+    "minutes": 0.4,
+    "purpose": "Summarize the 20-second virtual battery accuracy.",
     "talk": [
-      "When we predict 20 seconds into the future without touching Simulink, our requirement was to stay within 0.5% battery charge and 0.5 °C temperature.",
-      "Look at the ring chart on the left and the table on the right: our actual 20-second charge drift is 0.005% to 0.007% — 70 times better than required!",
-      "And our 20-second temperature drift is just 0.0014 to 0.0023 degrees Celsius — 217 times better than required, with 95.2% confidence coverage."
+      "Once those checks pass, our virtual battery is remarkably accurate.",
+      "Over 20 seconds without touching Simulink, charge drift stays under 0.007% and temperature drift stays around 0.002 °C—70 to 217 times tighter than our target."
     ],
-    "transition": "Slide 16 explains an eye-opening physical finding about battery wear.",
-    "cue": "Point to the 95.2% ring chart on the left and the 70x / 217x rows on the right."
+    "transition": "Slide 16 explains what actually causes battery wear.",
+    "cue": "Speaker 3: Point to the 95.2% ring chart and 0.002 °C bottom figure."
   },
   {
     "id": "pareto-degradation-physics",
     "title": "Why 89.4% of Battery Wear Comes From Driving Forward",
-    "section": "Part V · Final Road Exams & Insights",
-    "minutes": 0.6,
-    "purpose": "Explain why total wear only changes by 10.6% between 0% and 100% electric braking using the 100-square grid.",
+    "section": "Speaker 3 · Slides 12–17 (2.5 min)",
+    "minutes": 0.4,
+    "purpose": "Summarize the 89.4% traction wear vs 10.6% braking window insight.",
     "talk": [
-      "Look at the 100-square grid on the left: even with electric braking completely turned off (B0 = 0% regen), the battery still suffers 183.8 units of wear — that is the 89 black squares from normal uphill and forward driving!",
-      "Turning on 100% electric braking (B1) only adds the 11 blue squares (raising wear to 205.6). That means only 10.6% of total battery wear is controlled by braking.",
-      "Within those 11 blue squares, our controller cuts braking wear by 7.9% while keeping energy recovery within 4.58% of the theoretical maximum."
+      "Looking at battery aging revealed a clear physical fact: even with zero electric braking, forward driving and acceleration already cause 89.4% of total wear.",
+      "Inside the remaining 10.6% braking window, our controller cuts braking wear by 7.9% while keeping almost all the recoverable energy."
     ],
-    "transition": "Slide 17 shows the actual second-by-second Simulink traces on the Ghat and Hot Summer tests.",
-    "cue": "Point to the 89 black squares vs 11 blue squares in the waffle chart."
+    "transition": "Slide 17 shows the actual Simulink traces from the Ghat and Summer tests.",
+    "cue": "Speaker 3: Point to the 10x10 grid (dark vs green squares)."
   },
   {
     "id": "telemetry-t3-t4-s22",
     "title": "Inside Two Real Drives: T3 Mountain Ghat & T4 Hot Summer",
-    "section": "Part V · Final Road Exams & Insights",
-    "minutes": 0.6,
-    "purpose": "Show the visual difference between our steady controller and the chattering industry rule.",
+    "section": "Speaker 3 · Slides 12–17 (2.5 min)",
+    "minutes": 0.4,
+    "purpose": "Walk through the T3/T4 plots and hand off to Speaker 4.",
     "talk": [
-      "These plots come straight from our Simulink car logs. On the 12 km Mountain Ghat (left), watch what happens when battery charge crosses 90% at 720 seconds: the industry rule saws up and down continuously, whereas our controller holds a smooth, steady line.",
-      "On the 44 °C Hot Summer Highway (right), battery temperature crosses 45 °C to 45.67 °C; our controller smoothly trims charging current and recovers 252 watt-hours more than the industry rule.",
-      "Ravi will now wrap up with our actuator lag discovery, our honest report card, and final takeaways."
+      "These Simulink traces show why it works. On the mountain ghat on the left, when charge crosses 90%, the industry rule saws up and down while our controller stays steady.",
+      "On the hot highway on the right, it smoothly trims current past 45 °C. Speaker 4 will now wrap up with our safety finding and conclusions."
     ],
-    "transition": "Hand over to Speaker 6 (Ravi) for Slide 18.",
-    "cue": "Point to the left trace (720 s knee) and right trace (45 °C crossing)."
+    "transition": "Hand over to Speaker 4 for Slides 18–22.",
+    "cue": "Speaker 3 -> Hand off to Speaker 4."
   },
   {
     "id": "actuator-deficit-h4",
     "title": "Why Electric Braking Actually Stops the Car Faster",
-    "section": "Part V · Final Road Exams & Insights",
-    "minutes": 0.6,
-    "purpose": "Explain why mechanical pads alone have 10.60% lag while our electric controller has only 5.69% lag.",
+    "section": "Speaker 4 · Slides 18–22 (2.5 min)",
+    "minutes": 0.5,
+    "purpose": "Explain why the 0.02 s electric motor beats 0.15 s hydraulic pads.",
     "talk": [
-      "Look at the response curve on the left: why does using 100% mechanical brake pads (B0) have the worst braking lag (10.60% of braking steps), while our electric controller has the best (5.69%)?",
-      "Because hydraulic brake fluid takes 0.15 seconds to build full clamping pressure (the dashed black curve), whereas the electric motor responds in just 0.02 seconds (the solid blue curve) — 7.5 times faster!",
-      "During the first 1 second of a sudden brake press, a hydraulic caliper averages a 15% torque shortfall, whereas the electric motor has only a 2% shortfall. Using electric braking actually makes the car respond faster."
+      "Here is a surprising safety result: using 100% mechanical brake pads actually gives the worst braking lag.",
+      "Hydraulic fluid takes 0.15 seconds to build clamping pressure, while the electric motor reacts in 0.02 seconds—7.5 times faster. Using electric braking makes the car respond faster at brake onset."
     ],
-    "transition": "Slide 19 brings together our honest report card on our four starting predictions.",
-    "cue": "Point to the shaded blue gap between the fast motor curve and slow hydraulic pad curve."
+    "transition": "Slide 19 gives our honest report card on four starting predictions.",
+    "cue": "Speaker 4 (Slides 18–22): Point to the fast green curve vs dashed pad curve."
   },
   {
     "id": "hypothesis-verdicts-h1-h4",
     "title": "Honest Report Card on Our 4 Starting Predictions",
-    "section": "Part VI · Report Card & Takeaways",
-    "minutes": 0.6,
-    "purpose": "Review all 4 pre-registered hypotheses honestly with their physical explanations.",
+    "section": "Speaker 4 · Slides 18–22 (2.5 min)",
+    "minutes": 0.5,
+    "purpose": "Summarize the four hypothesis outcomes honestly.",
     "talk": [
-      "In good engineering, we never move the goalposts after running the exam. Here is how our 4 starting predictions turned out.",
-      "On Prediction 1, we uncovered the 600k over-cramming trap and showed that a fair 100k budget gives virtual practice our #1 exam score (94.98). On Prediction 2, we beat the industry rule by +18% to +21% and tied the ideal 1-sec calculator on City and Ghat.",
-      "On Prediction 3, we met the <=5% energy drop goal (4.58%) and proved that 89.4% of wear comes from forward driving. On Prediction 4, our fast electric motor achieved the lowest braking lag of all controllers (5.69%)."
+      "We judged our work against four starting predictions without moving the goalposts.",
+      "Studying the exact numbers uncovered the 600k over-cramming effect, showed we beat the industry rule across every road, proved forward driving dominates wear, and confirmed the fast motor cuts braking lag."
     ],
-    "transition": "Slide 20 summarizes how this closes the gaps in published research.",
-    "cue": "Scan across the 4 cards and their progress bars from left to right."
+    "transition": "Slide 20 summarizes how we close the research gaps.",
+    "cue": "Speaker 4: Scan across the four cards."
   },
   {
     "id": "criteria-k1-k7-scorecard",
     "title": "Closing the Gaps in Published Research",
-    "section": "Part VI · Report Card & Takeaways",
-    "minutes": 0.6,
-    "purpose": "Recap the 6 concrete improvements over the 13 prior braking papers.",
+    "section": "Speaker 4 · Slides 18–22 (2.5 min)",
+    "minutes": 0.5,
+    "purpose": "Summarize the six research gaps closed by RegenDyna.",
     "talk": [
-      "Compared against the 13 published braking controllers we reviewed, RegenDyna closes six major gaps.",
-      "It watches battery and air temperature every second, protects both cold 8 °C and hot 44 °C cells, plans 100 seconds ahead on 12 km mountain descents, and learns in 80 to 120 drives instead of thousands.",
-      "Most importantly, it is tested on 5 locked, unseen road exams inside a 0.01-second Simulink car model."
+      "Compared to the 13 past braking controllers we reviewed, RegenDyna closes six clear gaps: it monitors battery temperature every second, protects cold and hot cells, plans ahead on long downhills, trains in around 100 drives, passes unseen road exams, and runs cleanly inside Simulink."
     ],
-    "transition": "Slide 21 highlights the engineering checks that guarantee every number is real.",
-    "cue": "Point to the bottom-right blue card (Verified Inside Simulink at 0.01 s)."
+    "transition": "Slide 21 confirms our testing and reproducibility.",
+    "cue": "Speaker 4: Point to the 6-card grid."
   },
   {
     "id": "reproducibility-manifest",
     "title": "Everything Verified & 100% Reproducible",
-    "section": "Part VI · Report Card & Takeaways",
+    "section": "Speaker 4 · Slides 18–22 (2.5 min)",
     "minutes": 0.5,
-    "purpose": "Show the panel that every test, drive log, and chart is automated and verified.",
+    "purpose": "Summarize parity checks, logs, and automated scripts.",
     "talk": [
-      "Every number in this presentation is 100% reproducible.",
-      "MATLAB and Python match to 0.0 Newton-meters across 10,000 points (36 of 36 automated tests passing). All 185 Simulink drive logs and 48+ trained models across 3 random seeds are archived.",
-      "And every single table and figure is generated directly from Simulink logs by one script with zero hand-edited numbers."
+      "Every result here is reproducible. MATLAB and Python match to zero Newton-meters across 10,000 test points with all automated tests passing.",
+      "All 185 Simulink logs, 48+ trained models across three seeds, and every figure and table are generated directly from code."
     ],
-    "transition": "Let us finish on Slide 22 with our three main takeaways.",
-    "cue": "Point briefly to the four big ledger numbers on the left."
+    "transition": "Slide 22 leaves you with three key takeaways.",
+    "cue": "Speaker 4: Point briefly to the ledger numbers."
   },
   {
     "id": "closing-qa",
     "title": "Three Things to Remember & Q&A",
-    "section": "Part VI · Report Card & Takeaways",
-    "minutes": 0.6,
-    "purpose": "Deliver a clear, memorable conclusion and invite questions from the professor and panel.",
+    "section": "Speaker 4 · Slides 18–22 (2.5 min)",
+    "minutes": 0.5,
+    "purpose": "Deliver the three takeaways cleanly and open for questions.",
     "talk": [
-      "We leave you with three simple takeaways. First: our smart controller beats the industry braking rule by +18% to +21% on unseen roads while braking 20 times more smoothly.",
-      "Second: simulating only the battery while replaying real road speed tracks Simulink within 0.007% charge and 0.002 °C over 20 seconds.",
-      "Third: giving virtual practice a fair 100,000-step budget cuts variation 2.6x and achieves our #1 exam score of 94.98. Thank you — we would love to take your questions!"
+      "To leave you with three takeaways: first, RegenDyna beats the industry rule by +18% to +21% on unseen roads with 20x smoother braking.",
+      "Second, simulating only the battery tracks Simulink within 0.002 °C over 20 seconds.",
+      "Third, a fair practice budget unlocks our top exam score of 94.98. Thank you—we are happy to take your questions."
     ],
     "transition": "Open floor for Q&A.",
-    "cue": "Pause, smile, and invite questions from the professor and panel."
+    "cue": "Speaker 4: Pause, smile, invite panel questions."
   }
 ];
 window.__SPEAKER_NOTES__ = SPEAKER_NOTES;
@@ -4746,11 +4823,11 @@ if(motion){
       const target = fill.style.width;
       fill.style.width = '0%';
       if(labels[i]) animate(labels[i], {opacity:[0,1], x:[-12,0]},
-        {duration:.4, delay:.85 + i*.14, easing:EASE_PROD});
+        {duration:.35, delay:.25 + i*.08, easing:EASE_PROD});
       animate(fill, {width:['0%', target]},
-        {duration:.65, delay:.95 + i*.14, easing:EASE_ENTRY_EXP});
+        {duration:.5, delay:.35 + i*.08, easing:EASE_ENTRY_EXP});
       if(values[i]) animate(values[i], {opacity:[0,1]},
-        {duration:.3, delay:1.5 + i*.14, easing:EASE_PROD});
+        {duration:.25, delay:.65 + i*.08, easing:EASE_PROD});
     });
   }
 

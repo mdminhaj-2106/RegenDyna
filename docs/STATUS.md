@@ -4,6 +4,23 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-11-29: presentation/v6 — Academic Green Theme, Visual Layout Fixes & 4-Speaker 10-Min Script
+
+**Done**
+- Updated **`presentation/v6/index.html`** from `ikb` blue (`#002FA7`) to a restrained, academic forest-green theme (`data-theme="academic-green"`, `#1B4D3E` primary accent, `#E3EDE8` soft sage tint, `#8FC7B2` inverse sage, `#fafaf8` paper, `#0d1410` deep ink), including all inline SVG charts and progress bars.
+- Fixed visual misplacements and collisions verified across headless Chromium screenshots at `1440×900` and `1280×720`:
+  - **Slide 22:** Separated the left-half team signature (`ANJNEY · ... · RAVI`) from `QUESTIONS?`, aligned the `01 / 02 / 03` summary column, and raised bottom padding (`7.5vh`) clear of `#nav` / `#hint`.
+  - **Slide 17:** Moved the header, title, telemetry PNG, and bottom KPIs into non-overlapping `.swiss-slide-body` rows so none of the T3/T4 plots are covered or clipped.
+  - **Slides 10 & 20:** Added top clearance in `.sub-card` for `.nb-corner` (`GAP 01–06 · SOLVED`) and stacked Slide 10's top progression strip labels/values.
+  - **Slides 03, 06, 07, 14, 15, 18 & Global Chrome:** Adjusted `#nav` + `#hint` spacing to eliminate bottom-bar overlap even at `1280×720`, widened `.tl-node` metric column on Slide 14 so `SAFE`/`pts`/`BEST` don't clip, fixed `2σ MATCH` casing on Slide 15, cleared SVG label overlaps on Slides 03/06/18, and removed colliding decorative dot/ring matrices on Slide 18.
+  - **Slide 01 Cover:** Replaced the 6-column small name strip with an enlarged two-column tabular `TEAM ROSTER` (`ITEM` | `NAME` | `ROLL NO.`) on a solid forest-green surface with zero ASCII animation behind the member names.
+- Rewrote **`presentation/v6/SCRIPT.md`** and embedded `SPEAKER_NOTES` in `index.html` for **4 equal-weight speakers totaling 10.0 minutes** (2.5 min each: Speaker 1 Slides 01–05, Speaker 2 Slides 06–11, Speaker 3 Slides 12–17, Speaker 4 Slides 18–22) in simple summary language.
+
+**Next**
+- Open `presentation/v6/index.html` in Chrome/Edge and rehearse with `presentation/v6/SCRIPT.md` or Presenter Console (`P`).
+
+**Blockers**: none.
+
 ## 2026-11-29: presentation/v6 — Rebuilt with `many-ppt-skills` (`guizang-ppt-skill` Swiss IKB) + Plain-English Storytelling & Spacious Anti-Collision Layout
 
 **Done**
