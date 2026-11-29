@@ -4,6 +4,23 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-11-29: presentation/v6 — Rebuilt with `many-ppt-skills` (`guizang-ppt-skill` Swiss IKB) + Plain-English Storytelling & Spacious Anti-Collision Layout
+
+**Done**
+- Discarded the previous dark multi-color (`#d4ff33` / `#ff4422` / `#22d3ee`) `presentation/v6/` deck and rebuilt **`presentation/v6/index.html`** from scratch using **`many-ppt-skills` → `guizang-ppt-skill` Style B: Swiss International Style (`data-theme="ikb"` International Klein Blue)**:
+  - **Anti-AI-Slop Swiss Design System:** Warm gallery paper (`#fafaf8`), carbon ink (`#0a0a0a`), neutral warm grey (`#f0f0ee`), and **strictly ONE accent color** (`#002FA7` International Klein Blue). Zero multi-color neon rainbow, zero border-radius (`0px`), and strict inverse weight-to-size typography ladder (`font-weight: 200` ExtraLight for display titles).
+  - **Plain-English Storytelling (Zero CS/ML Jargon Dump):** Rewrote all 22 slides and embedded `SPEAKER_NOTES` into a clear, intuitive narrative that any non-CS/non-ML professor can follow at a glance and any teammate can explain effortlessly (e.g. "One Brake Pedal, Two Ways to Stop the Car", "A 12 km Downhill Releases 59 City Stops of Energy", "Above 36 km/h, the Battery—Not the Motor—Limits Electric Braking", "Don't Simulate the Whole Car—Only Simulate the Battery", "Why 600,000 Practice Steps Was Over-Cramming", "89.4% of Battery Wear Comes From Driving Forward").
+  - **Spacious Anti-Collision Grid (`.swiss-slide-body`, `.swiss-head`, `.swiss-title`):** Removed fixed template top margins (`margin-top: 8vh` / `6vh` / `3vh`) that previously pushed boxes into headings or the bottom nav, capped KPI tower heights to `42vh`, replaced cramped multi-element layouts (such as Slide 12's stacked bar-chart + 7-row table) with clean `h-bar-chart` + `kpi-row-4` grids, and trimmed word counts to ~90–140 words per slide with generous Swiss whitespace.
+  - **Official Validators Passed (0 Errors):**
+    - `validate-swiss-deck.mjs presentation/v6/index.html` → **Passed (22 slides, 0 errors)**.
+    - `validate-presenter-mode.mjs presentation/v6/index.html --target-minutes 15` → **Passed (22 slides, 22 notes, 13.3 planned minutes, 0 errors, 0 warnings)**.
+  - **Presenter Script ([SCRIPT.md](file:///home/herd/work/research/RegenDyna/presentation/v6/SCRIPT.md)):** Updated with the plain-English slide-by-slide script for all 6 speakers.
+
+**Next**
+- Open `presentation/v6/index.html` via `herd-view web` and press `P` for Presenter Mode or `←/→` to navigate.
+
+**Blockers**: none.
+
 ## 2026-11-28: presentation/v6 — clean static editorial deck & plain-language presenter script
 
 **Done**
