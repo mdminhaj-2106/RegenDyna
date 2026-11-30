@@ -14,6 +14,8 @@ Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps
   - **Slides 10 & 20:** Added top clearance in `.sub-card` for `.nb-corner` (`GAP 01–06 · SOLVED`) and stacked Slide 10's top progression strip labels/values.
   - **Slides 03, 06, 07, 14, 15, 18 & Global Chrome:** Adjusted `#nav` + `#hint` spacing to eliminate bottom-bar overlap even at `1280×720`, widened `.tl-node` metric column on Slide 14 so `SAFE`/`pts`/`BEST` don't clip, fixed `2σ MATCH` casing on Slide 15, cleared SVG label overlaps on Slides 03/06/18, and removed colliding decorative dot/ring matrices on Slide 18.
   - **Slide 01 Cover:** Replaced the 6-column small name strip with an enlarged two-column tabular `TEAM ROSTER` (`ITEM` | `NAME` | `ROLL NO.`) on a solid forest-green surface with zero ASCII animation behind the member names.
+  - **PDF Export:** Exported the 22-slide `16:9` vector PDF to **`RegenDyna_Presentation.pdf`** in the repository root (22 pages, `1200 × 675 pt`, ~3.5 MB) and verified rendered pages visually.
+  - **Slide 05 & Slide 21 Accuracy Fix:** Replaced rounded `0.0 N·m` / `36/36 TESTS` with verified repo parity tolerances (`≤ 10⁻⁹ N·m` limit-map parity on 10,000 points, `≤ 10⁻⁵` Q-net parity on 1,000 states, `30/30 TESTS`) across `index.html`, `SCRIPT.md`, and regenerated `RegenDyna_Presentation.pdf`.
 - Rewrote **`presentation/v6/SCRIPT.md`** and embedded `SPEAKER_NOTES` in `index.html` for **4 equal-weight speakers totaling 10.0 minutes** (2.5 min each: Speaker 1 Slides 01–05, Speaker 2 Slides 06–11, Speaker 3 Slides 12–17, Speaker 4 Slides 18–22) in simple summary language.
 
 **Next**

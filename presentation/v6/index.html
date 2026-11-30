@@ -2335,7 +2335,7 @@
       </div>
       <div class="kpi-row-4">
         <div class="kpi-cell"><div class="lbl">PHYSICS STEP</div><div class="nb">0.01<span class="unit">sec</span></div><div class="note">100 Simulink steps per 1 s decision</div></div>
-        <div class="kpi-cell"><div class="lbl">MATLAB-PYTHON MATCH</div><div class="nb">0.0<span class="unit">N·m</span></div><div class="note">Exact match across 10,000 points</div></div>
+        <div class="kpi-cell"><div class="lbl">MATLAB-PYTHON MATCH</div><div class="nb">&le;10<sup style="font-size:.48em;vertical-align:.6em;line-height:0">&minus;9</sup><span class="unit">N·m</span></div><div class="note">Limit parity across 10,000 points</div></div>
         <div class="kpi-cell"><div class="lbl">TRAINING DRIVES</div><div class="nb">120<span class="unit">drives</span></div><div class="note">4 safe exploration styles</div></div>
         <div class="kpi-cell"><div class="lbl">FINAL ROAD EXAMS</div><div class="nb">5<span class="unit">tests</span></div><div class="note">Locked unseen roads (T1–T5)</div></div>
       </div>
@@ -3249,12 +3249,12 @@
     </div>
     <div data-anim="ledger" style="flex:1;padding:0;display:flex;flex-direction:column;justify-content:space-between">
       <div class="ledger-row" style="display:grid;grid-template-columns:3.8fr 7.2fr 1fr;align-items:baseline;padding:1.6vh 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--border-subtle)">
-        <div class="ledger-num" style="font-family:var(--sans);font-weight:200;font-size:min(5vw,8.6vh);line-height:.9;letter-spacing:-.04em;color:var(--accent-display)">0.0 N·m</div>
+        <div class="ledger-num" style="font-family:var(--sans);font-weight:200;font-size:min(4.6vw,8vh);line-height:.9;letter-spacing:-.04em;color:var(--accent-display);white-space:nowrap">&le;10<sup style="font-size:.46em;vertical-align:.6em;line-height:0">&minus;9</sup> N&middot;m</div>
         <div class="ledger-label">
-          <div class="t-h-prod">Exact Match Between MATLAB &amp; Python</div>
-          <div class="t-body-sm">Tested across 10,000 combinations of speed, charge %, and temperature—zero difference between Simulink and Python.</div>
+          <div class="t-h-prod">MATLAB &amp; Python Limit-Map Parity</div>
+          <div class="t-body-sm">Limit map agrees within &le; 10<sup>&minus;9</sup> N&middot;m across 10,000 speed, SOC, and temperature points (plus Q-net parity &le; 10<sup>&minus;5</sup> across 1,000 states).</div>
         </div>
-        <div class="ledger-icon t-meta" style="text-align:right">36/36 TESTS</div>
+        <div class="ledger-icon t-meta" style="text-align:right;white-space:nowrap">30/30 TESTS</div>
       </div>
       <div class="ledger-row" style="display:grid;grid-template-columns:3.8fr 7.2fr 1fr;align-items:baseline;padding:1.6vh 0;border-bottom:1px solid var(--border-subtle)">
         <div class="ledger-num" style="font-family:var(--sans);font-weight:200;font-size:min(5vw,8.6vh);line-height:.9;letter-spacing:-.04em">185</div>
@@ -3410,7 +3410,7 @@ const SPEAKER_NOTES = [
     "purpose": "Explain the clean two-world file workflow and hand off to Speaker 2.",
     "talk": [
       "Both sides share one config folder. MATLAB Simulink drives the physical car at 0.01-second precision and logs 120 drives.",
-      "Python learns the braking strategy offline from those logs, and exports a simple 4-line math block back into Simulink that matches Python to zero error.",
+      "Python learns the braking strategy offline from those logs, and exports a simple 4-line math block back into Simulink that matches Python within 10⁻⁹ N·m.",
       "Next, Speaker 2 will explain the physical limits inside the battery."
     ],
     "transition": "Hand over to Speaker 2 for Slides 06–11.",
@@ -3617,7 +3617,7 @@ const SPEAKER_NOTES = [
     "minutes": 0.5,
     "purpose": "Summarize parity checks, logs, and automated scripts.",
     "talk": [
-      "Every result here is reproducible. MATLAB and Python match to zero Newton-meters across 10,000 test points with all automated tests passing.",
+      "Every result here is reproducible. MATLAB and Python match within 10⁻⁹ N·m across 10,000 limit-map points (and 10⁻⁵ on Q-net states) with all 30 automated tests passing.",
       "All 185 Simulink logs, 48+ trained models across three seeds, and every figure and table are generated directly from code."
     ],
     "transition": "Slide 22 leaves you with three key takeaways.",

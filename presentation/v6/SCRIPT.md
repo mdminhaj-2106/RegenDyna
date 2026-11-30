@@ -45,7 +45,7 @@
 ### Slide 05 · How Simulink & Python Work Together (`0.6 min`)
 - **Focus:** Two clean halves + handoff to Speaker 2.
 - **Say:**
-  "Here is how our workflow runs. Both sides share one config folder. MATLAB Simulink drives the physical car at 0.01-second precision and logs 120 drives. Python learns the braking strategy offline from those logs, and exports a simple 4-line math block back into Simulink that matches Python to zero error. Next, Speaker 2 will explain the physical limits inside the battery."
+  "Here is how our workflow runs. Both sides share one config folder. MATLAB Simulink drives the physical car at 0.01-second precision and logs 120 drives. Python learns the braking strategy offline from those logs, and exports a simple 4-line math block back into Simulink that matches Python within 10⁻⁹ N·m. Next, Speaker 2 will explain the physical limits inside the battery."
 
 ---
 
@@ -140,7 +140,7 @@
 ### Slide 21 · Everything Verified & Reproducible (`0.5 min`)
 - **Focus:** Parity tests, logs, and automated figures.
 - **Say:**
-  "Every result here is reproducible. MATLAB and Python match to zero Newton-meters across 10,000 test points with all automated tests passing. All 185 Simulink logs, 48+ trained models across three seeds, and every figure and table are generated directly from code."
+  "Every result here is reproducible. MATLAB and Python match within 10⁻⁹ N·m across 10,000 limit-map points (and 10⁻⁵ on Q-net states) with all 30 automated tests passing. All 185 Simulink logs, 48+ trained models across three seeds, and every figure and table are generated directly from code."
 
 ### Slide 22 · Three Things to Remember & Q&A (`0.5 min`)
 - **Focus:** Crisp close & invite questions.
