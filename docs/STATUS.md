@@ -4,6 +4,43 @@ Newest entry on top. Every work session (human or Claude) appends one entry: don
 
 Start a new session with **docs/HANDOFF.md** (current state, lessons, next steps).
 
+## 2026-12-01: README.md & EVALUATOR_GUIDE.md — Submission Documentation for ME3106 Evaluators
+
+**Done**
+- Rewrote **`README.md`** as a concise, engineering-focused landing page for the ME3106 (Department of Mechanical Engineering, IIT Patna) submission: 1-paragraph overview with verified `T1–T5` results, 6-member team roster with roll numbers, quick links (`EVALUATOR_GUIDE.md`, modular `reports/report/*.md`, `presentation/v6/index.html` + `SCRIPT.md`, `reports/tables/`, `reports/figures/`), top-level repository map, external `v1.0-final` release asset note, and 5-minute quick start.
+- Created **`EVALUATOR_GUIDE.md`** prioritizing the physical vehicle/battery plant, Simulink setup, and test verification before ML details:
+  1. 5-minute walkthrough checklist (report compilation, `presentation/v6/` shortcuts `P`/`ESC`/`B`, CSV tables/figures, `30`-test `pytest` behavior with/without MATLAB, rebuilding `simulink/ev_regen.slx`).
+  2. Physics-to-code mapping table (chassis/PI driver, PMSM motor/losses, `regen_limit.m`/`limits.py`, `0.02 s` vs `0.15 s` actuator lags, `1-RC` ECM + `C_th = 120 kJ/K` thermal balance, Arrhenius `D` / `deficit`, `cycles/` + `T1–T5`).
+  3. Control, RL, virtual battery ensemble & weight-export mapping table (`B0–B3`, `reward.py`, `normalize.py`, `qnet.py`, `dyna_dqn.py`, `ensemble.py`, `dream_env.py`, `export_weights.py`).
+  4. Exhaustive directory-by-directory file inventory across all active and legacy folders.
+  5. Tiered execution guide (Tiers A–D from setup & parity tests to full Round-0 / E2 / figure / report regeneration + `v1.0-final` Release unzip targets).
+  6. Evaluator FAQ / troubleshooting (skipped parity tests without MATLAB, empty gitignored folders, `PYTHONPATH=python` for `-m regen.export.export_weights`, Simulink `'normal'` vs `'rapid'`, and known draft `C_th` typo note).
+- Verified every relative Markdown link across `README.md` and `EVALUATOR_GUIDE.md` resolves directly to an existing workspace file.
+
+**Next**
+- Commit submission documentation (`README.md`, `EVALUATOR_GUIDE.md`, `docs/STATUS.md`, and `presentation/v6/index.html`) when ready to push.
+
+**Blockers**: none.
+
+## 2026-12-01: REPORT_CONTEXT.md — Full Repository Audit & Technical Reference for ME3106 Final Report
+
+**Done**
+- Audited the entire repository (`config/*`, `simulink/*.m`, `python/regen/*`, `scripts/*.py`, `cycles/*`, `tests/*.py`, `reports/tables/*.csv`, `reports/report/*.md`, `docs/*.md`, `docs/RegenDyna_PRD.pdf`, `docs/Literature_review.pdf`, `reports/figures/*.png`, `presentation/*`, and full git log) and generated **`REPORT_CONTEXT.md`** in the repository root with all 8 required sections for the ME3106 final academic report:
+  1. Metadata, team roster, software stack, and chronological novelties/changes (`aa2d9f6` → `09dd1e2` + working tree).
+  2. Problem formulation and complete 26-source (`A1–D7`) + 15 foundational citation matrix (`K1–K7`, gaps `R1–R5`).
+  3. Complete `config/*.json|yaml` parameter tables and exact LaTeX plant/controller/Arrhenius/shortfall equations.
+  4. File-coupled Simulink–Python dataflow, schema v2, parity checks (`≤ 10⁻⁹ N·m` limit map, `≤ 10⁻⁵` Q-net, `30/30` pytest breakdown), and `verify_model.m` `V1–V7` status.
+  5. Baselines `B0–B3`, RL formulation (`C1–C4`, `D-1..D-8`), 5-member ensemble world model, `DreamEnv`, and engineering diagnostics.
+  6. Exact experimental tables computed directly from `reports/tables/*.csv` (`T1–T5` leaderboard, per-scenario breakdown, dev freeze `5001–5020`, `E2` 27-arm grid, `E3` WM gates/z-spreads/compounding error, wear attribution, lag comparison, and `H1–H4` verdicts).
+  7. Full inventory of all generated figures (`reports/figures/*.png`), dynamic presentation SVGs, visually flagged `test_bars.png` x-label overlap, and missing standalone report plots.
+  8. Honest findings, physical/experimental limitations, future work, and reproducibility commands.
+- Explicitly documented three discrepancies between draft narrative docs and locked configs/CSVs so they do not propagate into the final report: `C_th = 120 kJ/K` (vs `45 kJ/K` typo in `06_hypotheses.md`/`07_discussion.md`), `B2` `E_rec = 837.81 Wh` (vs `885.1 Wh` in `RL_PLAIN_ENGLISH_GUIDE.md`), and `T1–T5` driving wear `63.14%` (`72.81%` on dev) with `-4.41%` braking-only reduction (vs `89.4%` / `7.9%` in `presentation/v6` Slide 16).
+
+**Next**
+- Use **`REPORT_CONTEXT.md`** as the single source of truth to write/polish the ME3106 final report (and optionally fix the `test_bars.png` x-label spacing + generate standalone limit-envelope/schematic plots listed in Section 7.3).
+
+**Blockers**: none (`data/raw/` and `runs/` remain external to git in GitHub Release `v1.0-final`; `RegenDyna_Presentation.pdf` not present in workspace root).
+
 ## 2026-11-29: presentation/v6 — Academic Green Theme, Visual Layout Fixes & 4-Speaker 10-Min Script
 
 **Done**
